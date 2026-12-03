@@ -2,13 +2,13 @@
 
 import datetime
 
-from crispy_forms.bootstrap import Modal
-from crispy_forms.helper import FormHelper
 from controlled_vocabularies.forms import (
     ConceptChoiceField,
     ConceptsByVocabularyField,
     MultiConceptChoiceField,
 )
+from crispy_forms.bootstrap import Modal
+from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Field, Layout
 from django import forms
 from django.contrib.auth.models import Group, Permission

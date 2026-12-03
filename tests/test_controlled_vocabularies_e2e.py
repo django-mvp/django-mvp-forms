@@ -108,9 +108,7 @@ class TestTheBox:
             "inset(50%)"
         )
 
-    def test_a_box_in_error_is_drawn_in_daisyuis_error_colour(
-        self, vocabularies_page
-    ):
+    def test_a_box_in_error_is_drawn_in_daisyuis_error_colour(self, vocabularies_page):
         page = vocabularies_page("?invalid")
         error = page.evaluate(ERROR_COLOUR)
 

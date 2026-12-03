@@ -176,7 +176,8 @@ DEP002 = ["django-crispy-forms", "django-timezone-field"]
 [tool.forge.conformance]
 # None has a module under mvp_forms/ to mirror: the first covers the app
 # registry, the second the undistributed demo project, the third the pack's
-# templates, and the fifth to the ninth the scripts, which run in a browser.
+# templates, the fourth their legibility, and each e2e module what a page draws
+# and runs in a browser.
 non-mirror-paths = [
   "tests/test_smoke.py",
   "tests/test_demo.py",
@@ -190,4 +191,5 @@ non-mirror-paths = [
   "tests/test_characters_left_e2e.py",
   "tests/test_choice_fold_e2e.py",
   "tests/test_countries_e2e.py",
+  "tests/test_controlled_vocabularies_e2e.py",
 ]

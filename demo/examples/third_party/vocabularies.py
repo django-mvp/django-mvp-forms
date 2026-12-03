@@ -1,4 +1,4 @@
-"""django-controlled-vocabularies' concept fields, drawn by this package with nothing added."""
+"""django-controlled-vocabularies' concept fields, drawn by the pack."""
 
 from pathlib import Path
 

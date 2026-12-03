@@ -14,7 +14,6 @@ from demo.urls import urlpatterns as demo_urlpatterns
 from mvp_forms.widgets import TomSelect
 from tests.forms import (
     MINERALS,
-    ConceptsForm,
     CharactersLeftDialogForm,
     CharactersLeftLineForm,
     CharactersLeftLineFormSet,
@@ -23,6 +22,7 @@ from tests.forms import (
     ChoiceFoldLineFormSet,
     ChoiceLongLabelForm,
     ChoiceWidgetsForm,
+    ConceptsForm,
     CountriesPageForm,
     CountriesPageLineFormSet,
     ImagePageForm,
@@ -351,6 +351,7 @@ class BoostedPage(TemplateView):
 
 # The demo's pages answer every address nothing before them claims, so the
 # suite's own routes come first.
+
 
 class VocabulariesPage(TemplateView):
     """A page of django-controlled-vocabularies' concept fields.

@@ -50,7 +50,9 @@ def box(soup, box_id):
 
 def box_in_error():
     """A form whose required box is empty while the other box is filled."""
-    form = ConceptsForm({"rock": f"{MINERALS}quartz", "keywords_1": [f"{MINERALS}quartz"]})
+    form = ConceptsForm(
+        {"rock": f"{MINERALS}quartz", "keywords_1": [f"{MINERALS}quartz"]}
+    )
     form.is_valid()
     return form
 

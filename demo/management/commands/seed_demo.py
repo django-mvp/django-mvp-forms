@@ -22,7 +22,7 @@ class Command(BaseCommand):
     help = "Create the demo sign-in accounts and load its vocabularies."
 
     def handle(self, *args, **options):
-        """Refuse unless DEBUG is on, then create or reset each account and vocabulary."""
+        """Refuse unless DEBUG is on, then create the accounts and vocabularies."""
         # Known passwords: refusing to run without DEBUG is what keeps them off a
         # deployed site.
         if not settings.DEBUG:
