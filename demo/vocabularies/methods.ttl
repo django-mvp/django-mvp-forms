@@ -1,0 +1,15 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# The methods vocabulary of the django-controlled-vocabularies example page.
+
+<http://example.org/methods/>
+    a skos:ConceptScheme ;
+    skos:prefLabel "Methods"@en ;
+    skos:definition "How the data was collected."@en .
+
+<http://example.org/methods/borehole-logging> a skos:Concept ; skos:inScheme <http://example.org/methods/> ; skos:topConceptOf <http://example.org/methods/> ; skos:prefLabel "Borehole logging"@en .
+<http://example.org/methods/field-mapping> a skos:Concept ; skos:inScheme <http://example.org/methods/> ; skos:topConceptOf <http://example.org/methods/> ; skos:prefLabel "Field mapping"@en .
+<http://example.org/methods/remote-sensing> a skos:Concept ; skos:inScheme <http://example.org/methods/> ; skos:topConceptOf <http://example.org/methods/> ; skos:prefLabel "Remote sensing"@en .
+<http://example.org/methods/laboratory-analysis> a skos:Concept ; skos:inScheme <http://example.org/methods/> ; skos:topConceptOf <http://example.org/methods/> ; skos:prefLabel "Laboratory analysis"@en .
+<http://example.org/methods/numerical-modelling> a skos:Concept ; skos:inScheme <http://example.org/methods/> ; skos:topConceptOf <http://example.org/methods/> ; skos:prefLabel "Numerical modelling"@en .
+<http://example.org/methods/seismic-survey> a skos:Concept ; skos:inScheme <http://example.org/methods/> ; skos:topConceptOf <http://example.org/methods/> ; skos:prefLabel "Seismic survey"@en .

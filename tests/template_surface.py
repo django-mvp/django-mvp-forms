@@ -37,7 +37,7 @@ from mvp_forms.widgets import (
 LIST_HEADING = "### Replacing one template"
 SUPPORTED_HEADING = "#### A supported package's templates"
 PACK_DIRECTORY = ("daisyui/", "mvp_forms/")
-SUPPORTED_DIRECTORIES = ("django_tomselect/",)
+SUPPORTED_DIRECTORIES = ("django_tomselect/", "controlled_vocabularies/")
 LITERAL_NAMES = {"True", "False", "None"}
 PACKS_OWN_OBJECTS = {"drawn", "table"}
 BACKTICKED = re.compile(r"`([^`]*)`")

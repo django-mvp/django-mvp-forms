@@ -28,10 +28,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Tom Select select can state a template for its options and its chosen values in `data-tom-select`. The script fills each `${data.name}` with that value of the option, escaped. A select that states none is drawn as before.
 - `CountryAutocomplete` and `country_config` in `mvp_forms.countries`, where django-tomselect is installed: a django-tomselect view that answers with every country, its code, its name and the address of its flag, and a configuration that draws each fetched option and chosen value with its flag. You route the view yourself. The `tomselect` extra adds django-tomselect at the release it is tested against.
 - The country widgets and `CountryAutocomplete` list the countries django-countries names first (`first`, `first_break`, `COUNTRIES_FIRST` and `COUNTRIES_FIRST_BREAK`) ahead of the rest. The rest sit in one group headed by the break's text, and a country is listed once whatever `first_repeat` says. `grouped_at_break` does the regrouping.
+- The pack draws django-controlled-vocabularies' concept fields. `ConceptChoiceField` and `MultiConceptChoiceField` are drawn as any django-tomselect select. `ConceptsByVocabularyField` is drawn with a template of the pack's, `controlled_vocabularies/widgets/concepts_by_vocabulary.html`, so each vocabulary's box has the pack's label and help text, and a box in error lists its errors under itself. Django finds it when `mvp_forms` is listed before `controlled_vocabularies` in `INSTALLED_APPS`.
+- A Tom Select control whose select carries `aria-invalid="true"` is drawn in the theme's error colour.
 
 ### Changed
 
+- The pack writes a link to `mvp_forms/tomselect.css` after each django-tomselect control it draws, so a page no longer loads it by hand. A page that still loads it is drawn the same, and you can remove the link from your templates.
 - The demo's country page shows the stock select and the country widgets in place of the select with django-countries' flag beside it. `CountrySelectWidget` is still drawn as a select, and the README no longer shows a layout that places its flag.
+
+### Fixed
+
+- A django-tomselect control on a page that had not loaded `mvp_forms/tomselect.css` hid its search results, drew two carets on a single control and showed the line it announces a choice in. The pack now links the stylesheet itself.
 
 ## [v0.11.2] - 2026-11-27
 

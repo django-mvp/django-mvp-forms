@@ -37,7 +37,10 @@ class TestTheListMatchesThePackage:
     def test_a_supported_package_has_a_row_of_its_own(self):
         rows = self.surface.listed_supported()
 
-        assert [row["path"] for row in rows] == ["django_tomselect/tomselect.html"]
+        assert [row["path"] for row in rows] == [
+            "django_tomselect/tomselect.html",
+            "controlled_vocabularies/widgets/concepts_by_vocabulary.html",
+        ]
 
 
 class TestASupportedPackagesTemplates:

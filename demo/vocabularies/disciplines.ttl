@@ -1,0 +1,17 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# The disciplines vocabulary of the django-controlled-vocabularies example page.
+
+<http://example.org/disciplines/>
+    a skos:ConceptScheme ;
+    skos:prefLabel "Disciplines"@en ;
+    skos:definition "Fields of study a dataset belongs to."@en .
+
+<http://example.org/disciplines/geology> a skos:Concept ; skos:inScheme <http://example.org/disciplines/> ; skos:topConceptOf <http://example.org/disciplines/> ; skos:prefLabel "Geology"@en .
+<http://example.org/disciplines/geophysics> a skos:Concept ; skos:inScheme <http://example.org/disciplines/> ; skos:topConceptOf <http://example.org/disciplines/> ; skos:prefLabel "Geophysics"@en .
+<http://example.org/disciplines/hydrology> a skos:Concept ; skos:inScheme <http://example.org/disciplines/> ; skos:topConceptOf <http://example.org/disciplines/> ; skos:prefLabel "Hydrology"@en .
+<http://example.org/disciplines/oceanography> a skos:Concept ; skos:inScheme <http://example.org/disciplines/> ; skos:topConceptOf <http://example.org/disciplines/> ; skos:prefLabel "Oceanography"@en .
+<http://example.org/disciplines/seismology> a skos:Concept ; skos:inScheme <http://example.org/disciplines/> ; skos:topConceptOf <http://example.org/disciplines/> ; skos:prefLabel "Seismology"@en .
+<http://example.org/disciplines/volcanology> a skos:Concept ; skos:inScheme <http://example.org/disciplines/> ; skos:topConceptOf <http://example.org/disciplines/> ; skos:prefLabel "Volcanology"@en .
+<http://example.org/disciplines/glaciology> a skos:Concept ; skos:inScheme <http://example.org/disciplines/> ; skos:topConceptOf <http://example.org/disciplines/> ; skos:prefLabel "Glaciology"@en .
+<http://example.org/disciplines/geochemistry> a skos:Concept ; skos:inScheme <http://example.org/disciplines/> ; skos:topConceptOf <http://example.org/disciplines/> ; skos:prefLabel "Geochemistry"@en .

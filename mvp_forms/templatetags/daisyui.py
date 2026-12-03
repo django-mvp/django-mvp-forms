@@ -13,6 +13,7 @@ from django.forms.formsets import BaseFormSet
 from django.forms.widgets import ChoiceWidget
 from django.template import Context, Template
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.utils.html import escape, strip_tags
 from django.utils.safestring import SafeData, SafeString
 from django.utils.translation import gettext_lazy
@@ -30,7 +31,12 @@ from mvp_forms.choices import (
 )
 from mvp_forms.deprecation import host_template, retiring_layout_object
 from mvp_forms.layout import InvalidMember, Join
-from mvp_forms.widgets import ChoiceLayout, RangeInput, TomSelect
+from mvp_forms.widgets import (
+    TOM_SELECT_STYLESHEET,
+    ChoiceLayout,
+    RangeInput,
+    TomSelect,
+)
 
 register = template.Library()
 
@@ -990,11 +996,34 @@ class FieldInput:
         Select has hidden, so a click in its list would leave the control.
         """
         widget = self.field.field.widget
-        script = isinstance(widget, TomSelect) or any(
+        script = isinstance(widget, TomSelect) or self.is_django_tomselect(widget)
+        return "div" if script else "label"
+
+    @staticmethod
+    def is_django_tomselect(widget: forms.Widget) -> bool:
+        """Whether a widget is django-tomselect's, or a subclass of one.
+
+        Read from the modules of its classes, since the package never imports
+        django-tomselect.
+        """
+        return any(
             kind.__module__.startswith("django_tomselect")
             for kind in type(widget).__mro__
         )
-        return "div" if script else "label"
+
+    @property
+    def stylesheet(self) -> str:
+        """The link to the Tom Select stylesheet, or an empty string.
+
+        A django-tomselect widget, or a multi-widget with one among its parts,
+        brings one. The package's own Tom Select widgets name the stylesheet in
+        their media, so they bring none.
+        """
+        widget = self.field.field.widget
+        parts = widget.widgets if isinstance(widget, forms.MultiWidget) else [widget]
+        if not any(self.is_django_tomselect(part) for part in parts):
+            return ""
+        return f'<link rel="stylesheet" href="{escape(static(TOM_SELECT_STYLESHEET))}">'
 
     @property
     def attached_class(self) -> str:
@@ -1139,6 +1168,10 @@ class FieldInput:
         drawn as a rating is rendered the same way, because Django would describe
         each star, and the fieldset carries the description.
 
+        A django-tomselect control is followed by the link to the Tom Select
+        stylesheet, after what django-tomselect draws, so a join's first and last
+        members are still its own.
+
         Returns:
             The widget's markup.
         """
@@ -1148,15 +1181,15 @@ class FieldInput:
             attrs.pop("aria-describedby", None)
             if self.field.auto_id and "id" not in widget.attrs:
                 attrs.setdefault("id", self.field.auto_id)
-            return SafeString(
-                widget.render(
-                    name=self.field.html_name,
-                    value=self.field.value(),
-                    attrs=attrs,
-                    renderer=self.field.form.renderer,
-                )
+            drawn = widget.render(
+                name=self.field.html_name,
+                value=self.field.value(),
+                attrs=attrs,
+                renderer=self.field.form.renderer,
             )
-        return self.field.as_widget(widget=self.widget, attrs=self.attrs)
+        else:
+            drawn = self.field.as_widget(widget=self.widget, attrs=self.attrs)
+        return SafeString(drawn + self.stylesheet)
 
 
 class DrawnButton:

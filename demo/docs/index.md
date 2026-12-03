@@ -70,6 +70,7 @@ custom-widgets/choice-widgets
 :hidden:
 
 third-party-support/django-tomselect
+third-party-support/django-controlled-vocabularies
 third-party-support/django-countries
 third-party-support/django-pint
 third-party-support/django-timezone-field
