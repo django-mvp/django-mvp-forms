@@ -62,8 +62,8 @@ feature was agreed, the goals, the constitution and the decision records. Longer
 
 ### User Story 1 - A developer draws a django-tomselect field in a daisyUI form (Priority: P1)
 
-A developer has a host project that uses the pack and django-tomselect. They add the package's
-`tomselect.css` to their base template, once. Every django-tomselect select in every form is then
+A developer has a host project that uses the pack and django-tomselect. The pack links the
+package's `tomselect.css` after each control it draws. Every django-tomselect select in every form is then
 drawn as a daisyUI control: beside a stock select or text input it has the same height, border,
 corner radius, focus state, error state and disabled state, and it changes with the theme. The
 dropdown, the options in it, the option under the pointer, the chosen option, the "loading" and
@@ -80,9 +80,10 @@ value. Send the form and read back the values it cleaned to.
 
 **Acceptance Scenarios**:
 
-1. **Given** a page that loads the stylesheet, **When** a form holding a django-tomselect field is
-   drawn through `{{ form|crispy }}` or `{% crispy form %}`, **Then** the control is styled by
-   the stylesheet with no class, attribute or template written by the developer.
+1. **Given** a form holding a django-tomselect field, **When** it is drawn through
+   `{{ form|crispy }}` or `{% crispy form %}`, **Then** the control is followed by a link to the
+   stylesheet and styled by it, with no class, attribute, link or template written by the
+   developer.
 2. **Given** a size stated for the form or for the field, **When** the control is drawn, **Then**
    it takes that size as a stock select does, and the field's own statement wins over the form's.
 3. **Given** a colour or a variant stated for the form or for the field, **When** the control is
@@ -95,8 +96,8 @@ value. Send the form and read back the values it cleaned to.
 6. **Given** the host project changes its daisyUI theme, **When** the page is drawn again,
    **Then** the control, its tags and its dropdown follow the new theme with no change to the
    stylesheet.
-7. **Given** a page that does not load the stylesheet, **When** the same form is drawn, **Then**
-   the control works and is styled by django-tomselect alone, as it is today.
+7. **Given** a page that also loads the stylesheet in its head, **When** the same form is drawn,
+   **Then** the control is drawn the same.
 8. **Given** a page that loads the stylesheet and holds no django-tomselect control, **When** it
    is drawn, **Then** nothing on it is drawn differently.
 9. **Given** a host project without django-tomselect installed, **When** the pack is installed
@@ -240,8 +241,9 @@ the demo and use the control there.
 
 - **FR-001**: The package MUST ship a stylesheet named `tomselect.css` among its static files,
   for django-tomselect's controls only.
-- **FR-002**: The developer MUST be the one who adds it to a page. The pack's templates, its
-  template tags and the widget's media MUST NOT load it.
+- **FR-002**: The pack MUST write a link to the stylesheet straight after each django-tomselect
+  control it draws, after the markup django-tomselect writes, and MUST write none for any other
+  field. The developer loads nothing more for it.
 - **FR-003**: Every rule in the stylesheet MUST apply only to a Tom Select control, to its
   dropdown, to the element django-tomselect announces a choice in, or to a box that holds an
   open control and would otherwise cut its dropdown off. Loading it MUST change nothing on a
@@ -249,13 +251,13 @@ the demo and use the control there.
 - **FR-004**: The stylesheet MUST take every colour, radius, border width and field size from the
   variables the daisyUI theme sets, and MUST name no colour of its own, so that it follows any
   theme with no per-theme work.
-- **FR-005**: A page that does not load the stylesheet MUST draw the control as django-tomselect
-  styles it. Nothing the pack writes may depend on the stylesheet being present.
+- **FR-005**: A page that also loads the stylesheet itself MUST draw the control the same.
 - **FR-006**: Article XIV of the constitution, the README's statement that the package ships
   markup and no stylesheet, and the decision records that rest on it MUST be amended to say: the
   pack's own templates still define no class and need no stylesheet, and the package may ship one
-  optional stylesheet for each supported third-party package whose controls are built by script,
-  which the developer loads. There MUST never be one stylesheet for several packages.
+  stylesheet for each supported third-party package whose controls are built by script, which
+  the pack links after each such control it draws. There MUST never be one stylesheet for
+  several packages.
 
 #### What is covered
 
@@ -376,12 +378,12 @@ story shows its own behaviour on the django-tomselect page and documents its own
 ### Measurable Outcomes
 
 - **SC-001**: A developer gets every django-tomselect control in a host project drawn as a
-  daisyUI control by adding one stylesheet to one template. They write no CSS, no class and no
-  template, and change no form.
+  daisyUI control with nothing added. They write no CSS, no class, no link and no template, and
+  change no form.
 - **SC-002**: Every size, colour and variant a stock select takes can be stated for a
   django-tomselect control in the same words, and takes effect.
 - **SC-003**: A form with a django-tomselect field validates and cleans to the same data before
-  and after this feature, with and without the stylesheet.
+  and after this feature.
 - **SC-004**: A project without django-tomselect, and a page that loads the stylesheet and holds
   no control, are drawn exactly as before.
 - **SC-005**: A developer groups the options of a dropdown without writing or replacing a

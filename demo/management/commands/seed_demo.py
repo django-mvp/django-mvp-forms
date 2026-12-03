@@ -1,8 +1,11 @@
-"""Management command that creates the demo project's sign-in accounts."""
+"""Management command that creates the demo's sign-in accounts and vocabularies."""
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
+
+from demo.examples.third_party.vocabularies import FILES
 
 PASSWORD = "password"
 
@@ -14,12 +17,12 @@ ACCOUNTS = [
 
 
 class Command(BaseCommand):
-    """Create one regular, one staff and one superuser account, all idempotently."""
+    """Create three accounts and load the example vocabularies, all idempotently."""
 
-    help = "Create the demo sign-in accounts."
+    help = "Create the demo sign-in accounts and load its vocabularies."
 
     def handle(self, *args, **options):
-        """Refuse unless DEBUG is on, then create or reset each account."""
+        """Refuse unless DEBUG is on, then create or reset each account and vocabulary."""
         # Known passwords: refusing to run without DEBUG is what keeps them off a
         # deployed site.
         if not settings.DEBUG:
@@ -43,6 +46,10 @@ class Command(BaseCommand):
             user.set_password(PASSWORD)
             user.save()
             self.stdout.write(f"  {'created' if created else 'updated'}  {email}")
+
+        # The concept fields on the django-controlled-vocabularies page offer these.
+        for path in FILES:
+            call_command("import_skos", str(path), stdout=self.stdout)
 
         self.stdout.write(
             self.style.SUCCESS(f"\nAll three sign in with the password {PASSWORD!r}.")

@@ -54,6 +54,8 @@ INSTALLED_APPS = [
     "django_tomselect",
     # A second one. Listing it is what serves its flag images.
     "django_countries",
+    # A third, whose concept fields are drawn with django-tomselect's widgets.
+    "controlled_vocabularies",
     # Reloads the browser on a change to a template, a stylesheet or Python. It
     # arrives with the shared development bundle rather than a pin of its own,
     # and its middleware removes itself from the chain unless DEBUG is on.

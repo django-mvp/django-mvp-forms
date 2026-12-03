@@ -44,6 +44,15 @@ html:root .ts-wrapper.multi {
   white-space: normal;
 }
 
+/* A control over a select marked invalid is drawn in error, as daisyUI's
+   `select-error` draws a select: a select the pack draws in error carries both,
+   and a select it does not, such as one box of a field drawn by a supported
+   package's own template, is marked by `aria-invalid` alone. Tom Select puts
+   the wrapper straight after the select. */
+html:root .ts-wrapper:is([aria-invalid="true"] + *) {
+  --input-color: var(--color-error);
+}
+
 html:root .ts-wrapper.disabled {
   cursor: not-allowed;
   border-color: var(--color-base-200);

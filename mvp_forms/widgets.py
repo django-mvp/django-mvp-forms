@@ -1058,6 +1058,10 @@ class PartialDateSelect(PartialDateInput):
         return super().get_context(name, value, attrs)
 
 
+# The stylesheet that draws every Tom Select control as a daisyUI select.
+TOM_SELECT_STYLESHEET = "mvp_forms/tomselect.css"
+
+
 class TomSelect(forms.Select):
     """A single select the script turns into a Tom Select control.
 
@@ -1072,7 +1076,7 @@ class TomSelect(forms.Select):
         css = {
             "all": [
                 "mvp_forms/vendor/tom-select/tom-select.min.css",
-                "mvp_forms/tomselect.css",
+                TOM_SELECT_STYLESHEET,
             ]
         }
         js = [

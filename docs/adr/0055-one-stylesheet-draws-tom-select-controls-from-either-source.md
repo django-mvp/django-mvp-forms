@@ -1,6 +1,6 @@
 # ADR 0055 — One stylesheet draws Tom Select controls, from django-tomselect or from the package's own widgets
 
-**Status:** accepted, supersedes [ADR 0042](0042-one-optional-stylesheet-for-each-supported-package.md)
+**Status:** accepted, supersedes [ADR 0042](0042-one-optional-stylesheet-for-each-supported-package.md). Who links the stylesheet for django-tomselect's controls is superseded by [ADR 0074](0074-the-pack-links-the-tom-select-stylesheet-after-each-django-tomselect-control.md)
 
 ## Decision
 

@@ -1,0 +1,16 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# The regions vocabulary of the django-controlled-vocabularies example page.
+
+<http://example.org/regions/>
+    a skos:ConceptScheme ;
+    skos:prefLabel "Regions"@en ;
+    skos:definition "Where the data was collected."@en .
+
+<http://example.org/regions/alps> a skos:Concept ; skos:inScheme <http://example.org/regions/> ; skos:topConceptOf <http://example.org/regions/> ; skos:prefLabel "Alps"@en .
+<http://example.org/regions/andes> a skos:Concept ; skos:inScheme <http://example.org/regions/> ; skos:topConceptOf <http://example.org/regions/> ; skos:prefLabel "Andes"@en .
+<http://example.org/regions/baltic-shield> a skos:Concept ; skos:inScheme <http://example.org/regions/> ; skos:topConceptOf <http://example.org/regions/> ; skos:prefLabel "Baltic Shield"@en .
+<http://example.org/regions/iceland> a skos:Concept ; skos:inScheme <http://example.org/regions/> ; skos:topConceptOf <http://example.org/regions/> ; skos:prefLabel "Iceland"@en .
+<http://example.org/regions/north-sea> a skos:Concept ; skos:inScheme <http://example.org/regions/> ; skos:topConceptOf <http://example.org/regions/> ; skos:prefLabel "North Sea"@en .
+<http://example.org/regions/tibetan-plateau> a skos:Concept ; skos:inScheme <http://example.org/regions/> ; skos:topConceptOf <http://example.org/regions/> ; skos:prefLabel "Tibetan Plateau"@en .
+<http://example.org/regions/upper-rhine-graben> a skos:Concept ; skos:inScheme <http://example.org/regions/> ; skos:topConceptOf <http://example.org/regions/> ; skos:prefLabel "Upper Rhine Graben"@en .

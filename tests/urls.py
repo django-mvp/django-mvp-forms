@@ -13,6 +13,8 @@ from django_tomselect.autocompletes import AutocompleteModelView
 from demo.urls import urlpatterns as demo_urlpatterns
 from mvp_forms.widgets import TomSelect
 from tests.forms import (
+    MINERALS,
+    ConceptsForm,
     CharactersLeftDialogForm,
     CharactersLeftLineForm,
     CharactersLeftLineFormSet,
@@ -349,7 +351,28 @@ class BoostedPage(TemplateView):
 
 # The demo's pages answer every address nothing before them claims, so the
 # suite's own routes come first.
+
+class VocabulariesPage(TemplateView):
+    """A page of django-controlled-vocabularies' concept fields.
+
+    With ``?invalid`` in the query string, the form is bound to data that leaves
+    the required box empty while the other is filled.
+    """
+
+    template_name = "tests/vocabularies_page.html"
+
+    def get_context_data(self, **kwargs):
+        """Draw the form, bound and cleaned when asked for its errors."""
+        if "invalid" in self.request.GET:
+            form = ConceptsForm({"keywords_1": [f"{MINERALS}quartz"]})
+            form.is_valid()
+        else:
+            form = ConceptsForm()
+        return super().get_context_data(form=form, **kwargs)
+
+
 urlpatterns = [
+    path("vocabularies-page/", VocabulariesPage.as_view(), name="vocabularies-page"),
     path("autocomplete/groups/", GroupAutocomplete.as_view(), name="ac-groups"),
     path("masked/", MaskedPage.as_view(), name="masked"),
     path("characters-left/", CharactersLeftPage.as_view(), name="characters-left"),

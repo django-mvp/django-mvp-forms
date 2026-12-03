@@ -4,6 +4,11 @@ import datetime
 
 from crispy_forms.bootstrap import Modal
 from crispy_forms.helper import FormHelper
+from controlled_vocabularies.forms import (
+    ConceptChoiceField,
+    ConceptsByVocabularyField,
+    MultiConceptChoiceField,
+)
 from crispy_forms.layout import Field, Layout
 from django import forms
 from django.contrib.auth.models import Group, Permission
@@ -1905,3 +1910,32 @@ class CharactersLeftDialogForm(forms.Form):
         self.helper.layout = Layout(
             Modal("aside", css_id="aside-dialog", title="Aside")
         )
+
+
+ROCKS = "https://example.org/rocks/"
+MINERALS = "https://example.org/minerals/"
+
+
+class ConceptsForm(forms.Form):
+    """django-controlled-vocabularies' three concept fields, beside a stock select."""
+
+    stock = forms.ChoiceField(
+        choices=[("a", "A"), ("b", "B")], help_text="A stock select"
+    )
+    rock = ConceptChoiceField(help_text="One rock")
+    rocks = MultiConceptChoiceField(required=False, help_text="Some rocks")
+    keywords = ConceptsByVocabularyField(
+        [ROCKS, MINERALS],
+        fields={
+            ROCKS: ConceptChoiceField(label="Main rock", required=True),
+            MINERALS: MultiConceptChoiceField(required=False),
+        },
+        help_text="Keywords from both vocabularies",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["rock"].widget.vocabulary = ROCKS
+        self.fields["rocks"].widget.vocabulary = ROCKS
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
