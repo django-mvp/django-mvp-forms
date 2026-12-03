@@ -14,6 +14,13 @@ from django import forms
 DISCIPLINES = "http://example.org/disciplines/"
 METHODS = "http://example.org/methods/"
 REGIONS = "http://example.org/regions/"
+# The form as it comes back sent with the main method left empty, so that box
+# shows its error and the others keep what was chosen.
+SENT = {
+    "discipline": f"{DISCIPLINES}geophysics",
+    "keywords_0": [f"{DISCIPLINES}seismology"],
+    "keywords_2": [f"{REGIONS}alps"],
+}
 # The three vocabularies, as SKOS files that `seed_demo` loads.
 FILES = sorted((Path(__file__).parents[2] / "vocabularies").glob("*.ttl"))
 

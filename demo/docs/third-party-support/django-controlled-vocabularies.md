@@ -16,9 +16,9 @@ draws all three with nothing added to the field.
 
 Each box of the keywords field is drawn as the pack draws a field: its label in
 the pack's label style and the vocabulary's definition, or the help text you
-gave the box, under it as help text. Send the form with the main method empty
-and that box lists its error under itself and its border turns to the theme's
-error colour. The other boxes are left as they were.
+gave the box, under it as help text. The form arrives already sent with the
+main method left empty, so that box lists its error under itself and its border
+is drawn in the theme's error colour. The other boxes keep what was chosen.
 
 The pack follows each control with a link to `mvp_forms/tomselect.css`, so the
 page loads only django-tomselect's own files. The per-vocabulary layout comes
