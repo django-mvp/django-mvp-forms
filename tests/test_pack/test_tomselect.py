@@ -6,6 +6,7 @@ import pytest
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpResponse
 from django.template import Context, Template
+from django.templatetags.static import static
 from django_tomselect.middleware import TomSelectMiddleware
 
 from mvp_forms.choices import FormChoices, Modifiers
@@ -166,12 +167,25 @@ class TestTheSelect:
         assert str(first) == str(second)
         assert before == {name: form[name].field.widget.attrs for name in FIELDS}
 
-    def test_the_stylesheet_is_not_named_in_what_is_drawn(
+    def test_each_select_brings_one_link_to_the_stylesheet(
         self, draw_with_request, source
     ):
         soup = draw_with_request(source, in_error())
 
-        assert STYLESHEET not in str(soup)
+        for name in FIELDS:
+            links = soup.find(id=f"div_id_{name}").find_all(
+                "link", attrs={"rel": "stylesheet"}
+            )
+            assert [link["href"] for link in links] == [static(STYLESHEET)]
+
+    def test_the_link_follows_what_django_tomselect_draws(
+        self, draw_with_request, source
+    ):
+        soup = draw_with_request(source, TomSelectForm())
+
+        for name in FIELDS:
+            link = soup.find(id=f"div_id_{name}").find("link")
+            assert link.find_previous_sibling("script") is not None
 
 
 class TestTheRequest:

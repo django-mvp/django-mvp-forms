@@ -1,0 +1,19 @@
+{% load static crispy_forms_tags %}<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>django-controlled-vocabularies' concept fields</title>
+    {# daisyUI, from the stylesheet django-mvp builds, which the development dependencies install. #}
+    <link rel="stylesheet" href="{% static 'css/django-mvp.css' %}">
+    {# django-tomselect's own files, and not the package's stylesheet: the pack links that beside each control. #}
+    <link rel="stylesheet" href="{% static 'django_tomselect/vendor/tom-select/css/tom-select.default.css' %}">
+    <link rel="stylesheet" href="{% static 'django_tomselect/css/django-tomselect.css' %}">
+    <script src="{% static 'django_tomselect/js/django-tomselect.min.js' %}"></script>
+  </head>
+  <body>
+    <form id="page" method="post" action="" class="w-96 p-4">
+      {% crispy form %}
+    </form>
+    {{ form.media.js }}
+  </body>
+</html>

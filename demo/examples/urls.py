@@ -119,6 +119,8 @@ from demo.examples.third_party.pint import (
 )
 from demo.examples.third_party.timezone import MeetingForm
 from demo.examples.third_party.tomselect import ResearchForm
+from demo.examples.third_party.vocabularies import SENT as VOCABULARIES_SENT
+from demo.examples.third_party.vocabularies import DatasetForm
 from demo.examples.views import (
     ExampleView,
     FormsetExampleView,
@@ -380,6 +382,14 @@ urlpatterns = [
     path(
         "django-tomselect/",
         ExampleView.as_view(form_class=ResearchForm, template_name=DJANGO_TOMSELECT),
+    ),
+    path(
+        "controlled-vocabularies/",
+        ExampleView.as_view(
+            form_class=DatasetForm,
+            sent_data=VOCABULARIES_SENT,
+            template_name="demo/examples/vocabularies_form.html",
+        ),
     ),
     path("countries/", ExampleView.as_view(form_class=AddressForm)),
     path("countries/first/", ExampleView.as_view(form_class=CountriesFirstForm)),

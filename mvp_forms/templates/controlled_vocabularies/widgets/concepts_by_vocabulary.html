@@ -1,0 +1,18 @@
+{% comment %}
+  django-controlled-vocabularies' search box per vocabulary, each framed, labelled and described as the pack draws a field.
+  A box's error list keeps the id its select names in aria-describedby.
+{% endcomment %}
+<div data-concepts-by-vocabulary>
+  {% for box in widget.boxes %}
+    <div data-vocabulary="{{ box.uri }}" class="fieldset"{% if box.errors %} data-invalid{% endif %}>
+      <label for="{{ box.id }}" class="fieldset-legend">{{ box.label }}</label>
+      {{ box.html }}
+      {% if box.help_text %}<p id="{{ box.id }}_helptext" class="label text-base-content text-wrap">{{ box.help_text }}</p>{% endif %}
+      {% if box.errors %}
+        <ul id="{{ box.id }}_error">
+          {% for error in box.errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>

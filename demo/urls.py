@@ -32,6 +32,8 @@ urlpatterns = [
     ),
     path("autocomplete/keywords/", KeywordAutocomplete.as_view(), name="ac-keywords"),
     path("autocomplete/rocks/", RockAutocomplete.as_view(), name="ac-rocks"),
+    # The search behind django-controlled-vocabularies' concept fields.
+    path("vocabularies/", include("controlled_vocabularies.urls")),
     # django-mvp's Account Center, with a development sign-in and sign-out
     # until an account app such as allauth is installed.
     path("", include("mvp.urls")),

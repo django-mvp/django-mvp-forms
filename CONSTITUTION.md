@@ -193,11 +193,11 @@ pack uses it rather than assembling a look-alike from utilities.
 
 A supported third-party package may build its controls in the browser, under
 class names of its own, where no template of the pack's can reach them. For
-such a package, and for no other reason, this package may ship one optional
-stylesheet. It styles that package's controls and nothing else, takes every
-colour from the daisyUI theme, and is loaded by the host project, never by the
-pack's templates. Each supported package has a stylesheet of its own. There is
-never one stylesheet for several packages.
+such a package, and for no other reason, this package may ship one
+stylesheet. It styles that package's controls and nothing else and takes every
+colour from the daisyUI theme. The pack links it after each such control it
+draws, and on no page without one. Each supported package has a stylesheet of
+its own. There is never one stylesheet for several packages.
 
 The stylesheet shipped for django-tomselect styles the controls Tom Select
 builds. The package's own Tom Select widgets build the same controls and are
@@ -246,4 +246,4 @@ Read at planning and at review; applies to every change.
 
 ---
 
-**Version**: 2.5.0 | **Ratified**: 2026-10-03 | **Last Amended**: 2026-11-27
+**Version**: 2.6.0 | **Ratified**: 2026-10-03 | **Last Amended**: 2026-12-03

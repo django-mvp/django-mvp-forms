@@ -13,7 +13,7 @@
 
 A daisyUI template pack for django-crispy-forms, with form fields and widgets for django-mvp projects.
 
-> **Status: pre-release.** The template pack draws text-like fields, choices, booleans, file inputs and hidden inputs, every layout object django-crispy-forms ships, including the nine that decorate a field and `TabHolder`, `Tab`, `Accordion`, `AccordionGroup`, `Modal` and `Alert`, and formsets drawn stacked or as a table, and it draws the select controls of django-tomselect and the fields of django-countries, django-pint and django-timezone-field. The versions of Django, django-crispy-forms and daisyUI it supports are in [Supported versions](https://github.com/django-mvp/django-mvp-forms#supported-versions).
+> **Status: pre-release.** The template pack draws text-like fields, choices, booleans, file inputs and hidden inputs, every layout object django-crispy-forms ships, including the nine that decorate a field and `TabHolder`, `Tab`, `Accordion`, `AccordionGroup`, `Modal` and `Alert`, and formsets drawn stacked or as a table, and it draws the select controls of django-tomselect and the fields of django-controlled-vocabularies, django-countries, django-pint and django-timezone-field. The versions of Django, django-crispy-forms and daisyUI it supports are in [Supported versions](https://github.com/django-mvp/django-mvp-forms#supported-versions).
 
 ## Why
 
@@ -35,7 +35,7 @@ The pack's templates are plain Django templates. They do not use [django-cotton]
 
 Fields and widgets are collected as real projects need them. They are not planned ahead and do not appear on the roadmap, so the set grows unevenly and that is intended. The package is complete without any of them, and each one has to fit the pack without changing what the pack promises.
 
-Widgets from popular third-party Django packages may get templates here so they sit properly in a daisyUI form. Which packages are supported is the maintainers' call, and none of them becomes a dependency. A supported package whose controls are built by script, as django-tomselect's are, may also get one optional stylesheet that the host project loads. The pack's own templates define no class and need no stylesheet, and there is never one stylesheet for several packages. The package also ships one script, for its input mask widgets, which a form names in its media. A project that uses none of those widgets never loads it, and the pack's own templates need no script.
+Widgets from popular third-party Django packages may get templates here so they sit properly in a daisyUI form. Which packages are supported is the maintainers' call, and none of them becomes a dependency. A supported package whose controls are built by script, as django-tomselect's are, may also get one stylesheet, which the pack links after each such control it draws. The pack's own templates define no class and need no stylesheet, and there is never one stylesheet for several packages. The package also ships one script, for its input mask widgets, which a form names in its media. A project that uses none of those widgets never loads it, and the pack's own templates need no script.
 
 When two reasonable designs conflict, stock daisyUI markup wins over custom styling, and matching crispy-forms' documented behaviour wins over inventing a new one.
 
@@ -57,7 +57,7 @@ INSTALLED_APPS = [
 ]
 ```
 
-The host project supplies daisyUI itself. The pack's templates are markup and need no stylesheet of ours; the package's one stylesheet, for Tom Select controls, comes with the media of the package's own Tom Select widgets and is optional for django-tomselect's, as described under [django-tomselect](https://github.com/django-mvp/django-mvp-forms#django-tomselect). Pages that draw these forms must load daisyUI 5, from the minor release named in [Supported versions](https://github.com/django-mvp/django-mvp-forms#supported-versions) upward. Its CDN build needs no build step, so daisyUI's own CDN install in the page's `<head>` is enough:
+The host project supplies daisyUI itself. The pack's templates are markup and need no stylesheet of ours; the package's one stylesheet, for Tom Select controls, comes with the media of the package's own Tom Select widgets and is linked after each of django-tomselect's controls the pack draws, as described under [django-tomselect](https://github.com/django-mvp/django-mvp-forms#django-tomselect). Pages that draw these forms must load daisyUI 5, from the minor release named in [Supported versions](https://github.com/django-mvp/django-mvp-forms#supported-versions) upward. Its CDN build needs no build step, so daisyUI's own CDN install in the page's `<head>` is enough:
 
 ```html
 <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
@@ -1357,11 +1357,12 @@ Two tags carry the form's size to the buttons the pack draws inside a container.
 
 #### A supported package's templates
 
-A template under `django_tomselect/` is a template of django-tomselect that the pack extends. It is not a replacement for one of the pack's own, and it has no `Handed` column because it reads nothing of its own: it extends django-tomselect's template of the same path and adds to a block of it.
+A template under `django_tomselect/` or `controlled_vocabularies/` is a template of that package that the pack extends or replaces. It is not a replacement for one of the pack's own, and it has no `Handed` column because what it reads is the package's own context.
 
 | Template | Draws | Found by |
 |---|---|---|
 | `django_tomselect/tomselect.html` | django-tomselect's own template with one block added: an option that carries an `optgroup` key is listed under a heading of that name. | Application directories: list `mvp_forms` before `django_tomselect` in `INSTALLED_APPS`, since the first app that has the template supplies it and the other is never used. |
+| `controlled_vocabularies/widgets/concepts_by_vocabulary.html` | The search boxes of django-controlled-vocabularies' `ConceptsByVocabularyField`, each framed, labelled and described as the pack draws a field, with its errors listed under it as `<ul id="<box id>_error">`. Replaces django-controlled-vocabularies' own. | Application directories: list `mvp_forms` before `controlled_vocabularies` in `INSTALLED_APPS`. |
 
 #### When a listed template changes
 
@@ -1386,23 +1387,22 @@ Every other tag and filter of the pack is internal: `daisyui_button_size`, `dais
 
 The pack draws the select widgets of [django-tomselect](https://github.com/OmenApps/django-tomselect) so that they sit in a daisyUI form as a stock select does. It covers the single and the multiple widget, over a model and over a list of choices: `TomSelectModelWidget`, `TomSelectModelMultipleWidget`, `TomSelectIterablesWidget` and `TomSelectIterablesMultipleWidget`, which `TomSelectModelChoiceField`, `TomSelectModelMultipleChoiceField`, `TomSelectChoiceField` and `TomSelectMultipleChoiceField` build. django-tomselect is not a dependency of the package and no module of the package imports it, so a project without it is drawn as before.
 
-`{{ form|crispy }}` and `{% crispy form %}` write nothing new for these widgets. They write daisyUI's `select` class on the `<select>` with `w-full`, the size, the colour and the variant stated for the form or for the field, and `select-error` in place of the colour on a field in error, exactly as for a stock select. A disabled field carries the `disabled` attribute and its label is tied to the select. Tom Select copies the classes of the element it replaces to the wrapper it builds, so the wrapper is a daisyUI select, and the dropdown sits inside it and takes its size from it. The package ships one stylesheet, `mvp_forms/tomselect.css`, that draws Tom Select controls, whether django-tomselect builds them or this package's own [Tom Select widgets](https://github.com/django-mvp/django-mvp-forms#tom-select-widgets) do. It fits Tom Select's own parts, its tags, its dropdown and its clear button, inside them. Every colour, radius and size in it comes from the daisyUI theme, so a control follows the theme as a stock select does, and the stylesheet styles nothing outside a control. The pack never writes a link to the stylesheet. Load it yourself, once.
+`{{ form|crispy }}` and `{% crispy form %}` need nothing from you for these widgets. They write daisyUI's `select` class on the `<select>` with `w-full`, the size, the colour and the variant stated for the form or for the field, and `select-error` in place of the colour on a field in error, exactly as for a stock select. A disabled field carries the `disabled` attribute and its label is tied to the select. Tom Select copies the classes of the element it replaces to the wrapper it builds, so the wrapper is a daisyUI select, and the dropdown sits inside it and takes its size from it. The package ships one stylesheet, `mvp_forms/tomselect.css`, that draws Tom Select controls, whether django-tomselect builds them or this package's own [Tom Select widgets](https://github.com/django-mvp/django-mvp-forms#tom-select-widgets) do. It fits Tom Select's own parts, its tags, its dropdown and its clear button, inside them. Every colour, radius and size in it comes from the daisyUI theme, so a control follows the theme as a stock select does, and the stylesheet styles nothing outside a control. The pack writes a link to the stylesheet straight after each django-tomselect control it draws, after the markup django-tomselect writes, so a page that draws one loads it with nothing more from you. A browser fetches it once however many links a page holds. A select in error, one that carries `aria-invalid="true"`, has its control drawn in the theme's error colour, as `select-error` draws a stock select.
 
 #### What to install and load
 
 1. Install django-tomselect and set it up as its documentation says. A model-backed widget reads the current request, so `django_tomselect.middleware.TomSelectMiddleware` is in `MIDDLEWARE`.
 2. List `mvp_forms` in `INSTALLED_APPS`, as above, so that Django's static files finder serves `mvp_forms/tomselect.css`.
-3. On every page that draws a django-tomselect select, load django-tomselect's two stylesheets, `mvp_forms/tomselect.css` and django-tomselect's script:
+3. On every page that draws a django-tomselect select, load django-tomselect's two stylesheets and its script. The pack links `mvp_forms/tomselect.css` itself:
 
 ```django
 {% load static %}
 <link rel="stylesheet" href="{% static 'django_tomselect/vendor/tom-select/css/tom-select.default.css' %}" />
 <link rel="stylesheet" href="{% static 'django_tomselect/css/django-tomselect.css' %}" />
-<link rel="stylesheet" href="{% static 'mvp_forms/tomselect.css' %}" />
 <script src="{% static 'django_tomselect/js/django-tomselect.min.js' %}"></script>
 ```
 
-The stylesheets can be loaded in either order. django-tomselect's also arrive with a form's media, which `{% crispy form %}` writes beside the form, after anything in the page's head, and `mvp_forms/tomselect.css` is written to win either way. Without `mvp_forms/tomselect.css` the control still works and is drawn by django-tomselect alone, but daisyUI hides whatever overflows a select, so the dropdown, which Tom Select builds inside the wrapper, is cut off. A page that loads the stylesheet and draws no django-tomselect select is drawn as before.
+The stylesheets can be loaded in any order. django-tomselect's also arrive with a form's media, which `{% crispy form %}` writes beside the form, after anything in the page's head, and `mvp_forms/tomselect.css` is written to win either way. Without `mvp_forms/tomselect.css` daisyUI hides whatever overflows a select, so the dropdown, which Tom Select builds inside the wrapper, would be cut off, and a single control would draw two carets. A page that also loads the stylesheet in its head is drawn the same.
 
 On Django 6.1, django-tomselect's `{% tomselect_media %}` tag writes no links and logs an error, because form media holds objects where it expects strings. Load the files by path, as above, or through form media, which `{% crispy form %}` writes beside the form. The controls work on Django 6.1 when their files are loaded.
 
@@ -1789,6 +1789,18 @@ Every option of the field is written into the page each time the form is drawn. 
 - Adding a value that is not among the field's choices. The field would reject it.
 - Options loaded from a view. That is django-tomselect's.
 - A Tom Select setting other than `placeholder`, `maxItems` and `plugins`, including every setting that is a JavaScript function. The event `mvp-forms:tomselect` is the way to reach those.
+
+### django-controlled-vocabularies
+
+The pack draws the concept fields of [django-controlled-vocabularies](https://github.com/FAIR-DM/django-controlled-vocabularies), which search a SKOS vocabulary as you type with django-tomselect's widgets. `ConceptChoiceField` and `MultiConceptChoiceField` are drawn as any django-tomselect select is, as [django-tomselect](https://github.com/django-mvp/django-mvp-forms#django-tomselect) describes, so install and load what it lists. django-controlled-vocabularies is not a dependency of the package and no module of the package imports it.
+
+`ConceptsByVocabularyField` draws one search box for each vocabulary it names. The pack replaces its template, `controlled_vocabularies/widgets/concepts_by_vocabulary.html`, so that each box is drawn as the pack draws a field:
+
+- the box is framed as a field and its label is drawn in the pack's label style
+- the vocabulary's definition, or the help text given to the box's field, is drawn under it as the pack's help text
+- a box whose own field fails lists its errors under itself as `<ul id="<box id>_error">`, the id its select names in `aria-describedby`, and is marked `data-invalid`, while its select carries `aria-invalid="true"` and its control is drawn in the theme's error colour
+
+Django finds the pack's template when `mvp_forms` is listed before `controlled_vocabularies` in `INSTALLED_APPS`. The pack links `mvp_forms/tomselect.css` once after the field, so its boxes open below themselves and can be clicked.
 
 ### django-countries
 
@@ -3006,7 +3018,7 @@ The sidebar follows the package:
   formsets.
 - **Custom fields** and **Custom widgets**: the fields and widgets this package
   ships.
-- **Third-party support**: django-tomselect, django-countries and django-pint drawn by the pack.
+- **Third-party support**: django-tomselect, django-controlled-vocabularies, django-countries, django-pint and django-timezone-field drawn by the pack.
 
 Each page shows live examples: a running form in a frame beside the files that
 make it. Every example is one Python file under `demo/examples/` and one route in

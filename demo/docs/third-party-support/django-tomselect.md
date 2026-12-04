@@ -3,9 +3,9 @@
 [django-tomselect](https://github.com/OmenApps/django-tomselect) draws a select
 that fetches its options from a view as you type. The pack draws it as it draws a
 stock select, with the size, colour and variant of the form, and nothing is added
-to the field. The package's stylesheet `mvp_forms/tomselect.css` keeps the
-dropdown from being cut off, and your page loads it with django-tomselect's own
-files.
+to the field. The pack follows each control with a link to the package's
+stylesheet `mvp_forms/tomselect.css`, which keeps the dropdown from being cut
+off, so your page loads only django-tomselect's own files.
 
 ```{live-example} /examples/django-tomselect/
 :title: One value, several values, tags and groups

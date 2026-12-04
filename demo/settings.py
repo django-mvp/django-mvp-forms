@@ -36,6 +36,9 @@ INSTALLED_APPS = [
     # django-mvp and listed below it: both ship an `icon` component, and the
     # one in `mvp` must be found first.
     "daisy_cotton",
+    # The layout django-mvp stacks its card, dialog and sheet with. It is
+    # installed with django-mvp and listed below daisy_cotton.
+    "mvp_layout",
     # django-mvp's list pages take their search, sort and filters from it.
     "django_filters",
     # Serves the pages under demo/docs inside the shell.
@@ -51,6 +54,8 @@ INSTALLED_APPS = [
     "django_tomselect",
     # A second one. Listing it is what serves its flag images.
     "django_countries",
+    # A third, whose concept fields are drawn with django-tomselect's widgets.
+    "controlled_vocabularies",
     # Reloads the browser on a change to a template, a stylesheet or Python. It
     # arrives with the shared development bundle rather than a pin of its own,
     # and its middleware removes itself from the chain unless DEBUG is on.

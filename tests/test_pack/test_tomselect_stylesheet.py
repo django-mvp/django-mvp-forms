@@ -27,6 +27,7 @@ DISABLED_TAG = "html:root .ts-wrapper.multi.disabled .ts-control > .item"
 GROUP_HEADING = "html:root .ts-dropdown .optgroup-header"
 DISABLED_WRAPPER = "html:root .ts-wrapper.disabled"
 DISABLED_OPTION = "html:root .ts-dropdown [data-disabled]"
+INVALID = 'html:root .ts-wrapper:is([aria-invalid="true"] + *)'
 THEMES = [Themes.named("light"), Themes.named("dark")]
 HELD = [
     "an option",
@@ -250,6 +251,13 @@ class TestTheColoursOfTheStylesheet:
         )
 
         assert sheet.colours() == []
+
+
+class TestAControlInError:
+    def test_a_control_over_an_invalid_select_takes_daisyuis_error_colour(self):
+        # daisyUI's `select-error` sets the same variable, which the select's
+        # border and its focus ring are drawn in.
+        assert Stylesheet().declared(INVALID, "--input-color") == "var(--color-error)"
 
 
 class TestTheLegibilityOfTheStylesheet:
