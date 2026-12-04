@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.11.3] - 2026-12-04
+
 ### Added
 
 - `CountrySelect` and `CountrySelectMultiple` in `mvp_forms.countries`: Tom Select widgets for a django-countries field. A person searches the countries by typing, and each country is shown with its flag before its name, in the list and in each chosen value. They take every setting of `TomSelect` and `TomSelectMultiple`, and a single control whose field holds no value starts holding no country. The `countries` extra installs django-countries at the release the package is tested against.
