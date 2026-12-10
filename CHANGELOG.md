@@ -22,13 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- The package may now ship django-cotton components, under `mvp_forms/templates/cotton/`, for projects that have django-cotton installed. django-cotton is still not a dependency and the package never imports it, the pack's own templates stay plain Django templates, and every feature stays usable without Cotton through crispy-forms layout objects. Nothing changes for a project that does not use Cotton.
-
 ### Added
 
 - `TomSelect` and `TomSelectMultiple` take `open_list`. `open_list=True` keeps the list of options open under the search box, at the height `--open-list-height` sets, and `open_list="fill"` makes the list take the room its container leaves. The style and script this took on a page now come with the widgets' own stylesheet and script, so a project writes nothing. A select already marked `data-open-list` works as before.
+
+### Changed
+
+- The package may now ship django-cotton components, under `mvp_forms/templates/cotton/`, for projects that have django-cotton installed. django-cotton is still not a dependency and the package never imports it, the pack's own templates stay plain Django templates, and every feature stays usable without Cotton through crispy-forms layout objects. Nothing changes for a project that does not use Cotton.
 
 ## [v0.11.3] - 2026-12-04
 
