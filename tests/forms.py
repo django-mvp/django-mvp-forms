@@ -1646,6 +1646,17 @@ class TomSelectPageForm(forms.Form):
     unavailable = forms.MultipleChoiceField(
         choices=FRUIT, widget=DisablingTomSelectMultiple, required=False
     )
+    listed = forms.ChoiceField(
+        choices=[("", ""), *FRUIT], widget=TomSelect(open_list=True), required=False
+    )
+    listed_multiple = forms.MultipleChoiceField(
+        choices=FRUIT, widget=TomSelectMultiple(open_list=True), required=False
+    )
+    listed_by_attribute = forms.ChoiceField(
+        choices=[("", ""), *FRUIT],
+        widget=TomSelect(attrs={"data-open-list": True}),
+        required=False,
+    )
     counted = forms.MultipleChoiceField(
         choices=FRUIT,
         widget=TomSelectMultiple(

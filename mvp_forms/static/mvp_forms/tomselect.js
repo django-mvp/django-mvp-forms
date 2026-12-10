@@ -7,7 +7,8 @@
 // whichever Tom Select the page holds once it has loaded, and on a page with
 // none this script does nothing and each select stays a stock select. Once a
 // control has started, the select sends mvp-forms:tomselect, which carries the
-// Tom Select instance.
+// Tom Select instance. The control of a select marked data-open-list keeps its
+// list of options shown under the box.
 (function () {
   "use strict";
 
@@ -51,6 +52,25 @@
     return given;
   }
 
+  // Moves the list of a control out of the control to sit directly under it, and
+  // never hides it. close() still does what it does on any control, emptying
+  // the search once an option is picked or the box is left, and then the whole
+  // list is drawn again and shown. The list is first drawn without open(),
+  // which would move focus into the box as the page loads.
+  function keepOpen(control) {
+    const close = control.close.bind(control);
+    function show() {
+      control.refreshOptions(false);
+      control.dropdown.style.display = "block";
+    }
+    control.wrapper.after(control.dropdown);
+    control.close = function (setTextboxValue) {
+      close(setTextboxValue);
+      show();
+    };
+    show();
+  }
+
   function apply(select) {
     if (select.tomselect) return;
     let control;
@@ -79,6 +99,7 @@
         control.open();
       });
     }
+    if ("openList" in select.dataset) keepOpen(control);
     select.dispatchEvent(
       new CustomEvent(EVENT, { bubbles: true, detail: { tomselect: control } }),
     );

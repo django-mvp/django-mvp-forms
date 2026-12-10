@@ -1600,6 +1600,7 @@ These settings change the control. Each is a keyword-only argument of the widget
 | --- | --- | --- |
 | `placeholder` | both | Text shown while the control holds no value. |
 | `clear_button` | both | `True` adds a button that empties the control. |
+| `open_list` | both | `True` keeps the list of options open under the search box, as [A list that stays open](https://github.com/django-mvp/django-mvp-forms#a-list-that-stays-open) describes. `"fill"` makes it take the room its container leaves. |
 | `remove_button` | `TomSelectMultiple` | `True` adds a button to each chosen value that removes that value alone. |
 | `max_items` | `TomSelectMultiple` | The largest number of values that can be chosen, a whole number above zero. |
 | `counted` | `TomSelectMultiple` | `True` shows how many values are chosen in place of the values, as [A counted control](https://github.com/django-mvp/django-mvp-forms#a-counted-control) describes. |
@@ -1665,6 +1666,19 @@ The setting turns on two of Tom Select's plugins, `checkbox_options` and `dropdo
 Each chosen value stays in the control, out of sight, so a screen reader is still told each one by name. Backspace in an empty search box removes the value chosen last, as it does in every Tom Select control.
 
 In a form that draws no labels, such as a row of filters above a list, a counted control would read only "2 selected". The pack draws the field's label inside its frame, so it reads "Category" and then "2 selected", in every state. Pressing the label opens the control, and the control is named by the label. A single control and a stock select are drawn the same way: see `form_show_labels` under [Template pack `daisyui`](#template-pack-daisyui).
+
+#### A list that stays open
+
+For a long list that people browse as much as they search, `open_list=True` keeps the list of options shown directly under the search box. Picking an option, or leaving the box, empties the search and shows the whole list again, and the list never takes focus as the page loads. The list is drawn as an input is drawn, with the input's border, corners and inset shadow, and in the error colour on a field in error. The widget writes the attribute `data-open-list` on the select, and the script and `mvp_forms/tomselect.css` do the rest, so the page writes nothing. A select you mark `data-open-list` through `attrs` is drawn the same way.
+
+The list is `14rem` high. Set `--open-list-height` to any length with a class or a `style` on the form or any element around the field, not on the select, since the list sits beside it. `open_list="fill"` makes the list take the height its container leaves, never less than `--open-list-height`, which then defaults to `8rem`: give the element around the form a height.
+
+```python
+organisation = forms.ChoiceField(
+    choices=ORGANISATIONS,
+    widget=TomSelect(placeholder="Search organisations", open_list=True),
+)
+```
 
 #### Groups and unavailable options
 

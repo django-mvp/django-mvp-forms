@@ -13,7 +13,7 @@ packages draw well in the pack)
 
 **Roadmap**: none. Fields and widgets carry no roadmap item (Article XV).
 
-**Issue**: #170
+**Issue**: #170, #295
 
 **Depends on**: nothing still to be delivered. It builds on the select the pack already draws
 (FS-002), the size, colour and variant choices of FS-007, and the stylesheet for Tom Select's
@@ -372,6 +372,47 @@ read the option groups, then send it a timezone name and an unknown name.
 
 ---
 
+### User Story 9 - A developer keeps a control's list of options open under its box (Priority: P3)
+
+A developer has a long list that people browse as much as they search, such as choosing an
+organisation, or a filter field in a panel where a floating list would make the panel grow. They
+state `open_list=True` on the widget, and the list of options sits under the search box and stays
+there. Picking an option leaves the list where it is. `open_list="fill"` makes the list take the
+room the container around the form leaves it.
+
+**Why this priority**: The control works without it, with a list that opens and closes. Until now
+the list that stays open took page code that every project copied: an attribute of its own, a
+listener for the control's event that moved the list and wrapped `close()`, and the CSS
+([#295](https://github.com/django-mvp/django-mvp-forms/issues/295)).
+
+**Independent Test**: Define a form with each widget given `open_list=True`, and a single widget
+given `open_list="fill"`. Draw it on a page that loads the form's media, pick an option and leave
+the box.
+
+**Acceptance Scenarios**:
+
+1. **Given** a widget with `open_list=True`, **When** the page loads, **Then** the list of options
+   is shown directly under the box, drawn as an input is drawn, and focus has not moved into the
+   box.
+2. **Given** such a control, **When** a person picks an option or leaves the box, **Then** the
+   search is emptied and the whole list is shown again.
+3. **Given** such a control, **When** a project sets `--open-list-height` on the form or an element
+   around the field, **Then** the list has that height, and without it a height of its own, so it
+   keeps its size when a search finds nothing.
+4. **Given** a widget with `open_list="fill"` in a form that fills a container with a height,
+   **When** the page is drawn, **Then** the list takes the height the other fields leave, never
+   less than `--open-list-height`.
+5. **Given** a field in error, **When** its list is drawn, **Then** it is framed in the error
+   colour, as its box is.
+6. **Given** a select a developer marked `data-open-list` through `attrs`, **When** the page loads,
+   **Then** it is drawn and works as one given `open_list`.
+7. **Given** a widget with no `open_list`, **When** its form is drawn, **Then** no attribute is
+   written for it and its list opens and closes as before.
+8. **Given** `open_list` is given a value other than `True`, `False` or `"fill"`, **When** the form
+   class is defined, **Then** an error is raised that names the option.
+
+---
+
 ### Edge Cases
 
 - The page loads the script that starts the controls and not Tom Select. Every field is a stock
@@ -560,6 +601,24 @@ read the option groups, then send it a timezone name and an unknown name.
   against.
 - **FR-043**: The README MUST gain a django-timezone-field section, and the demo a
   django-timezone-field page in its Third-party support group.
+- **FR-044**: Each widget MUST take `open_list`, `True`, `False` or `"fill"`, and write it on the
+  select as `data-open-list`, bare for `True` and `fill` for `"fill"`, and nothing for `False` or
+  when it is not stated. It MUST NOT be written among the settings in `data-tom-select`. Any other
+  value MUST raise an error that names the option.
+- **FR-045**: The script MUST, for a select marked `data-open-list`, move the control's list to sit
+  directly after the control and show it as the control starts without moving focus, and MUST show
+  it again, emptied of the search, each time the control would close it. The list MUST leave the
+  page with its control.
+- **FR-046**: `mvp_forms/tomselect.css` MUST draw the list of such a control in the flow of the page
+  with the border, corners and inset shadow of an input and no shadow beneath it, in the error
+  colour for a field in error, at the height `--open-list-height` gives, `14rem` when it is not set,
+  and draw the box with no arrow and an option marked for the keyboard only while the box has
+  focus. For `"fill"` it MUST take the height the container leaves it, never less than
+  `--open-list-height`, `8rem` when it is not set.
+- **FR-047**: A select the developer marked `data-open-list` through `attrs` MUST be drawn and
+  started as one given `open_list`.
+- **FR-048**: The demo's Tom Select page MUST show the option, with `open_list=True` and with
+  `open_list="fill"` in a container of a fixed height, and no page code.
 
 ### Requirement coverage
 
@@ -573,6 +632,7 @@ read the option groups, then send it a timezone name and an unknown name.
 | US-6 | FR-022, FR-030 |
 | US-7 | FR-034 to FR-038 |
 | US-8 | FR-039 to FR-043 |
+| US-9 | FR-044 to FR-048 |
 
 ### Key Entities
 
