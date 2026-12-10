@@ -1,0 +1,82 @@
+# Planning notes: Toolbar dropdown for filter fields
+
+Things to consider when this feature is planned. Each one is answered by name in `research.md`.
+
+## The prototype
+
+This feature was prototyped before it was specified, and the maintainer has seen and approved it.
+Branch `prototype-toolbar-dropdown`, its `PROTOTYPE.md` at the root, part "2. The toolbar dropdown
+(#292)". Its screens and the decisions recorded under "Sam's decisions and design rules" are agreed.
+
+## The look is ported, never redrawn
+
+These files are copied from the prototype into `main` at the same paths, then cleaned to the
+repository's standards. The plan names each one, and a plan that redraws a screen the prototype has
+fails the design review:
+
+- `mvp_forms/templates/daisyui/layout/toolbar_dropdown.html`: the button, its `btn-active` and
+  `toolbar-dropdown-chosen` state, the indicator dot, the chevron, the panel, its title, body and
+  foot, the phone sheet
+- `mvp_forms/layout.py` (`ToolbarDropdown`, `_chosen`)
+- `demo/examples/layout_objects/toolbar_dropdown.py`: the demo form and its 20 sites
+- `demo/examples/views.py` (`ToolbarListExampleView`) and `demo/examples/urls.py`: the three
+  example routes
+- `demo/templates/demo/examples/toolbar_list.html`: the list under the toolbar, extending the base
+  example template once #295 has moved the open-list code
+- `demo/docs/crispy-forms/layout-objects/toolbar-dropdown.md` and its entry in `index.md`
+
+A shared piece that swaps in an existing helper keeps the prototype's measured look.
+
+At the merge gate every screen this feature owns is compared with the prototype at 390 and 1280
+wide, signed out: `/examples/toolbar-dropdown/` with nothing chosen and then each panel open,
+`/examples/toolbar-dropdown-chosen/` with its four dots and the Category and Country panels open,
+`/examples/toolbar-dropdown-error/` with the Measured button in error and its panel open, and
+`/crispy-forms/layout-objects/toolbar-dropdown/`.
+
+## The shared pieces
+
+**The value count** (`_chosen` in `mvp_forms/layout.py`). Check `mvp_forms.choices` and the counted
+Tom Select (`TomSelectMultiple(counted=True)`) for a count that already exists before keeping a new
+one.
+
+**The size table** (`ToolbarDropdown.sizes`). The pack already resolves sizes through
+`Modifiers.resolve("size", …)` and `SIZE_PLACEHOLDER` in `mvp_forms/choices.py`. Use that, so a
+`Choice` size around the dropdown reaches its button, never a new size table.
+
+**A Tom Select list leaving a scroller.** `tomselect.css` already lets an open list out of
+`.modal-box` and `.overflow-x-auto`. The panel body's rule
+(`.mvp-toolbar-dropdown-body:has(.ts-wrapper.dropdown-active)`) belongs in that list.
+
+## Duplication to remove
+
+The `<style>` block is written once per dropdown. It ships once, in a stylesheet. Article XIV says
+the pack's own templates need no stylesheet and define no classes of their own, so how it ships
+needs a decision record, and possibly an amendment (`decisions.md`, D7).
+
+Apply and Clear repeat their handler in `onpointerdown` and in `onclick`. Write each handler once.
+
+Inline handlers, and Apply submitting the form, need an ADR beside ADR 0014, which allows inline
+handlers only where HTML has no mechanism and says a control the pack draws never submits the form.
+
+## Left open by the prototype
+
+Acting on pointer-down means a scroll that starts on Apply would apply on a touch screen. With #295's
+open list the panel no longer shrinks under the press, so the plain click may be enough.
+
+Anchor positioning in older Firefox was not checked. Check it against the browsers daisyUI supports.
+
+The new strings ("Clear", "Apply", the count read to screen readers, "has an error") are not yet in
+the locale files.
+
+## The template tag
+
+The maintainer added this story at the split: the same dropdown, drawn from a template for one or
+more bound fields, with no `Layout`. django-mvp's `c-mvp.toolbar-dropdown` component
+(https://github.com/django-mvp/django-mvp/issues/858) draws through it, so the markup lives once, in
+this package. The tag is public (ADR 0058) and the package's templates never use django-cotton.
+
+## Depends on
+
+#295, the Tom Select list that stays open as a widget option, built in parallel as a fix. The demo's
+Category and Country panels use it. Removing the inline filter row example is #296, after this
+merges.
