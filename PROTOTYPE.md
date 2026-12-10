@@ -14,7 +14,7 @@ There is one entry. Sam asked for issue #292 to be resolved, and showed this pro
   - wrap one field (`ToolbarDropdown("status")`)
   - wrap several fields under one label (`ToolbarDropdown("after", "before", label=…)`)
   - match the row's button size (`size=`) and open from the end edge (`align="end"`)
-  - see what is chosen (the button is tinted and carries a status dot inside its corner, without changing width; a screen reader hears how many are chosen) and see an error without opening the panel
+  - see what is chosen (a daisyUI indicator dot on the button's top end corner, without changing its width; a screen reader hears how many are chosen) and see an error without opening the panel
   - apply with Apply, by closing the panel after a change, or clear one panel's fields
   - use it on a phone, where the panel is a sheet across the foot of the screen
 - Screens: `/examples/toolbar-dropdown/`, `/examples/toolbar-dropdown-chosen/`,
@@ -50,7 +50,7 @@ through `ToolbarDropdown` instead. That is django-mvp's change.
 
 | File | Carries | Lands in `main` at |
 |---|---|---|
-| `mvp_forms/templates/daisyui/layout/toolbar_dropdown.html` | the button, its tint and status dot, chevron, the panel, the foot, and the panel's CSS | same path. The CSS moves to a stylesheet the pack ships, or into `tomselect.css`'s neighbour |
+| `mvp_forms/templates/daisyui/layout/toolbar_dropdown.html` | the button, its indicator dot, chevron, the panel, the foot, and the panel's CSS | same path. The CSS moves to a stylesheet the pack ships, or into `tomselect.css`'s neighbour |
 | `mvp_forms/layout.py` (`ToolbarDropdown`, `_chosen`) | what the template is given | same file |
 | `demo/examples/layout_objects/toolbar_dropdown.py` | the demo form and its 20 sites | same path |
 | `demo/templates/demo/examples/toolbar_list.html` | the list under the toolbar | same path |
@@ -59,7 +59,7 @@ through `ToolbarDropdown` instead. That is django-mvp's change.
 Screens to compare, each at 390 and 1280 wide, signed out:
 
 - `/examples/toolbar-dropdown/`: nothing chosen, then each panel open
-- `/examples/toolbar-dropdown-chosen/`: four tinted buttons with dots, the Category panel open with its list
+- `/examples/toolbar-dropdown-chosen/`: four buttons with dots, the Category panel open with its list
 - `/examples/toolbar-dropdown-error/`: the Measured button in the error colour, its panel open
 
 ## The data model
@@ -70,7 +70,7 @@ None.
 
 - 2026-12-10: Sam asked to see a prototype before the full resolve run.
 - 2026-12-10: A count badge on the button's corner was tried and dropped: it overlapped the next button and was louder than the Search button.
-- 2026-12-10: A button with a value chosen is tinted (daisyUI soft primary) and carries a daisyUI status dot inside its top end corner. An error is a red outline and a red dot. No button changes width.
+- 2026-12-10: A button with a value chosen carries daisyUI's standard indicator: an `indicator-item indicator-top indicator-end status` dot on its corner. An error is the red outline with a `status-error` dot. No custom positioning CSS, and no button styling the project should own (no soft or tinted variant). No button changes width.
 
 ## Decided on my own
 
