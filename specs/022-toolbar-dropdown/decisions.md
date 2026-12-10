@@ -23,7 +23,7 @@ what a person then does with it are never merged.
 
 **Self-resolved.**
 
-**ADR:** none. It is the shape of the work.
+**ADR:** none — it is the shape of the work.
 
 ## D2. What counts as set
 
@@ -39,7 +39,7 @@ filter. This is the prototype's reading.
 
 **Self-resolved.**
 
-**ADR:** none expected.
+**ADR:** none — it follows from the spec's reading of a set value.
 
 ## D3. Closing the panel with a change sends the form
 
@@ -55,10 +55,7 @@ seen.
 
 **Self-resolved.**
 
-**ADR:** yes. Apply and closing the panel send the form, which ADR 0014 says a control the pack draws
-never does, and the behaviour needs inline handlers or a script, which ADR 0014 allows only where
-HTML has no mechanism. The build writes a record beside ADR 0014 that says why a filter panel is the
-exception.
+**ADR:** docs/adr/0078-a-toolbar-dropdowns-panel-sends-the-form-through-inline-handlers.md
 
 ## D4. Where the button's size comes from
 
@@ -72,7 +69,7 @@ written on each dropdown.
 
 **Self-resolved.**
 
-**ADR:** none expected; it follows ADR 0021 and ADR 0039.
+**ADR:** none — it follows ADR 0021 and ADR 0039.
 
 ## D5. The set mark, the error mark and what a screen reader hears
 
@@ -89,9 +86,7 @@ the person has to act on it.
 **Self-resolved** (the screen reader count and the error outranking the set mark; the rest is the
 maintainer's).
 
-**ADR:** yes. The class `toolbar-dropdown-chosen` is a class name promised to host projects, and
-Article XI says class names in the markup are not part of the public API. The decision record that
-settles the panel's stylesheet (D7) records that this one is.
+**ADR:** docs/adr/0077-a-set-toolbar-dropdowns-button-carries-a-class-a-project-may-style.md
 
 ## D6. The template route is a Cotton component the package ships, with no public tag
 
@@ -112,7 +107,7 @@ adds no form of its own: the fields belong to the form the page puts around them
 
 **Ruled by the maintainer.**
 
-**ADR:** yes. The component's name and what it takes are public under Article XI.
+**ADR:** docs/adr/0079-the-toolbar-dropdown-is-also-a-cotton-component.md
 
 ## D11. Article XIII is amended first, as its own fix
 
@@ -129,7 +124,7 @@ package distributes from using django-cotton, so US-2 cannot be built until it c
 
 **Ruled by the maintainer.**
 
-**ADR:** none here. The amendment is #299's.
+**ADR:** none — the amendment to Article XIII was its own pull request.
 
 ## D7. Nothing for the developer to add to the page
 
@@ -142,10 +137,7 @@ duplication to remove.
 
 **Self-resolved.**
 
-**ADR:** yes. Article XIV says the pack's own templates need no stylesheet and define no classes of
-their own, and a popover anchored to its button that becomes a sheet on a phone needs rules no
-daisyUI class carries. How those rules reach the page is the plan's to settle, in a decision record
-written with the build.
+**ADR:** docs/adr/0076-the-toolbar-dropdowns-rules-are-one-stylesheet-linked-after-the-first-dropdown.md
 
 ## D8. A dropdown none of whose fields the form has draws nothing
 
@@ -204,7 +196,7 @@ is a rule about Tom Select, so it sits in `tomselect.css` with the modal's and t
 
 **Self-resolved.**
 
-**ADR:** yes, the stylesheet's contract: its name, its class prefix, how it is linked.
+**ADR:** docs/adr/0076-the-toolbar-dropdowns-rules-are-one-stylesheet-linked-after-the-first-dropdown.md
 
 ## D13. `toolbar-dropdown-chosen` is promised to projects
 
@@ -218,7 +210,7 @@ for the class so the pack keeps no styling a project should own.
 
 **Ruled by the maintainer** (prototype decisions, 2026-12-10).
 
-**ADR:** yes, one record for the class and its promise.
+**ADR:** docs/adr/0077-a-set-toolbar-dropdowns-button-carries-a-class-a-project-may-style.md
 
 ## D14. Inline handlers, written once, and Apply submits the form
 
@@ -239,7 +231,7 @@ handlers is the host project's to open.
 
 **Self-resolved.**
 
-**ADR:** yes, beside ADR 0014 and 0041.
+**ADR:** docs/adr/0078-a-toolbar-dropdowns-panel-sends-the-form-through-inline-handlers.md
 
 ## D15. The component draws through the layout object
 
