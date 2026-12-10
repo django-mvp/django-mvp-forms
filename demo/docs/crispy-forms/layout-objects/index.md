@@ -14,5 +14,6 @@ multi-widget-field
 tabs
 accordion
 modal
+toolbar-dropdown
 alert
 ```

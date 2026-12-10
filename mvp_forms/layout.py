@@ -55,6 +55,7 @@ __all__ = [
     "StrictButton",
     "Tab",
     "TabHolder",
+    "ToolbarDropdown",
     "UneditableField",
 ]
 
@@ -631,5 +632,128 @@ class FormText(LayoutObject):
                 ),
                 "attrs": self.flat_attrs,
                 "text": Template(str(self.text)).render(context),
+            },
+        )
+
+
+def _chosen(bound_field: Any) -> int:
+    """How many values a person has chosen in one field: 0 when it is empty."""
+    from django import forms
+
+    value = bound_field.value()
+    if isinstance(bound_field.field, forms.MultipleChoiceField):
+        return len([item for item in (value or []) if item not in (None, "")])
+    if isinstance(value, slice):
+        return int(value.start not in (None, "") or value.stop not in (None, ""))
+    if isinstance(value, (list, tuple)):
+        return int(any(item not in (None, "") for item in value))
+    if isinstance(value, bool):
+        return int(value)
+    return int(value not in (None, "", False))
+
+
+class ToolbarDropdown(LayoutObject):
+    """One or more fields behind a button, for a row of filters above a list.
+
+    Closed, it is a button named by the field's label, the same size as the
+    other buttons in the row, with a badge counting what is chosen. Open, a
+    panel under it holds the fields drawn as they always are, with Clear and
+    Apply at its foot. On a phone the panel rises from the foot of the screen.
+
+    The panel is a popover, so it opens, closes on Escape and closes on a
+    press outside it with no script. Closing it with a value changed applies
+    the form, as Apply does.
+
+    Args:
+        *fields: The fields, or layout objects holding them.
+        label: The button's text. The first field's label when left out.
+        size: ``"xs"``, ``"sm"``, ``"lg"`` or ``"xl"``, to match the buttons
+            beside it. daisyUI's ordinary size when left out.
+        align: ``"end"`` opens the panel from the button's end edge, for a
+            button at the end of a row.
+        css_id: The panel's id. Built from the first field's name when left out.
+        css_class: Classes of your own on the element around it.
+        template: A template of your own to draw it with.
+        **kwargs: Attributes of the element around it.
+    """
+
+    template = "%s/layout/toolbar_dropdown.html"
+    sizes = {
+        None: "",
+        "xs": "btn-xs",
+        "sm": "btn-sm",
+        "md": "",
+        "lg": "btn-lg",
+        "xl": "btn-xl",
+    }
+
+    def __init__(
+        self,
+        *fields: Any,
+        label: str | None = None,
+        size: str | None = None,
+        align: str = "start",
+        css_id: str | None = None,
+        css_class: str | None = None,
+        template: str | None = None,
+        **kwargs: Any,
+    ) -> None:
+        if not fields:
+            raise ValueError("A ToolbarDropdown holds at least one field")
+        if size not in self.sizes:
+            raise ValueError(f"{size!r} is not a size: use 'xs', 'sm', 'lg' or 'xl'")
+        if align not in ("start", "end"):
+            raise ValueError(f"{align!r} is not an alignment: use 'start' or 'end'")
+        self.fields = list(fields)
+        self.label = label
+        self.size = size
+        self.align = align
+        self.css_id = css_id
+        self.css_class = css_class
+        self.template = template or self.template
+        self.flat_attrs = flatatt(kwargs)
+
+    def _names(self, form: Any) -> list[str]:
+        """The names of the form's fields this wraps, at any depth."""
+        names = []
+        for pointer in self.get_field_names():
+            name = pointer.name if hasattr(pointer, "name") else pointer[1]
+            if name in form.fields:
+                names.append(name)
+        return names
+
+    def render(
+        self,
+        form: Any,
+        context: Context,
+        template_pack: str = TEMPLATE_PACK,
+        **kwargs: Any,
+    ) -> SafeString:
+        """Draw the button and the panel holding the fields."""
+        names = self._names(form)
+        bound = [form[name] for name in names]
+        label = self.label or (bound[0].label if bound else "")
+        chosen = sum(_chosen(field) for field in bound)
+        invalid = any(field.errors for field in bound)
+        css_id = self.css_id or slugify(
+            "-".join(filter(None, [form.prefix, names[0] if names else "", "dropdown"]))
+        )
+        # Inside the panel every field has its label, whatever the row does:
+        # the row hides labels because the buttons name the filters.
+        with context.push(form_show_labels=True):
+            drawn = self.get_rendered_fields(form, context, template_pack, **kwargs)
+        return render_to_string(
+            self.get_template_name(template_pack),
+            {
+                "id": css_id,
+                "label": label,
+                "chosen": chosen,
+                "invalid": invalid,
+                "several": len(bound) > 1,
+                "size": self.sizes[self.size],
+                "align": self.align,
+                "css_class": self.css_class,
+                "attrs": self.flat_attrs,
+                "fields": drawn,
             },
         )

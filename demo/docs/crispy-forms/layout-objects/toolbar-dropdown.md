@@ -1,0 +1,71 @@
+# Toolbar dropdown
+
+`ToolbarDropdown` puts one or more fields behind a button, for the row of
+filters above a list. It comes from `mvp_forms.layout`.
+
+A filter row otherwise mixes whatever each field draws: a select, a searchable
+list with its own input, a pair of number boxes. Behind a `ToolbarDropdown`
+every filter is the same button, named by its label. A badge on the button
+counts what is chosen in it.
+
+```python
+from mvp_forms.layout import ToolbarDropdown
+
+layout = Layout(
+    "q",
+    ToolbarDropdown("category"),
+    ToolbarDropdown("country"),
+    ToolbarDropdown("status"),
+    ToolbarDropdown("depth"),
+    ToolbarDropdown("measured_after", "measured_before", label="Measured"),
+)
+```
+
+Pressing the button opens a panel holding the fields, drawn as they are
+anywhere else: the searchable list, the radio buttons and the range all work
+inside it unchanged. **Apply** sends the form, **Clear** empties the fields in
+the panel and sends it, and closing the panel with something changed sends it
+too. Escape or a press outside closes it. On a phone the panel rises from the
+foot of the screen.
+
+The fields stay in the filter form, so the query string, the back button and
+a shared address work as they did.
+
+```{live-example} /examples/toolbar-dropdown/
+:title: Filters above a list of sites
+
+../../../examples/layout_objects/toolbar_dropdown.py
+```
+
+## With filters chosen
+
+The same list opened with a category, a country, a status and a start date
+chosen. Each button counts its values, so a full row stays one height and
+nearly one width.
+
+```{live-example} /examples/toolbar-dropdown-chosen/
+:title: Filters with values chosen
+
+../../../examples/layout_objects/toolbar_dropdown.py
+```
+
+## With an error
+
+A range that ends before it starts. The button that holds the field is drawn
+in the error colour, so the error is found without opening every panel.
+
+```{live-example} /examples/toolbar-dropdown-error/
+:title: A filter with an error
+
+../../../examples/layout_objects/toolbar_dropdown.py
+```
+
+## Options
+
+- `label`: the button's text. The first field's label when left out. Give one
+  when the dropdown holds several fields.
+- `size`: `"xs"`, `"sm"`, `"lg"` or `"xl"`, to match the buttons beside it.
+- `align="end"`: open the panel from the button's end edge, for a button at
+  the end of a row.
+- `css_id`, `css_class` and any other keyword: the panel's id, and classes
+  and attributes of the element around it.

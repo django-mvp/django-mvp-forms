@@ -1,0 +1,88 @@
+{% load i18n %}
+{% comment %}
+  A button and the popover panel it opens. The panel stays inside the form, so
+  its fields submit with the rest. Only the anchor name is per instance, so it
+  is the only inline style.
+
+  On a phone the panel is a sheet across the foot of the screen; from sm up it
+  hangs under its button.
+{% endcomment %}
+{% comment %}
+  The panel's own rules. Positioning a popover against its button and turning
+  it into a sheet on a phone need properties no prebuilt stylesheet carries.
+  Apply and Clear act on the pointer going down. An open list closes on that
+  same press and the panel shrinks, so the release would land elsewhere.
+{% endcomment %}
+<style>
+  .mvp-toolbar-dropdown > .btn { white-space: nowrap; flex-wrap: nowrap; }
+  .mvp-toolbar-dropdown > .btn > svg { flex: none; }
+  .mvp-toolbar-dropdown-panel { position: fixed; margin: 0; flex-direction: column; overflow: visible; }
+  .mvp-toolbar-dropdown-panel:popover-open { display: flex; }
+  .mvp-toolbar-dropdown-title { font-weight: 600; font-size: .875rem; padding: .75rem 1rem 0; }
+  .mvp-toolbar-dropdown-body { padding: .5rem 1rem; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+  .mvp-toolbar-dropdown-body > :last-child, .mvp-toolbar-dropdown-body fieldset:last-of-type { margin-bottom: 0; }
+  .mvp-toolbar-dropdown-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem 1rem; border-top: 1px solid var(--color-base-300); }
+  .mvp-toolbar-dropdown-grab { display: none; }
+  /* An open Tom Select list leaves the panel's scroller, as it leaves a modal
+     box, and the panel grows to hold it so Apply stays in reach. */
+  .mvp-toolbar-dropdown-body:has(.ts-wrapper.dropdown-active) { overflow: visible; min-height: 19rem; }
+  html:root .mvp-toolbar-dropdown-body .ts-dropdown-content { max-height: 13rem; }
+  @media (width >= 40rem) {
+    .mvp-toolbar-dropdown-panel { inset: auto; width: 20rem; max-height: 70vh; margin-top: .25rem; border-radius: var(--radius-box);
+      position-area: bottom span-right; position-try-fallbacks: flip-inline, flip-block; }
+    .mvp-toolbar-dropdown-end { position-area: bottom span-left; }
+  }
+  @media not (width >= 40rem) {
+    .mvp-toolbar-dropdown-panel { inset: auto 0 0 0; width: auto; max-width: none; max-height: 85dvh;
+      border-radius: var(--radius-box) var(--radius-box) 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
+    .mvp-toolbar-dropdown-panel::backdrop { background: rgb(0 0 0 / .4); }
+    .mvp-toolbar-dropdown-grab { display: block; width: 2.5rem; height: .375rem; margin: .5rem auto 0; border-radius: 999px; background: var(--color-base-300); flex: none; }
+    .mvp-toolbar-dropdown-foot .btn { min-height: 2.75rem; padding-inline: 1.25rem; }
+  }
+</style>
+<div class="mvp-toolbar-dropdown inline-flex shrink-0{% if css_class %} {{ css_class }}{% endif %}"{{ attrs|safe }}>
+  <button type="button"
+          id="{{ id }}-button"
+          popovertarget="{{ id }}"
+          class="btn {{ size }} gap-2 font-normal{% if invalid %} btn-error btn-outline{% elif chosen %} btn-active{% endif %}"
+          style="anchor-name: --{{ id }}"
+          {% if invalid %}aria-invalid="true"{% endif %}>
+    <span>{{ label }}</span>
+    {% if invalid %}
+      <span class="badge badge-sm badge-error" aria-hidden="true">!</span>
+      <span class="sr-only">{% translate "has an error" %}</span>
+    {% elif chosen %}
+      <span class="badge badge-sm badge-primary tabular-nums" aria-hidden="true">{{ chosen }}</span>
+      <span class="sr-only">{% blocktranslate count counter=chosen %}{{ counter }} chosen{% plural %}{{ counter }} chosen{% endblocktranslate %}</span>
+    {% endif %}
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="opacity-60" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+  </button>
+  <div popover
+       id="{{ id }}"
+       role="group"
+       aria-label="{{ label }}"
+       class="mvp-toolbar-dropdown-panel{% if align == 'end' %} mvp-toolbar-dropdown-end{% endif %} bg-base-100 text-base-content shadow-xl border border-base-300 p-0"
+       style="position-anchor: --{{ id }}"
+       ontoggle="var f=this.closest('form');if(!f)return;var s=function(p){return new URLSearchParams(Array.from(p.querySelectorAll('[name]')).filter(function(e){return !e.disabled&&e.name&&(!/^(checkbox|radio)$/.test(e.type)||e.checked)&&e.type!=='submit'&&e.type!=='button';}).flatMap(function(e){return e.multiple?Array.from(e.selectedOptions).map(function(o){return [e.name,o.value];}):[[e.name,e.value]];})).toString();};if(event.newState==='open'){this.dataset.opened=s(this);}else if(this.dataset.applying!=='1'&&this.dataset.opened!==undefined&&s(this)!==this.dataset.opened){f.requestSubmit();}">
+    <span class="mvp-toolbar-dropdown-grab" aria-hidden="true"></span>
+    {% if several %}
+      <h2 id="{{ id }}-title" class="mvp-toolbar-dropdown-title">{{ label }}</h2>
+    {% endif %}
+    <div class="mvp-toolbar-dropdown-body">
+      {{ fields }}
+    </div>
+    <div class="mvp-toolbar-dropdown-foot">
+      <button type="button"
+              class="btn btn-ghost btn-sm"
+              onpointerdown="if(event.button!==0)return;event.preventDefault();this.dataset.pressed='1';(function(b){var p=b.closest('[popover]');p.dataset.applying='1';p.querySelectorAll('input[name],select[name],textarea[name]').forEach(function(e){if(e.type==='hidden'||e.type==='submit'||e.type==='button')return;if(e.tomselect){e.tomselect.clear(true);return;}if(e.type==='checkbox'||e.type==='radio'){e.checked=false;}else if(e.tagName==='SELECT'){Array.from(e.options).forEach(function(o){o.selected=false;});if(!e.multiple){e.value='';}}else{e.value='';}});b.form.requestSubmit();})(this);"
+              onclick="if(this.dataset.pressed==='1')return;(function(b){var p=b.closest('[popover]');p.dataset.applying='1';p.querySelectorAll('input[name],select[name],textarea[name]').forEach(function(e){if(e.type==='hidden'||e.type==='submit'||e.type==='button')return;if(e.tomselect){e.tomselect.clear(true);return;}if(e.type==='checkbox'||e.type==='radio'){e.checked=false;}else if(e.tagName==='SELECT'){Array.from(e.options).forEach(function(o){o.selected=false;});if(!e.multiple){e.value='';}}else{e.value='';}});b.form.requestSubmit();})(this);"
+              data-clear
+>
+        {% translate "Clear" %}
+      </button>
+      <button type="submit" class="btn btn-primary btn-sm"
+              onpointerdown="if(event.button!==0)return;event.preventDefault();this.dataset.pressed='1';this.closest('[popover]').dataset.applying='1';this.form.requestSubmit(this);"
+              onclick="if(this.dataset.pressed==='1'){event.preventDefault();return;}this.closest('[popover]').dataset.applying='1';">{% translate "Apply" %}</button>
+    </div>
+  </div>
+</div>
