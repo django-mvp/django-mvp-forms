@@ -21,6 +21,8 @@ NAMED_EXCEPTIONS = frozenset(
         ".select:has(> .ts-wrapper.dropdown-active)",
         ".select:has(> .ts-wrapper.disabled)",
         ".select > select.ts-hidden-accessible",
+        'form:has(> .fieldset > select[data-open-list="fill"])',
+        '.fieldset:has(> select[data-open-list="fill"])',
     }
 )
 COLOUR_FUNCTION = re.compile(

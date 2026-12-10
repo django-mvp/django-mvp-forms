@@ -677,7 +677,7 @@ html:root .ts-dropdown:is([data-mvp-sheet-body] *) .optgroup-header {
    input is drawn: the input's border, corners and inset shadow, and no
    shadow beneath it. */
 html:root select[data-open-list] ~ .ts-dropdown {
-  --input-color: color-mix(in oklab, var(--color-base-content) 20%, #0000);
+  --input-color: color-mix(in oklab, var(--color-base-content) 20%, transparent);
   position: static;
   inset: auto;
   width: auto;
@@ -685,8 +685,10 @@ html:root select[data-open-list] ~ .ts-dropdown {
   border: var(--border) solid var(--input-color);
   border-radius: var(--radius-field);
   box-shadow:
-    0 1px color-mix(in oklab, var(--input-color) calc(var(--depth) * 10%), #0000) inset,
-    0 -1px oklch(100% 0 0 / calc(var(--depth) * 0.1)) inset;
+    0 1px color-mix(in oklab, var(--input-color) calc(var(--depth) * 10%), transparent) inset,
+    0 -1px
+      color-mix(in oklab, var(--color-base-100) calc(var(--depth) * 10%), transparent)
+      inset;
 }
 /* The list has a height of its own, so it keeps its size when a search finds
    nothing. --open-list-height sets it: any length, set by a class or a style on
