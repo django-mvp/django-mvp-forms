@@ -176,6 +176,20 @@ class TestClosing:
         assert sent[0]["tags"] == ["b"]
 
 
+HOLDS_FORM_DATA = """
+() => [...document.querySelectorAll('*')].filter(
+  (el) => [...el.attributes].some((a) => a.value.includes('kind=well'))
+).length
+"""
+
+
+class TestWhatTheDomHolds:
+    def test_an_opened_panel_keeps_no_form_data_in_an_attribute(self, toolbar):
+        page = toolbar(bound="1", kind="well")
+        open_panel(page, "kind")
+        assert page.evaluate(HOLDS_FORM_DATA) == 0
+
+
 class TestAfterASend:
     CHOSEN = {"bound": "1", "kind": "well"}
 
