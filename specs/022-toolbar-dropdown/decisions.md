@@ -180,12 +180,19 @@ them, and Article XV exempts only fields and widgets from the roadmap.
 ## D12. The panel's rules ship as one stylesheet, linked after the first dropdown
 
 **Chosen:** the rules no daisyUI class or documented utility carries (anchoring the popover to its
-button, the sheet below `sm`, the `::backdrop`, the scrolling body, the button that never wraps) are
-one stylesheet the package ships, `mvp_forms/static/mvp_forms/toolbar-dropdown.css`. Its classes
-all start `mvp-toolbar-dropdown`. It names no colour of its own: every colour is a daisyUI theme
+button, the sheet below `sm`, the `::backdrop` and the room a Tom Select list needs) are one
+stylesheet the package ships, `mvp_forms/static/mvp_forms/toolbar-dropdown.css`. Its classes all
+start `mvp-toolbar-dropdown`, and it names no daisyUI class. The panel's spacing, sizes, overflow,
+borders and the sheet's handle are Tailwind utilities on its elements. It names no colour of its own: every colour is a daisyUI theme
 variable. The first dropdown a page render draws writes the link straight after itself, and a later
 dropdown in the same render writes none. A page with no dropdown gets no link. Everything the
 panel's surface needs that daisyUI has stays a daisyUI class on the element.
+
+daisyUI's popover `dropdown` (with `dropdown-end`) anchors a `[popover]` element to its button with
+`position-area`, as the stylesheet does from `sm` up. The panel does not use it. Below `sm` the panel
+is a sheet across the foot of the screen, so every property the class sets would be overridden, which
+restyles a daisyUI component, and the class adds a fade and scale the approved prototype does not
+have. The stylesheet keeps its own anchored popover.
 
 **Why:** the prototype wrote its rules inside every dropdown. The constitution's amended rule for
 the package's own interactive layout objects and components (issue 304) allows one stylesheet for
@@ -255,9 +262,14 @@ construction (SC-005). The tag is internal under ADR 0058.
 **Chosen:** `tests/test_pack/test_independence.py` gains the stylesheet in its list of the package's
 static files, one drawn state per kind of toolbar dropdown (so every pack template is drawn in some
 state), the classes the toolbar dropdown's stylesheet owns, and three Tailwind utilities (`font-normal`,
-`opacity-60`, `shadow-xl`) in the reviewed list of utilities the pack writes. The legibility reader's list of classes that paint
+`opacity-60`, `shadow-xl`) in the reviewed list of utilities the pack writes, and later the utilities
+that carry the panel's spacing, sizes, overflow and sheet handle (`fixed`, `m-0`, `overflow-visible`,
+`open:flex`, `px-4`, `pt-3`, `py-2`, `py-3`, `min-h-0`, `flex-auto`, `flex-none`, `flex-nowrap`,
+`whitespace-nowrap`, `overflow-y-auto`, `border-t`, `mx-auto`, `mt-2`, `h-1.5`, `w-10`,
+`text-[.875rem]`, `rounded-[999px]`, `max-sm:block`, `max-sm:min-h-11`, `max-sm:px-5`, `*:last:mb-0`,
+`[&_fieldset:last-of-type]:mb-0`). The legibility reader's list of classes that paint
 nothing gains the toolbar dropdown's six (`font-normal`, `opacity-60`, `shadow-xl`, `indicator-top`,
-`indicator-end`, `btn-active`).
+`indicator-end`, `btn-active`), those utilities and `bg-base-300`.
 
 **Why:** these tests enumerate the package exactly, so adding a template and a stylesheet turns them
 red until they name them. Only additions; no assertion is weakened.

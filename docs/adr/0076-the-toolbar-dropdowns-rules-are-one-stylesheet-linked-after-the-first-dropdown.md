@@ -7,11 +7,13 @@
 The rules a toolbar dropdown needs and no daisyUI component class or documented Tailwind utility
 carries are one stylesheet the package ships, `mvp_forms/static/mvp_forms/toolbar-dropdown.css`:
 anchoring the popover panel to its button, turning it into a sheet across the foot of the screen
-below daisyUI's `sm` width, the sheet's `::backdrop`, and keeping the button's text on one line.
+below daisyUI's `sm` width with its sizes, the sheet's `::backdrop`, and the room a Tom Select list
+needs. The panel's spacing, borders, overflow, flex layout, the sheet's handle and the buttons'
+sizes are Tailwind utilities on the elements.
 
 - Every class it defines begins `mvp-toolbar-dropdown`.
 - It names no colour of its own. Each colour is a daisyUI theme variable.
-- It styles the dropdown's own parts and restyles no daisyUI component.
+- It names only classes that begin `mvp-toolbar-dropdown`, so it restyles no daisyUI component.
 - The first dropdown a page render draws writes the link straight after itself, and a later dropdown
   in the same render writes none. A page with no dropdown gets no link. The mark that the link has
   been written is kept at the bottom scope of the render context, so it holds across the templates
@@ -34,5 +36,8 @@ or from the component. A browser fetches the file once.
 
 ## Revisit if
 
-daisyUI ships a popover or dropdown component that anchors to its button and becomes a sheet on a
-narrow screen, or Tailwind documents utilities for anchor positioning.
+daisyUI's popover `dropdown` is not used, though with `dropdown-end` it anchors a `[popover]` element
+to its button as the stylesheet does from `sm` up. Below `sm` the panel is a sheet, so the class
+would be restyled, which Article XIV forbids, and it adds a fade and scale the approved design does
+not have. Revisit if daisyUI's dropdown becomes a sheet on a narrow screen without restyling, or
+Tailwind documents utilities for anchor positioning.

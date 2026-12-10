@@ -64,6 +64,18 @@ class TestTheStylesheet:
             name for name in own if not name.startswith("mvp-toolbar-dropdown")
         ] == []
 
+    def test_it_names_no_class_that_daisyui_or_tailwind_defines(self):
+        named = {
+            name
+            for prelude in selector_lists(stylesheet_text())
+            for name in CLASS.findall(prelude)
+        }
+
+        assert named
+        assert [
+            name for name in named if not name.startswith("mvp-toolbar-dropdown")
+        ] == []
+
     def test_it_styles_nothing_with_the_class_a_project_styles(self):
         assert PROMISED not in stylesheet_text()
 

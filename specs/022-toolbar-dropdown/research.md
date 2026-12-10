@@ -81,7 +81,7 @@ planning notes, the prototype's pieces and what already exists.
 | Drawing each field in the panel | This repo: crispy's `render_field`, through `LayoutObject.get_rendered_fields` |
 | Layout object base, field names at any depth | An installed package: `crispy_forms.layout.LayoutObject.get_field_names` |
 | Open, close on Escape and outside press, backdrop | The browser: the `popover` attribute and `popovertarget` |
-| Anchoring the panel to its button | The browser: CSS anchor positioning, `position-area` |
+| Anchoring the panel to its button | The browser: CSS anchor positioning, `position-area`. daisyUI's popover `dropdown` and `dropdown-end` anchor the same way, and are not used (D12) |
 | The set dot | daisyUI: `indicator`, `indicator-item`, `status status-primary` / `status-error` |
 | The button states | daisyUI: `btn-active`, `btn-error`, `btn-outline` |
 | The panel's surface | daisyUI and Tailwind utilities: `bg-base-100`, `shadow-xl`, `border` |
