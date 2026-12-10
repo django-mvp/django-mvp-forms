@@ -49,14 +49,18 @@ not by copying page code.**
   - style a set filter its own way through the `toolbar-dropdown-chosen` class
   - apply with Apply, or by closing the panel after a change, or clear one panel's fields
   - use it on a phone, where the panel is a sheet across the foot of the screen
-  - draw the same dropdown straight from a template for one or more bound fields, with no
-    crispy `Layout`, through a template tag the pack ships. The pack's templates stay plain Django
-    templates, so the Cotton component that wraps this tag lives in django-mvp (step 4)
+  - draw the same dropdown straight from a template with the package's `<c-toolbar-dropdown>`
+    Cotton component, passing it a bound field (or several with a label, size and alignment).
+    Projects without Cotton get the same through `ToolbarDropdown`. Depends on #299
 - Screens: `/examples/toolbar-dropdown/`, `/examples/toolbar-dropdown-chosen/`,
   `/examples/toolbar-dropdown-error/`, and the docs page
   `/crispy-forms/layout-objects/toolbar-dropdown/`
 - Models: none
 - Depends on: #295 for the demo's Tom Select fields. Nothing in the layout object itself needs it.
+
+### 0. Allow Cotton components (#299)
+
+Article XIII amended before FS-022 builds. A fix.
 
 ### 3. Remove the inline filter-row example
 
@@ -69,10 +73,9 @@ fix, not a story of #292.
 After a django-mvp-forms release that carries #292. django-mvp's list toolbar draws a
 `widget`-kind field straight into the row at `w-44`
 (`mvp/templates/cotton/mvp/page/list/filters/field.html`). It draws that kind through the toolbar
-dropdown instead, and django-mvp gains a `c-mvp.toolbar-dropdown` component a developer uses
-directly in a template by passing it a form field. The component draws through the pack's
-template tag, so the markup lives once, in this package. django-mvp's pin on django-mvp-forms
-moves to the new release.
+dropdown instead, through this package's `<c-toolbar-dropdown>`. django-mvp adds no component of
+its own. django-mvp's pin on django-mvp-forms moves to the new release.
+(https://github.com/django-mvp/django-mvp/issues/858)
 
 ## The shared pieces
 
@@ -138,9 +141,11 @@ None.
 
 - 2026-12-10: Merge https://github.com/django-mvp/django-mvp-forms/pull/293 as part of this run.
 - 2026-12-10: django-mvp's list toolbar uses the toolbar dropdown, at the end of the run.
-- 2026-12-10: A `c-toolbar-dropdown` component developers use directly in templates by passing a
-  form field. It lives in django-mvp as `c-mvp.toolbar-dropdown`, because this package's templates
-  never use Cotton, and draws through a template tag this package ships.
+- 2026-12-10: A `<c-toolbar-dropdown>` Cotton component developers use directly in templates by
+  passing a form field, shipped by this package. No public template tag.
+- 2026-12-10: Article XIII changes (#299): the package may ship Cotton components for projects that
+  have django-cotton, never as a runtime dependency. Everything stays usable without Cotton through
+  crispy-forms; not every feature needs a component, and a component needs no non-Cotton twin.
 
 ## Decided on my own
 
