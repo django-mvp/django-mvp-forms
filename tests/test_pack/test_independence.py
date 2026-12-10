@@ -45,7 +45,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 import mvp_forms
 from mvp_forms.choices import Choice, FormChoices, Modifiers
 from mvp_forms.layout import Fieldset as PanelFieldset
-from mvp_forms.layout import FormText, Join
+from mvp_forms.layout import FormText, Join, ToolbarDropdown
 from tests.forms import (
     ButtonedForm,
     CheckboxForm,
@@ -80,6 +80,7 @@ from tests.forms import (
     SelectsForm,
     StructureForm,
     TextInputsForm,
+    ToolbarForm,
     UncoveredWidgetsForm,
     UneditableFieldsForm,
     UnlabelledSelectsForm,
@@ -112,6 +113,20 @@ HELPER_CLASSES = {LABEL_CLASS, FIELD_CLASS, FORM_CLASS}
 MINE = frozenset({"mine"})
 # The class django-countries writes on the flag its widget draws.
 FLAG = frozenset({"country-select-flag"})
+# The classes the toolbar dropdown's own stylesheet styles, and the one a project may
+# style (ADR on the toolbar dropdown's classes).
+TOOLBAR_DROPDOWN = frozenset(
+    {
+        "mvp-toolbar-dropdown",
+        "mvp-toolbar-dropdown-panel",
+        "mvp-toolbar-dropdown-end",
+        "mvp-toolbar-dropdown-title",
+        "mvp-toolbar-dropdown-body",
+        "mvp-toolbar-dropdown-foot",
+        "mvp-toolbar-dropdown-grab",
+        "toolbar-dropdown-chosen",
+    }
+)
 # Tailwind utilities the pack writes where daisyUI has no class for the job.
 # Each is named here so that adding one is a reviewed change.
 LAYOUT_UTILITIES = {
@@ -197,6 +212,10 @@ LAYOUT_UTILITIES = {
     "peer-focus-visible:outline-2",
     "size-[1cap]",
     "sr-only",
+    # A toolbar dropdown's button text, chevron and panel surface.
+    "font-normal",
+    "opacity-60",
+    "shadow-xl",
     "top-1/2",
     "w-[0.125em]",
     # A card whose input is disabled is faded and takes no pointer.
@@ -669,6 +688,21 @@ STATES = [
         partial(UnlabelledSelectsForm, layout=["plain", "single", "counted"]),
         NOTHING,
         id="selects with labels off",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        partial(ToolbarForm, layout=[ToolbarDropdown("status", "category")]),
+        TOOLBAR_DROPDOWN,
+        id="a toolbar dropdown",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: ToolbarForm(
+            {"status": "draft", "depth": "500"},
+            layout=[ToolbarDropdown("status"), ToolbarDropdown("depth", align="end")],
+        ),
+        TOOLBAR_DROPDOWN,
+        id="toolbar dropdowns, one set and one in error",
     ),
     pytest.param("{{ form|crispy }}", TextInputsForm, NOTHING, id="unbound"),
     pytest.param(
@@ -1266,6 +1300,7 @@ class TestDistributedFiles:
             "mvp_forms/partial-date.js",
             "mvp_forms/tomselect.css",
             "mvp_forms/tomselect.js",
+            "mvp_forms/toolbar-dropdown.css",
             "mvp_forms/vendor/tom-select/LICENSE",
             "mvp_forms/vendor/tom-select/README.md",
             "mvp_forms/vendor/tom-select/tom-select.complete.min.js",
