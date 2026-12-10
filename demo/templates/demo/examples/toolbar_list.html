@@ -1,6 +1,7 @@
-{% extends "demo/examples/base.html" %}
+{# The Tom Select fields keep their list open under the search box, as on the Tom Select page, so a panel holding one never changes size. #}
+{% extends "demo/examples/tom_select_open_list.html" %}
 {% load crispy_forms_tags %}
-{% block example %}
+{% block frame %}
   {# Room under the row for an open panel, which a frame sized to the page would otherwise clip. #}
   <div class="space-y-3" style="min-height: 30rem">
     {% crispy form %}
@@ -29,4 +30,4 @@
       </table>
     </div>
   </div>
-{% endblock example %}
+{% endblock frame %}

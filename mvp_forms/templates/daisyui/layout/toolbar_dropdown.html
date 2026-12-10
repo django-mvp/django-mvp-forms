@@ -23,10 +23,8 @@
   .mvp-toolbar-dropdown-body > :last-child, .mvp-toolbar-dropdown-body fieldset:last-of-type { margin-bottom: 0; }
   .mvp-toolbar-dropdown-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem 1rem; border-top: 1px solid var(--color-base-300); }
   .mvp-toolbar-dropdown-grab { display: none; }
-  /* An open Tom Select list leaves the panel's scroller, as it leaves a modal
-     box, and the panel grows to hold it so Apply stays in reach. */
-  .mvp-toolbar-dropdown-body:has(.ts-wrapper.dropdown-active) { overflow: visible; min-height: 19rem; }
-  html:root .mvp-toolbar-dropdown-body .ts-dropdown-content { max-height: 13rem; }
+  /* An open Tom Select list leaves the panel's scroller, as it leaves a modal box. */
+  .mvp-toolbar-dropdown-body:has(.ts-wrapper.dropdown-active) { overflow: visible; }
   @media (width >= 40rem) {
     .mvp-toolbar-dropdown-panel { inset: auto; width: 20rem; max-height: 70vh; margin-top: .25rem; border-radius: var(--radius-box);
       position-area: bottom span-right; position-try-fallbacks: flip-inline, flip-block; }

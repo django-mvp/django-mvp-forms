@@ -69,6 +69,7 @@ None.
 ## Sam's decisions and design rules
 
 - 2026-12-10: Sam asked to see a prototype before the full resolve run.
+- 2026-12-10: Tom Select fields in a panel use the version whose list stays open, so the panel never grows when the field is focused and no floating list with its shadow sits over the panel. The panel's own rules that grew it for a floating list are removed.
 - 2026-12-10: A count badge on the button's corner was tried and dropped: it overlapped the next button and was louder than the Search button.
 - 2026-12-10: A button with a value chosen carries daisyUI's standard indicator: an `indicator-item indicator-top indicator-end status` dot on its corner. An error is the red outline with a `status-error` dot. No custom positioning CSS, and no button styling the project should own (no soft or tinted variant). No button changes width.
 
@@ -79,9 +80,11 @@ None.
 - Closing the panel after a change applies it, and closing it unchanged does nothing.
 - Apply and Clear act when the pointer goes down, because an open Tom Select list closes on the
   same press and the panel shrinks under the pointer.
-- The demo's Tom Select fields use the open-list option.
+- The demo's Tom Select fields use the open-list version (Sam, 2026-12-10).
 
 ## Faked or skipped
+
+- The open list is page code, not the package's: `demo/templates/demo/examples/toolbar_list.html` extends `tom_select_open_list.html` for its style and script. A project that wants it in a toolbar panel copies that code, as the Tom Select page says. Whether the pack ships it is for the rebuild.
 
 - The panel's CSS repeats in every instance.
 - The handlers are long inline scripts. ADR 0014 allows inline handlers only where HTML has no

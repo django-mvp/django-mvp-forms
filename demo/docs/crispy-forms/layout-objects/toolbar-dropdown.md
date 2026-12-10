@@ -29,6 +29,10 @@ the panel and sends it, and closing the panel with something changed sends it
 too. Escape or a press outside closes it. On a phone the panel rises from the
 foot of the screen.
 
+The example's two Tom Select fields keep their list open under the search box,
+as "A list that stays open" on the [Tom Select](../../custom-widgets/tom-select.md) page describes,
+so a panel holding one keeps its size as you search and choose.
+
 The fields stay in the filter form, so the query string, the back button and
 a shared address work as they did.
 
