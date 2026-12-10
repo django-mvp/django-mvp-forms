@@ -651,8 +651,9 @@ def values_chosen(bound_field: Any) -> int:
     The value counted is the one the field is drawn with, so a value from the
     request and an initial value count alike. A multiple-choice field counts each
     value that is not empty. A field of two or more parts, or a range given as a
-    ``slice``, counts once when any part holds a value. A boolean counts when it
-    is true, and anything else when its value is not empty, so an initial ``0``
+    ``slice``, counts once when any part holds a value. A yes/no field
+    counts when either answer is chosen, a boolean counts when it is true, and
+    anything else when its value is not empty, so an initial ``0``
     counts.
 
     Args:
@@ -669,6 +670,8 @@ def values_chosen(bound_field: Any) -> int:
         return int(value.start not in (None, "") or value.stop not in (None, ""))
     if isinstance(value, (list, tuple)):
         return int(any(item not in (None, "") for item in value))
+    if isinstance(bound_field.field, forms.NullBooleanField):
+        return int(value is not None)
     if isinstance(value, bool):
         return int(value)
     return int(value not in (None, ""))
