@@ -151,7 +151,7 @@ warns or raises on that setting.
 
 **Self-resolved.**
 
-**ADR:** none.
+**ADR:** none — it follows what django-crispy-forms already decides for a missing field.
 
 ## D9. A narrow screen is below daisyUI's `sm` width
 
@@ -163,7 +163,7 @@ uses, so the switch lines up with every other responsive change on a daisyUI pag
 
 **Self-resolved.**
 
-**ADR:** none.
+**ADR:** none — it follows the Tailwind build's `sm` breakpoint.
 
 ## D10. No roadmap item
 
@@ -175,7 +175,7 @@ them, and Article XV exempts only fields and widgets from the roadmap.
 
 **Self-resolved.** The roadmap has a gap here, left for the maintainer to fill or leave.
 
-**ADR:** none.
+**ADR:** none — it records that no roadmap item applies.
 
 ## D12. The panel's rules ship as one stylesheet, linked after the first dropdown
 
