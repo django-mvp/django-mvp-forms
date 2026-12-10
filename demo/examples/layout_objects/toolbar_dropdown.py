@@ -94,6 +94,10 @@ class SiteToolbarForm(forms.Form):
         return cleaned
 
 
+class SiteComponentForm(SiteToolbarForm):
+    """The same filters, drawn by the template with ``<c-toolbar-dropdown>``."""
+
+
 def site_row(name, category, country, status, depth, measured):
     """Return one site of the list as a row."""
     return {

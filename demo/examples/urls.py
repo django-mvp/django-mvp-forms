@@ -91,7 +91,10 @@ from demo.examples.layout_objects.modal import AddressForm as ModalForm
 from demo.examples.layout_objects.multi_widget_field import EventForm
 from demo.examples.layout_objects.rows_columns import DetailsForm
 from demo.examples.layout_objects.tabs import ProfileForm
-from demo.examples.layout_objects.toolbar_dropdown import SiteToolbarForm
+from demo.examples.layout_objects.toolbar_dropdown import (
+    SiteComponentForm,
+    SiteToolbarForm,
+)
 from demo.examples.modifiers.attached_text import PriceForm
 from demo.examples.modifiers.colour import ColouredForm
 from demo.examples.modifiers.field_with_buttons import SearchForm
@@ -352,6 +355,13 @@ urlpatterns = [
     path(
         "toolbar-dropdown/",
         ToolbarListExampleView.as_view(form_class=SiteToolbarForm),
+    ),
+    path(
+        "toolbar-dropdown-component/",
+        ToolbarListExampleView.as_view(
+            form_class=SiteComponentForm,
+            template_name="demo/examples/toolbar_component.html",
+        ),
     ),
     path(
         "toolbar-dropdown-chosen/",

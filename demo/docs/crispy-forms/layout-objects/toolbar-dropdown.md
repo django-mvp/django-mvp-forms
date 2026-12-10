@@ -42,6 +42,34 @@ a shared address work as they did.
 ../../../examples/layout_objects/toolbar_dropdown.py
 ```
 
+## In a template with no layout
+
+A page that draws its fields by hand has no `Layout` to hold a `ToolbarDropdown`.
+For a project with [django-cotton](https://django-cotton.com) installed, the
+package ships the `<c-toolbar-dropdown>` component, which draws the same
+dropdown for bound fields:
+
+```django
+<form method="get">
+  <c-toolbar-dropdown :field="form.category" />
+  <c-toolbar-dropdown :fields="measured" label="Measured" size="sm" align="end" />
+</form>
+```
+
+It takes `field`, one bound field, or `fields`, a list or tuple of bound fields
+of one form, each passed with a colon. It also takes `label`, `size`, `align`
+and `id`, which mean what `label`, `size`, `align` and `css_id` mean above. It
+raises an error that says what it needs when it is given no bound field,
+something that is not a bound field, or fields of more than one form. The
+component adds no form of its own, so the fields still belong to the `<form>`
+around it. A project without django-cotton uses `ToolbarDropdown` in a `Layout`.
+
+```{live-example} /examples/toolbar-dropdown-component/
+:title: The component in a template with no layout
+
+../../../examples/layout_objects/toolbar_dropdown.py
+```
+
 ## With filters chosen
 
 The same list opened with a category, a country, a status and a start date

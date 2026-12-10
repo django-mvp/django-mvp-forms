@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `ToolbarDropdown` in `mvp_forms.layout`: one or more fields behind a button that opens a panel, for a row of filters above a list. The button is named by the field's label, takes a size and an alignment, and is drawn as set, with a dot and the class `toolbar-dropdown-chosen`, when a value is chosen, or as in error when a field holds one. The package ships the stylesheet it needs, and a page links it once.
 - `TomSelect` and `TomSelectMultiple` take `open_list`. `open_list=True` keeps the list of options open under the search box, at the height `--open-list-height` sets, and `open_list="fill"` makes the list take the room its container leaves. The style and script this took on a page now come with the widgets' own stylesheet and script, so a project writes nothing. A select already marked `data-open-list` works as before.
+- The `<c-toolbar-dropdown>` component for projects with django-cotton installed: it draws bound fields as a toolbar dropdown in a template with no `Layout`, and takes `field` or `fields`, `label`, `size`, `align` and `id`. A project without django-cotton uses `ToolbarDropdown`.
 
 ### Changed
 
