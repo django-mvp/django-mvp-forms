@@ -1,8 +1,7 @@
 # Research: Toolbar dropdown for filter fields
 
-The full investigation is written when the feature is planned. This file holds, for now, what the
-specification assumes already works, checked against `main` before the specification was put up for
-review.
+What the specification assumes already works, checked against `main`, then the answers to the
+planning notes, the prototype's pieces and what already exists.
 
 ## Assumptions checked
 
@@ -31,8 +30,8 @@ review.
   `daisyui/`, `django_tomselect/`, `controlled_vocabularies/` and `mvp_forms/` (FR-017). Checked by
   listing the directory.
 - **The counted Tom Select keeps a count of its own.** `TomSelectMultiple(counted=True)` exists in
-  `mvp_forms/widgets.py`, and its count is drawn in the browser by the stylesheet. Whether its count
-  can be shared with the dropdown's is the plan's to answer (planning notes, "The value count").
+  `mvp_forms/widgets.py`, and its count is drawn in the browser by the stylesheet from the
+  options chosen. It has no Python count to share (see "The value count" below).
 - **The prototype's screens are served.** `/examples/toolbar-dropdown/`,
   `/examples/toolbar-dropdown-chosen/`, `/examples/toolbar-dropdown-error/` and
   `/crispy-forms/layout-objects/toolbar-dropdown/` answer on the prototype branch. None of them
@@ -40,3 +39,55 @@ review.
 - **The layout objects' docs index describes django-crispy-forms' own classes only.**
   `demo/docs/crispy-forms/layout-objects/index.md` says each object there is crispy's own class.
   Adding the toolbar dropdown's page changes that sentence too (FR-021).
+
+## The planning notes, answered
+
+- **The prototype: ported, never redrawn. Adopted.** The template, `ToolbarDropdown`, the demo form,
+  the three example routes, the list template and the documentation page are copied from the
+  prototype at the same paths and cleaned. Its sheet, button, dot and panel markup keep their
+  measured look.
+- **The value count. Not shared; a small function of its own.** The counted Tom Select's count is
+  drawn in the browser by the stylesheet, from the options chosen. `mvp_forms.choices` has no count.
+  The prototype's `_chosen` is kept as `values_chosen` in `mvp_forms/layout.py`, with no leading
+  underscore.
+- **The size table. Adopted.** The prototype's own `sizes` table is dropped. The button's size is
+  resolved with `Modifiers.resolve("size", Modifiers.button, …)`, reading the layout object's own
+  size, then a `Choice` around it in the context, then the form's choices, the same three steps
+  `daisyui_button_size` takes. A size daisyUI does not have raises `InvalidChoice`.
+- **A Tom Select list leaving a scroller. Adopted.** The panel body's rule joins the existing
+  rules in `tomselect.css` that let an open list out of `.modal-box` and `.overflow-x-auto`
+  (FR-015). It is a rule about a Tom Select control, so it belongs in that stylesheet.
+- **The style block repeats in every instance. Adopted.** It moves to one stylesheet,
+  `mvp_forms/static/mvp_forms/toolbar-dropdown.css`, linked straight after the first dropdown a
+  page render draws (D12).
+- **`toolbar-dropdown-chosen` under Article XI. Adopted** as a recorded promise (D13).
+- **Apply and Clear repeat their handler. Adopted.** Each is written once (D14).
+- **Inline handlers and Apply submitting the form against ADR 0014. Adopted** as an ADR (D14).
+- **Pointer-down against click. Settled.** A press on Apply or Clear acts on pointer-down, because an
+  open floating list closes on that press and the panel's scroller returns under the pointer. The
+  keyboard acts through the click. One handler serves both (D14).
+- **Anchor positioning in older browsers. Not assumed.** Where a browser lacks CSS anchor
+  positioning, the popover still opens, closes and sends the form, and sits as a fixed box instead
+  of hanging under its button. The README says the panel hangs under its button only where the
+  browser draws anchored popovers. The build checks the panel in the Chrome the tests drive.
+- **The new strings. Adopted.** "Clear", "Apply", "has an error" and the count read to screen
+  readers are written into `mvp_forms/locale/` with the plural forms.
+
+## What already exists
+
+| Piece | Where the search stopped |
+|---|---|
+| Button size resolution | This repo: `Modifiers.resolve`, `FormChoices.lookup`, `Choice.context_name` |
+| Drawing each field in the panel | This repo: crispy's `render_field`, through `LayoutObject.get_rendered_fields` |
+| Layout object base, field names at any depth | An installed package: `crispy_forms.layout.LayoutObject.get_field_names` |
+| Open, close on Escape and outside press, backdrop | The browser: the `popover` attribute and `popovertarget` |
+| Anchoring the panel to its button | The browser: CSS anchor positioning, `position-area` |
+| The set dot | daisyUI: `indicator`, `indicator-item`, `status status-primary` / `status-error` |
+| The button states | daisyUI: `btn-active`, `btn-error`, `btn-outline` |
+| The panel's surface | daisyUI and Tailwind utilities: `bg-base-100`, `shadow-xl`, `border` |
+| Leaving a Tom Select list out of the panel's scroller | This repo: `tomselect.css` |
+| The list that stays open in the demo | This repo: `open_list` on the Tom Select widgets (#298) |
+| Counting chosen values | New code: a function of about fifteen lines, no counterpart exists |
+| Panel layout rules (anchor, sheet, backdrop, scroller) | New code: a stylesheet, because no daisyUI class carries them (D12) |
+| Close-with-change, Apply, Clear | New code: inline handlers, because HTML has no mechanism for them (D14) |
+| Drawing the dropdown for bound fields in a template | New code: one Cotton component and one internal tag that builds a `ToolbarDropdown` (D6) |

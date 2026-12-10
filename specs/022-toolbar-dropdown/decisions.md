@@ -184,3 +184,74 @@ them, and Article XV exempts only fields and widgets from the roadmap.
 **Self-resolved.** The roadmap has a gap here, left for the maintainer to fill or leave.
 
 **ADR:** none.
+
+## D12. The panel's rules ship as one stylesheet, linked after the first dropdown
+
+**Chosen:** the rules no daisyUI class or documented utility carries (anchoring the popover to its
+button, the sheet below `sm`, the `::backdrop`, the scrolling body, the button that never wraps) are
+one stylesheet the package ships, `mvp_forms/static/mvp_forms/toolbar-dropdown.css`. Its classes
+all start `mvp-toolbar-dropdown`. It names no colour of its own: every colour is a daisyUI theme
+variable. The first dropdown a page render draws writes the link straight after itself, and a later
+dropdown in the same render writes none. A page with no dropdown gets no link. Everything the
+panel's surface needs that daisyUI has stays a daisyUI class on the element.
+
+**Why:** the prototype wrote its rules inside every dropdown. The constitution's amended rule for
+the package's own interactive layout objects and components (issue 304) allows one stylesheet for
+what daisyUI classes and documented utilities cannot express, with theme colours only, linked after
+the first control it styles and on no page without one. The link is written by the template, so a
+page needs nothing added (FR-019). The rule that lets a Tom Select list out of the panel's scroller
+is a rule about Tom Select, so it sits in `tomselect.css` with the modal's and the table's.
+
+**Self-resolved.**
+
+**ADR:** yes, the stylesheet's contract: its name, its class prefix, how it is linked.
+
+## D13. `toolbar-dropdown-chosen` is promised to projects
+
+**Chosen:** the class on a set dropdown's button is part of the markup contract, listed with the
+other classes a project may style. The package draws nothing from it and keeps the name for as long
+as it keeps the template. The README names it.
+
+**Why:** Article XI says class names inside the markup are not part of the public API, and a project
+can only give a set filter its own look through a class the package promises. The maintainer asked
+for the class so the pack keeps no styling a project should own.
+
+**Ruled by the maintainer** (prototype decisions, 2026-12-10).
+
+**ADR:** yes, one record for the class and its promise.
+
+## D14. Inline handlers, written once, and Apply submits the form
+
+**Chosen:** the panel's behaviour beyond opening and closing is inline handlers on its own elements,
+each written once. A toggle handler remembers the form's data when the panel opens and sends the
+form when it closes with different data. The Clear handler empties the panel's fields, a Tom Select
+control's chosen values included, then sends the form. The Apply control is a submit button. A press
+on Clear or Apply acts on pointer-down and the same handler serves the click, so a keyboard press
+acts once. There is no script file. A page whose policy forbids inline handlers still opens and
+closes the panel, and loses closing-with-a-change, Clear and the pointer-down action; the README
+says so and how a host project restores them, as it does for the modal and the alert.
+
+**Why:** ADR 0014 allows an inline handler only where HTML has no mechanism and says a control the
+pack draws never submits the form. HTML has no mechanism for sending a form when a popover closes or
+for emptying one panel's fields, and an Apply that sends the form is the feature. A script file would
+break the promise that daisyUI alone is enough. ADR 0041 already says a policy forbidding inline
+handlers is the host project's to open.
+
+**Self-resolved.**
+
+**ADR:** yes, beside ADR 0014 and 0041.
+
+## D15. The component draws through the layout object
+
+**Chosen:** `<c-toolbar-dropdown>` takes `field` (one bound field) or `fields` (a list or tuple of
+bound fields of one form), `label`, `size`, `align` and `id`, and draws by building the same
+`ToolbarDropdown` for the fields' form and rendering it. One internal template tag in
+`mvp_forms/templatetags/daisyui.py` does so; it is promised to no one. Given no bound field, a
+field that is not bound, or fields of two forms, it raises an error that says what it needs.
+
+**Why:** one drawing in one template keeps the layout object and the component identical by
+construction (SC-005). The tag is internal under ADR 0058.
+
+**Self-resolved.**
+
+**ADR:** none beyond D6's: the component's name and what it takes are recorded there.
