@@ -22,7 +22,7 @@ toolbar and the documentation page. The behaviour behind them is rebuilt test-fi
 - `values_chosen(bound_field)`: how many values a person has chosen in one field, per FR-008. A
   multiple-choice field counts each value that is not empty, a slice or a list or tuple of parts
   counts once when any part holds a value, a boolean counts as one when true, anything else counts
-  as one when its value is not empty. It reads the value the field is drawn with, so a request and
+  as one when its value is not empty, so an initial value of `0` counts as set (FR-008). It reads the value the field is drawn with, so a request and
   an initial value both count. It is a module-level function, not in `__all__`.
 - `ToolbarDropdown(*fields, label=None, size=None, align="start", css_id=None, css_class=None,
   template=None, **kwargs)`, ported from the prototype. It raises `ValueError` when it holds no
@@ -39,8 +39,10 @@ toolbar and the documentation page. The behaviour behind them is rebuilt test-fi
   on. With no field the form has, it returns an empty string (FR-002). The count and the error flag
   are read from the bound fields. A dropdown in error draws no set state (FR-011).
 - The first dropdown a render draws writes the stylesheet link; later ones in the same render do not
-  (D12). The mark that says it has been written is kept on the context's render context, so it
-  lasts for one render of the page and never beyond it.
+  (D12). The mark that says it has been written is kept at the bottom scope of the context's render
+  context (`render_context.dicts[0]`), which lasts for the whole render of the page, however many
+  templates it renders, and never beyond it. A scope above the bottom is new for every template
+  rendered, so a mark kept there is lost at each Cotton component.
 - Every name has no leading underscore. Docstrings follow
   `docs/contributing/standards/code-documentation.md`.
 
@@ -74,7 +76,9 @@ and closes on an outside press through the popover attribute with no script (FR-
 - `mvp_forms/templates/cotton/toolbar-dropdown.html` takes `field` or `fields`, `label`, `size`,
   `align` and `id`, and calls one internal tag, `daisyui_toolbar_dropdown`, in
   `mvp_forms/templatetags/daisyui.py`. The tag builds `ToolbarDropdown(*names, …)` for the fields'
-  form and renders it with the component's context. It is not listed as public under ADR 0058.
+  form and draws it through `FormHelper(layout=Layout(dropdown)).render_layout(form, context,
+  template_pack)`, because django-crispy-forms' `render_field` reads `form.crispy_field_template`,
+  which only `render_layout` sets. Calling the object's `render` directly raises `AttributeError`. It is not listed as public under ADR 0058.
 - It raises an error that says what it needs when given no bound field, something that is not a
   bound field, or fields of more than one form.
 - No module imports django-cotton. The independence test already allows `templates/cotton/`.
@@ -122,7 +126,8 @@ and closes on an outside press through the popover attribute with no script (FR-
   errors; the set state and `toolbar-dropdown-chosen`; id, classes, attributes and the built id with
   a prefix; a `Choice` inside; a host template; a missing field and a dropdown with none; the set
   count for every kind of value in FR-008, from the request and from the initial value; the error
-  state excludes the set state; one stylesheet link for two dropdowns and none for no dropdown;
+  state excludes the set state; the words read to a screen reader name how many values are chosen
+  (FR-010); an initial value of `0` counts as set; one stylesheet link for two dropdowns and none for no dropdown;
   forms with no dropdown drawn as before.
 - `tests/test_pack/test_toolbar_dropdown_stylesheet.py`: the stylesheet holds no colour literal and
   every class it styles starts `mvp-toolbar-dropdown` or is a daisyUI class it does not restyle.
