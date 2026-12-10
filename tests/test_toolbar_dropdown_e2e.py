@@ -194,14 +194,15 @@ INSIDE = """
 (args) => {
   const [selector, within, x, y] = args;
   const box = document.querySelector(selector).getBoundingClientRect();
-  const hit = document.elementFromPoint(box.left + x * box.width, box.top + y * box.height);
+  const x0 = box.left + x * box.width;
+  const hit = document.elementFromPoint(x0, box.top + y * box.height);
   return hit !== null && hit.closest(within) !== null;
 }
 """
 
 
 def reaches(page, selector, within, x=0.5, y=0.5):
-    """Whether a point of an element, as a fraction of its box, is what a press hits."""
+    """Whether a point of an element, as a fraction of its box, is hit by a press."""
     return page.evaluate(INSIDE, [selector, within, x, y])
 
 
