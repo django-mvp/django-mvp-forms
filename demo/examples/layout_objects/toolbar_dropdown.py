@@ -1,4 +1,4 @@
-"""A row of filters above a list, every filter behind a dropdown button of the same size."""
+"""A row of filters above a list, each behind a dropdown button of one size."""
 
 import datetime
 from decimal import Decimal
@@ -73,7 +73,9 @@ class SiteToolbarForm(forms.Form):
             Div(
                 Field("q", wrapper_class="!p-0 !m-0 grow"),
                 Submit("search", "Search", css_class="btn-neutral"),
-                css_class="flex items-start gap-2 w-full md:w-auto md:flex-1 md:min-w-60",
+                css_class=(
+                    "flex items-start gap-2 w-full md:w-auto md:flex-1 md:min-w-60"
+                ),
             ),
             ToolbarDropdown("category"),
             ToolbarDropdown("country"),
