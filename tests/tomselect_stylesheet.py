@@ -23,6 +23,14 @@ NAMED_EXCEPTIONS = frozenset(
         ".select > select.ts-hidden-accessible",
         'form:has(> .fieldset > select[data-open-list="fill"])',
         '.fieldset:has(> select[data-open-list="fill"])',
+        # The list of a control that stays open sits beside its select.
+        "select[data-open-list] ~ .ts-dropdown",
+        "select[data-open-list] ~ .ts-dropdown .ts-dropdown-content",
+        'select[data-open-list="fill"] ~ .ts-dropdown',
+        "select[data-open-list].select-error ~ .ts-dropdown",
+        "select[data-open-list] + .ts-wrapper",
+        "select[data-open-list] + .ts-wrapper:not(.focus) ~ .ts-dropdown "
+        ".active:not(.selected)",
     }
 )
 COLOUR_FUNCTION = re.compile(
