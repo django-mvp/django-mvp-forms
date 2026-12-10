@@ -11,6 +11,14 @@ pytestmark = pytest.mark.e2e
 
 SETTLE = 400
 
+CHOSEN_ITEMS = "document.querySelector('#tags-dropdown select').tomselect.items"
+PADDING = """
+(selector) => {
+  const style = getComputedStyle(document.querySelector(selector));
+  return [style.paddingTop, style.paddingBottom];
+}
+"""
+
 
 @pytest.fixture
 def sent(page):
@@ -26,7 +34,18 @@ def sent(page):
 
 
 @pytest.fixture
-def toolbar(page, sent, live_server):
+def submits(page):
+    """One entry for every submission of a form, counted across the page loads."""
+    counted = []
+    page.expose_function("noteSubmit", lambda: counted.append(1))
+    page.add_init_script(
+        "document.addEventListener('submit', () => window.noteSubmit(), true)"
+    )
+    return counted
+
+
+@pytest.fixture
+def toolbar(page, sent, submits, live_server):
     """Open the page of dropdowns, then forget the request that drew it."""
 
     def open_page(width=1280, **entries):
@@ -38,6 +57,7 @@ def toolbar(page, sent, live_server):
             "document.querySelector('select[data-tom-select]').tomselect"
         )
         sent.clear()
+        submits.clear()
         return page
 
     return open_page
@@ -53,6 +73,13 @@ def open_panel(page, name):
     page.locator(f"#{name}-dropdown-button").click()
     expect(panel(page, name)).to_be_visible()
     return panel(page, name)
+
+
+def hold_submits(page):
+    """Stop forms leaving, so the page stays and what follows a send can be seen."""
+    page.evaluate(
+        "document.addEventListener('submit', (e) => e.preventDefault(), true)"
+    )
 
 
 def press(page, name, label):
@@ -76,31 +103,34 @@ class TestApply:
         assert sent[0]["kind"] == ["well"]
         assert sent[0]["state"] == ["live"]
 
-    def test_sends_once_on_a_pointer_press(self, toolbar, sent):
+    def test_sends_once_on_a_pointer_press(self, toolbar, sent, submits):
         page = toolbar()
         open_panel(page, "kind").locator("select").select_option("mine")
         press(page, "kind", "Apply")
         settle(page)
         assert len(sent) == 1
+        assert len(submits) == 1
 
     @pytest.mark.parametrize("key", ["Enter", "Space"])
-    def test_sends_once_on_a_key_press(self, toolbar, sent, key):
+    def test_sends_once_on_a_key_press(self, toolbar, sent, submits, key):
         page = toolbar()
         open_panel(page, "kind").locator("select").select_option("mine")
         panel(page, "kind").get_by_role("button", name="Apply", exact=True).focus()
         page.keyboard.press(key)
         settle(page)
         assert len(sent) == 1
+        assert len(submits) == 1
         assert sent[0]["kind"] == ["mine"]
 
 
 class TestClosing:
-    def test_escape_after_a_change_sends_once(self, toolbar, sent):
+    def test_escape_after_a_change_sends_once(self, toolbar, sent, submits):
         page = toolbar()
         open_panel(page, "kind").locator("select").select_option("well")
         page.keyboard.press("Escape")
         settle(page)
         assert len(sent) == 1
+        assert len(submits) == 1
         assert sent[0]["kind"] == ["well"]
 
     def test_an_outside_press_after_a_change_sends_once(self, toolbar, sent):
@@ -138,15 +168,47 @@ class TestClosing:
         assert sent[0]["tags"] == ["b"]
 
 
+class TestAfterASend:
+    CHOSEN = {"bound": "1", "kind": "well"}
+
+    @pytest.mark.parametrize("label", ["Clear", "Apply"])
+    def test_closing_the_panel_after_a_press_sends_nothing_more(
+        self, toolbar, submits, label
+    ):
+        page = toolbar(**self.CHOSEN)
+        hold_submits(page)
+        select = open_panel(page, "kind").locator("select")
+        select.select_option("mine")
+        press(page, "kind", label)
+        page.keyboard.press("Escape")
+        expect(panel(page, "kind")).to_be_hidden()
+        page.wait_for_timeout(SETTLE)
+        assert len(submits) == 1
+
+    def test_a_panel_opened_again_sends_what_changed_in_it(self, toolbar, submits):
+        page = toolbar(**self.CHOSEN)
+        hold_submits(page)
+        open_panel(page, "kind")
+        press(page, "kind", "Clear")
+        page.keyboard.press("Escape")
+        expect(panel(page, "kind")).to_be_hidden()
+        open_panel(page, "kind").locator("select").select_option("mine")
+        page.keyboard.press("Escape")
+        expect(panel(page, "kind")).to_be_hidden()
+        page.wait_for_timeout(SETTLE)
+        assert len(submits) == 2
+
+
 class TestClear:
     CHOSEN = {"bound": "1", "kind": "well", "tags": "a", "state": "live"}
 
-    def test_empties_its_own_fields_and_sends_once(self, toolbar, sent):
+    def test_empties_its_own_fields_and_sends_once(self, toolbar, sent, submits):
         page = toolbar(**self.CHOSEN)
         open_panel(page, "kind")
         press(page, "kind", "Clear")
         settle(page)
         assert len(sent) == 1
+        assert len(submits) == 1
         assert "kind" not in sent[0]
         assert sent[0]["tags"] == ["a"]
         assert sent[0]["state"] == ["live"]
@@ -179,14 +241,32 @@ class TestClear:
         assert sent[0].get("depth_to", [""]) == [""]
         assert sent[0]["kind"] == ["well"]
 
+    def test_keeps_a_hidden_field_in_its_panel(self, toolbar, sent):
+        page = toolbar(**self.CHOSEN, depth_from="5", keep="7")
+        open_panel(page, "depth_from")
+        press(page, "depth_from", "Clear")
+        settle(page)
+        assert len(sent) == 1
+        assert sent[0]["keep"] == ["7"]
+        assert sent[0].get("depth_from", [""]) == [""]
+
+    def test_empties_the_chosen_list_on_screen_before_the_page_answers(self, toolbar):
+        page = toolbar(**self.CHOSEN)
+        hold_submits(page)
+        open_panel(page, "tags")
+        press(page, "tags", "Clear")
+        page.wait_for_timeout(SETTLE)
+        assert page.evaluate(CHOSEN_ITEMS) == []
+
     @pytest.mark.parametrize("key", ["Enter", "Space"])
-    def test_sends_once_on_a_key_press(self, toolbar, sent, key):
+    def test_sends_once_on_a_key_press(self, toolbar, sent, submits, key):
         page = toolbar(**self.CHOSEN)
         open_panel(page, "kind")
         panel(page, "kind").get_by_role("button", name="Clear", exact=True).focus()
         page.keyboard.press(key)
         settle(page)
         assert len(sent) == 1
+        assert len(submits) == 1
         assert "kind" not in sent[0]
 
 
@@ -231,7 +311,58 @@ class TestPlacement:
         assert hung["width"] < 1280
 
 
+class TestSheetRoom:
+    def test_a_short_screen_keeps_the_foot_of_a_tall_panel_in_reach(self, toolbar):
+        page = toolbar(width=390)
+        page.set_viewport_size({"width": 390, "height": 260})
+        open_panel(page, "tags")
+        page.locator("#tags-dropdown .ts-control").click()
+        assert reaches(
+            page, "#tags-dropdown .mvp-toolbar-dropdown-foot", "#tags-dropdown"
+        )
+        foot = box(page, "#tags-dropdown .mvp-toolbar-dropdown-foot")
+        assert foot["y"] + foot["height"] <= 260
+
+    def test_an_end_aligned_panel_hangs_from_the_end_of_its_button(self, toolbar):
+        page = toolbar(width=1280)
+        open_panel(page, "depth_from")
+        button = box(page, "#depth_from-dropdown-button")
+        hung = box(page, "#depth_from-dropdown")
+        assert abs((hung["x"] + hung["width"]) - (button["x"] + button["width"])) < 2
+
+    @pytest.mark.parametrize("name", ["kind", "tags", "state", "place", "depth_from"])
+    def test_a_panel_stays_on_the_screen_at_the_narrowest_desktop_width(
+        self, toolbar, name
+    ):
+        page = toolbar(width=640)
+        page.add_style_tag(content="form { margin-left: 380px; }")
+        open_panel(page, name)
+        hung = box(page, f"#{name}-dropdown")
+        assert hung["x"] >= 0
+        assert hung["x"] + hung["width"] <= 640
+
+    def test_a_panel_with_no_room_below_its_button_opens_above_it(self, toolbar):
+        page = toolbar(width=1280)
+        page.set_viewport_size({"width": 1280, "height": 400})
+        page.add_style_tag(content="form { margin-top: 300px; }")
+        open_panel(page, "state")
+        button = box(page, "#state-dropdown-button")
+        hung = box(page, "#state-dropdown")
+        assert hung["y"] + hung["height"] <= button["y"] + 1
+
+
 class TestOpenList:
+    def test_an_open_list_needs_no_room_below_and_a_floating_list_does(self, toolbar):
+        page = toolbar(width=390)
+        open_panel(page, "tags")
+        stays = page.evaluate(PADDING, "#tags-dropdown .mvp-toolbar-dropdown-body")
+        page.keyboard.press("Escape")
+        open_panel(page, "place").locator(".ts-control").click()
+        expect(page.locator("#place-dropdown .ts-dropdown")).to_be_visible()
+        floats = page.evaluate(PADDING, "#place-dropdown .mvp-toolbar-dropdown-body")
+        assert stays[0] == stays[1]
+        assert floats[0] != floats[1]
+
     @pytest.mark.parametrize("width", [390, 1280])
     def test_a_list_that_stays_open_is_not_cut_off(self, toolbar, width):
         page = toolbar(width=width)

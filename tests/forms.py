@@ -1995,6 +1995,7 @@ class ToolbarPageForm(forms.Form):
     )
     depth_from = forms.IntegerField(required=False)
     depth_to = forms.IntegerField(required=False)
+    keep = forms.CharField(widget=forms.HiddenInput, initial="3", required=False)
     search = forms.CharField(required=False)
 
     def __init__(self, *args, **kwargs):
@@ -2009,5 +2010,7 @@ class ToolbarPageForm(forms.Form):
             ToolbarDropdown("tags"),
             ToolbarDropdown("state"),
             ToolbarDropdown("place"),
-            ToolbarDropdown("depth_from", "depth_to", label="Depth"),
+            ToolbarDropdown(
+                "depth_from", "depth_to", "keep", label="Depth", align="end"
+            ),
         )
