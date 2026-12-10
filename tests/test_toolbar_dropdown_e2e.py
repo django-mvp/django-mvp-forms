@@ -1,0 +1,189 @@
+"""The toolbar dropdown's panel, driven in headless Chrome."""
+
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+from django.urls import reverse
+from playwright.sync_api import expect
+
+pytestmark = pytest.mark.e2e
+
+SETTLE = 400
+
+
+@pytest.fixture
+def sent(page):
+    """The queries of the pages the browser asks for after the first, as they go."""
+    queries = []
+
+    def note(request):
+        if request.is_navigation_request():
+            queries.append(parse_qs(urlsplit(request.url).query))
+
+    page.on("request", note)
+    return queries
+
+
+@pytest.fixture
+def toolbar(page, sent, live_server):
+    """Open the page of dropdowns, then forget the request that drew it."""
+
+    def open_page(width=1280, **entries):
+        page.set_viewport_size({"width": width, "height": 800})
+        query = "&".join(f"{key}={value}" for key, value in entries.items())
+        page.goto(f"{live_server.url}{reverse('toolbar-page')}?{query}")
+        page.wait_for_load_state("load")
+        page.wait_for_function(
+            "document.querySelector('select[data-tom-select]').tomselect"
+        )
+        sent.clear()
+        return page
+
+    return open_page
+
+
+def panel(page, name):
+    """Return the panel of the dropdown built from a field's name."""
+    return page.locator(f"#{name}-dropdown")
+
+
+def open_panel(page, name):
+    """Press a dropdown's button and wait for its panel to open."""
+    page.locator(f"#{name}-dropdown-button").click()
+    expect(panel(page, name)).to_be_visible()
+    return panel(page, name)
+
+
+def press(page, name, label):
+    """Press one of a panel's two buttons."""
+    panel(page, name).get_by_role("button", name=label, exact=True).click()
+
+
+def settle(page):
+    """Give a send the time to leave and the page the time to arrive."""
+    page.wait_for_timeout(SETTLE)
+    page.wait_for_load_state("load")
+
+
+class TestApply:
+    def test_sends_every_filter_in_the_row(self, toolbar, sent):
+        page = toolbar(state="live", bound="1")
+        open_panel(page, "kind").locator("select").select_option("well")
+        press(page, "kind", "Apply")
+        settle(page)
+        assert len(sent) == 1
+        assert sent[0]["kind"] == ["well"]
+        assert sent[0]["state"] == ["live"]
+
+    def test_sends_once_on_a_pointer_press(self, toolbar, sent):
+        page = toolbar()
+        open_panel(page, "kind").locator("select").select_option("mine")
+        press(page, "kind", "Apply")
+        settle(page)
+        assert len(sent) == 1
+
+    @pytest.mark.parametrize("key", ["Enter", "Space"])
+    def test_sends_once_on_a_key_press(self, toolbar, sent, key):
+        page = toolbar()
+        open_panel(page, "kind").locator("select").select_option("mine")
+        panel(page, "kind").get_by_role("button", name="Apply", exact=True).focus()
+        page.keyboard.press(key)
+        settle(page)
+        assert len(sent) == 1
+        assert sent[0]["kind"] == ["mine"]
+
+
+class TestClosing:
+    def test_escape_after_a_change_sends_once(self, toolbar, sent):
+        page = toolbar()
+        open_panel(page, "kind").locator("select").select_option("well")
+        page.keyboard.press("Escape")
+        settle(page)
+        assert len(sent) == 1
+        assert sent[0]["kind"] == ["well"]
+
+    def test_an_outside_press_after_a_change_sends_once(self, toolbar, sent):
+        page = toolbar()
+        open_panel(page, "state").get_by_label("Live").check()
+        page.mouse.click(5, 400)
+        settle(page)
+        assert len(sent) == 1
+        assert sent[0]["state"] == ["live"]
+
+    def test_closing_with_nothing_changed_sends_nothing(self, toolbar, sent):
+        page = toolbar(kind="well", bound="1")
+        open_panel(page, "kind")
+        page.keyboard.press("Escape")
+        expect(panel(page, "kind")).to_be_hidden()
+        settle(page)
+        assert sent == []
+
+    def test_a_change_put_back_sends_nothing(self, toolbar, sent):
+        page = toolbar()
+        select = open_panel(page, "kind").locator("select")
+        select.select_option("well")
+        select.select_option("")
+        page.keyboard.press("Escape")
+        expect(panel(page, "kind")).to_be_hidden()
+        settle(page)
+        assert sent == []
+
+    def test_a_change_in_a_chosen_list_is_sent(self, toolbar, sent):
+        page = toolbar()
+        open_panel(page, "tags").locator(".ts-dropdown [data-value=b]").click()
+        page.keyboard.press("Escape")
+        settle(page)
+        assert len(sent) == 1
+        assert sent[0]["tags"] == ["b"]
+
+
+class TestClear:
+    CHOSEN = {"bound": "1", "kind": "well", "tags": "a", "state": "live"}
+
+    def test_empties_its_own_fields_and_sends_once(self, toolbar, sent):
+        page = toolbar(**self.CHOSEN)
+        open_panel(page, "kind")
+        press(page, "kind", "Clear")
+        settle(page)
+        assert len(sent) == 1
+        assert "kind" not in sent[0]
+        assert sent[0]["tags"] == ["a"]
+        assert sent[0]["state"] == ["live"]
+
+    def test_empties_a_chosen_list(self, toolbar, sent):
+        page = toolbar(**self.CHOSEN)
+        open_panel(page, "tags")
+        press(page, "tags", "Clear")
+        settle(page)
+        assert len(sent) == 1
+        assert "tags" not in sent[0]
+        assert sent[0]["kind"] == ["well"]
+
+    def test_unticks_radio_buttons(self, toolbar, sent):
+        page = toolbar(**self.CHOSEN)
+        open_panel(page, "state")
+        press(page, "state", "Clear")
+        settle(page)
+        assert len(sent) == 1
+        assert "state" not in sent[0]
+        assert sent[0]["kind"] == ["well"]
+
+    def test_empties_every_part_of_a_range(self, toolbar, sent):
+        page = toolbar(bound="1", depth_from="5", depth_to="9", kind="well")
+        open_panel(page, "depth_from")
+        press(page, "depth_from", "Clear")
+        settle(page)
+        assert len(sent) == 1
+        assert sent[0].get("depth_from", [""]) == [""]
+        assert sent[0].get("depth_to", [""]) == [""]
+        assert sent[0]["kind"] == ["well"]
+
+    @pytest.mark.parametrize("key", ["Enter", "Space"])
+    def test_sends_once_on_a_key_press(self, toolbar, sent, key):
+        page = toolbar(**self.CHOSEN)
+        open_panel(page, "kind")
+        panel(page, "kind").get_by_role("button", name="Clear", exact=True).focus()
+        page.keyboard.press(key)
+        settle(page)
+        assert len(sent) == 1
+        assert "kind" not in sent[0]

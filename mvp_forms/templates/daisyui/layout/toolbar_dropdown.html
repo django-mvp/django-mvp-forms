@@ -39,7 +39,8 @@
        role="group"
        aria-label="{{ label }}"
        class="mvp-toolbar-dropdown-panel{% if align == 'end' %} mvp-toolbar-dropdown-end{% endif %} bg-base-100 text-base-content shadow-xl border border-base-300 p-0"
-       style="position-anchor: --{{ id }}">
+       style="position-anchor: --{{ id }}"
+       ontoggle="var f=this.closest('form');if(!f)return;var d=new URLSearchParams(new FormData(f)).toString();if(event.newState==='open'){this.dataset.sent='';this.dataset.opened=d;}else if(!this.dataset.sent&&d!==this.dataset.opened){f.requestSubmit();}">
     <span class="mvp-toolbar-dropdown-grab" aria-hidden="true"></span>
     {% if several %}
       <h2 id="{{ id }}-title" class="mvp-toolbar-dropdown-title">{{ label }}</h2>
@@ -48,8 +49,14 @@
       {{ fields }}
     </div>
     <div class="mvp-toolbar-dropdown-foot">
-      <button type="button" class="btn btn-ghost btn-sm">{% translate "Clear" %}</button>
-      <button type="submit" class="btn btn-primary btn-sm">{% translate "Apply" %}</button>
+      <button type="button"
+              class="btn btn-ghost btn-sm"
+              onpointerdown="if(event.button===0){event.preventDefault();this.click();}"
+              onclick="if(event.isTrusted&&event.detail)return;var p=this.closest('[popover]');p.dataset.sent='1';p.querySelectorAll('[name]').forEach(function(e){if(/^(hidden|submit|button)$/.test(e.type))return;if(e.tomselect){e.tomselect.clear(true);}else if(/^(checkbox|radio)$/.test(e.type)){e.checked=false;}else if(e.tagName==='SELECT'){e.selectedIndex=-1;}else{e.value='';}});this.form.requestSubmit();">{% translate "Clear" %}</button>
+      <button type="submit"
+              class="btn btn-primary btn-sm"
+              onpointerdown="if(event.button===0){event.preventDefault();this.click();}"
+              onclick="if(event.isTrusted&&event.detail){event.preventDefault();return;}this.closest('[popover]').dataset.sent='1';">{% translate "Apply" %}</button>
     </div>
   </div>
 </div>

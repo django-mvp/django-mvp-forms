@@ -36,6 +36,7 @@ from tests.forms import (
     TomSelectLineFormSet,
     TomSelectPageForm,
     TomSelectTagsForm,
+    ToolbarPageForm,
     UnlabelledSelectsForm,
 )
 
@@ -349,6 +350,20 @@ class BoostedPage(TemplateView):
         )
 
 
+class ToolbarPage(TemplateView):
+    """A page of filters behind toolbar dropdowns, sent by GET to the page itself."""
+
+    template_name = "tests/toolbar_page.html"
+
+    def get_context_data(self, **kwargs):
+        """Draw the form, bound to the query string when it was sent."""
+        entries = self.request.GET
+        form = ToolbarPageForm(entries) if "bound" in entries else ToolbarPageForm()
+        if form.is_bound:
+            form.is_valid()
+        return super().get_context_data(form=form, **kwargs)
+
+
 # The demo's pages answer every address nothing before them claims, so the
 # suite's own routes come first.
 
@@ -373,6 +388,7 @@ class VocabulariesPage(TemplateView):
 
 
 urlpatterns = [
+    path("toolbar-page/", ToolbarPage.as_view(), name="toolbar-page"),
     path("vocabularies-page/", VocabulariesPage.as_view(), name="vocabularies-page"),
     path("autocomplete/groups/", GroupAutocomplete.as_view(), name="ac-groups"),
     path("masked/", MaskedPage.as_view(), name="masked"),
