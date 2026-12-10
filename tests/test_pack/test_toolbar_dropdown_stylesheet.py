@@ -1,4 +1,4 @@
-"""The toolbar dropdown's stylesheet styles only its own parts, in the theme's colours."""
+"""The toolbar dropdown's stylesheet styles only its own parts, in theme colours."""
 
 import re
 from pathlib import Path
