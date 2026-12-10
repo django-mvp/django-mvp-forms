@@ -11,7 +11,10 @@ https://github.com/django-mvp/django-mvp-forms/pull/293.
 
 ## The work
 
-Two pieces, in this order. Sam asked for #292 to be resolved and saw this prototype first.
+In this order. #295 adds a story to the Tom Select widgets specification (FS-017). #292 gives
+developers a new way to lay out filter fields that no specification holds yet, so it is specified
+as FS-022 and built as a feature. The dependency update in
+https://github.com/django-mvp/django-mvp-forms/pull/293 merges first.
 
 ### 1. The Tom Select list that stays open, as a widget option (#295)
 
@@ -46,17 +49,30 @@ not by copying page code.**
   - style a set filter its own way through the `toolbar-dropdown-chosen` class
   - apply with Apply, or by closing the panel after a change, or clear one panel's fields
   - use it on a phone, where the panel is a sheet across the foot of the screen
+  - draw the same dropdown straight from a template for one or more bound fields, with no
+    crispy `Layout`, through a template tag the pack ships. The pack's templates stay plain Django
+    templates, so the Cotton component that wraps this tag lives in django-mvp (step 4)
 - Screens: `/examples/toolbar-dropdown/`, `/examples/toolbar-dropdown-chosen/`,
   `/examples/toolbar-dropdown-error/`, and the docs page
   `/crispy-forms/layout-objects/toolbar-dropdown/`
 - Models: none
 - Depends on: #295 for the demo's Tom Select fields. Nothing in the layout object itself needs it.
 
-### Outside this repository
+### 3. Remove the inline filter-row example
 
-django-mvp's list toolbar draws a `widget`-kind field straight into the row at `w-44`
-(`mvp/templates/cotton/mvp/page/list/filters/field.html`). Once #292 ships, that kind can be
-drawn through `ToolbarDropdown`. That is django-mvp's change.
+Once #292 has merged: `demo/examples/custom_widgets/filter_toolbar.py` and its section of the Tom
+Select page go, and that section points to the toolbar dropdown page. Its own issue, built as a
+fix, not a story of #292.
+
+### 4. django-mvp: draw list filters in the toolbar dropdown
+
+After a django-mvp-forms release that carries #292. django-mvp's list toolbar draws a
+`widget`-kind field straight into the row at `w-44`
+(`mvp/templates/cotton/mvp/page/list/filters/field.html`). It draws that kind through the toolbar
+dropdown instead, and django-mvp gains a `c-mvp.toolbar-dropdown` component a developer uses
+directly in a template by passing it a form field. The component draws through the pack's
+template tag, so the markup lives once, in this package. django-mvp's pin on django-mvp-forms
+moves to the new release.
 
 ## The shared pieces
 
@@ -119,6 +135,12 @@ None.
   when the field is focused and no floating list's shadow sits over it.
 - 2026-12-10: The list that stays open becomes a widget option (#295), not page code each project
   copies. This goes further than #266, which asked for configuration only.
+
+- 2026-12-10: Merge https://github.com/django-mvp/django-mvp-forms/pull/293 as part of this run.
+- 2026-12-10: django-mvp's list toolbar uses the toolbar dropdown, at the end of the run.
+- 2026-12-10: A `c-toolbar-dropdown` component developers use directly in templates by passing a
+  form field. It lives in django-mvp as `c-mvp.toolbar-dropdown`, because this package's templates
+  never use Cotton, and draws through a template tag this package ships.
 
 ## Decided on my own
 
