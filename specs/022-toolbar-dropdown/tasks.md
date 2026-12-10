@@ -37,14 +37,19 @@ Issue: #300. Delivers FR-001 to FR-007, FR-009, FR-019, FR-021 to FR-024; SC-001
 **Files**: `tests/test_pack/test_toolbar_dropdown.py` (new),
 `tests/test_pack/test_toolbar_dropdown_stylesheet.py` (new), `mvp_forms/layout.py`,
 `mvp_forms/templates/daisyui/layout/toolbar_dropdown.html` (new),
-`mvp_forms/static/mvp_forms/toolbar-dropdown.css` (new), `tests/forms.py`
+`mvp_forms/static/mvp_forms/toolbar-dropdown.css` (new), `tests/forms.py`, `README.md`,
+`CHANGELOG.md`
 
 Plan, *Python*, *The template and the stylesheet*. The words read to a screen reader name how many
 values are chosen (FR-010), and every button in the demo's row has the same height whatever it
 holds (SC-002): each is one assertion in a test the task already writes. `values_chosen`, the class, its errors, the size
 from three places, the set and error states and the class on a set button, the panel id, the
 attributes, a missing field, a dropdown with none, labels in the panel, the link written once. The
-inline handlers are not part of this task: Clear and Apply are plain buttons here.
+inline handlers are not part of this task: Clear and Apply are plain buttons here. The README gains
+the Toolbar dropdown section (arguments, the set and error marks, the `toolbar-dropdown-chosen`
+class, the stylesheet) and the template's row in the template list, and the CHANGELOG its Added
+entry, because the template list is checked against the templates and the documentation step is
+checked at the end of every group.
 
 ### Group 2
 
@@ -53,13 +58,12 @@ inline handlers are not part of this task: Clear and Apply are plain buttons her
 **Files**: `demo/examples/layout_objects/toolbar_dropdown.py` (new), `demo/examples/views.py`,
 `demo/examples/urls.py`, `demo/templates/demo/examples/toolbar_list.html` (new),
 `demo/docs/crispy-forms/layout-objects/toolbar-dropdown.md` (new),
-`demo/docs/crispy-forms/layout-objects/index.md`, `tests/test_demo.py`, `README.md`,
-`CHANGELOG.md`, `CONTEXT.md`, `mvp_forms/locale/`
+`demo/docs/crispy-forms/layout-objects/index.md`, `CONTEXT.md`, `mvp_forms/locale/`
 
 Plan, *Documentation and the demo*. The three example routes and the docs page as the prototype has
-them, with the Category and Country panels on `open_list`. The README's Toolbar dropdown section
-without the component, the template's row in the template list, the CHANGELOG's Added entry, the
-terms in CONTEXT.md and the new strings in the locale files.
+them, with the Category and Country panels on `open_list`. The terms in CONTEXT.md and the new
+strings in the locale files. `tests/test_demo.py` already reads every page and example, so the new
+ones are covered by it.
 
 ---
 
