@@ -279,6 +279,18 @@ class TestClear:
         assert "kind" not in sent[0]
 
 
+class TestOutsideAForm:
+    def test_clear_empties_the_fields_and_raises_no_error(self, page, live_server):
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(f"{live_server.url}{reverse('toolbar-component-page')}")
+        select = open_panel(page, "kind").locator("select")
+        assert select.input_value() == "well"
+        press(page, "kind", "Clear")
+        assert select.input_value() == ""
+        assert errors == []
+
+
 INSIDE = """
 (args) => {
   const [selector, within, x, y] = args;

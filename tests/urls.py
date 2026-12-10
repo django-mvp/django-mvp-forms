@@ -364,6 +364,18 @@ class ToolbarPage(TemplateView):
         return super().get_context_data(form=form, **kwargs)
 
 
+class ToolbarComponentPage(TemplateView):
+    """A toolbar dropdown drawn by its component, with no form around it."""
+
+    template_name = "tests/toolbar_component_page.html"
+
+    def get_context_data(self, **kwargs):
+        """Draw a form whose field is chosen, so Clear has a value to empty."""
+        return super().get_context_data(
+            form=ToolbarPageForm({"kind": "well"}), **kwargs
+        )
+
+
 # The demo's pages answer every address nothing before them claims, so the
 # suite's own routes come first.
 
@@ -389,6 +401,11 @@ class VocabulariesPage(TemplateView):
 
 urlpatterns = [
     path("toolbar-page/", ToolbarPage.as_view(), name="toolbar-page"),
+    path(
+        "toolbar-component-page/",
+        ToolbarComponentPage.as_view(),
+        name="toolbar-component-page",
+    ),
     path("vocabularies-page/", VocabulariesPage.as_view(), name="vocabularies-page"),
     path("autocomplete/groups/", GroupAutocomplete.as_view(), name="ac-groups"),
     path("masked/", MaskedPage.as_view(), name="masked"),

@@ -52,7 +52,7 @@
       <button type="button"
               class="btn btn-ghost btn-sm max-sm:min-h-11 max-sm:px-5"
               onpointerdown="if(event.button===0){event.preventDefault();this.click();}"
-              onclick="if(event.isTrusted&&event.detail)return;var p=this.closest('[popover]');p.dataset.sent='1';p.querySelectorAll('[name]').forEach(function(e){if(/^(hidden|submit|button)$/.test(e.type))return;if(e.tomselect){e.tomselect.clear(true);}else if(/^(checkbox|radio)$/.test(e.type)){e.checked=false;}else if(e.tagName==='SELECT'){e.selectedIndex=-1;}else{e.value='';}});this.form.requestSubmit();">{% translate "Clear" %}</button>
+              onclick="if(event.isTrusted&&event.detail)return;var p=this.closest('[popover]');p.dataset.sent='1';p.querySelectorAll('[name]').forEach(function(e){if(/^(hidden|submit|button)$/.test(e.type))return;if(e.tomselect){e.tomselect.clear(true);}else if(/^(checkbox|radio)$/.test(e.type)){e.checked=false;}else if(e.tagName==='SELECT'){e.selectedIndex=-1;}else{e.value='';}});if(this.form)this.form.requestSubmit();">{% translate "Clear" %}</button>
       <button type="submit"
               class="btn btn-primary btn-sm max-sm:min-h-11 max-sm:px-5"
               onpointerdown="if(event.button===0){event.preventDefault();this.click();}"
