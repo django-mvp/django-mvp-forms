@@ -87,8 +87,13 @@ def press(page, name, label):
     panel(page, name).get_by_role("button", name=label, exact=True).click()
 
 
-def settle(page):
-    """Give a send the time to leave and the page the time to arrive."""
+def quiet(page):
+    """Wait out a send that must not happen, or must not happen a second time.
+
+    A fixed wait is only right here: it asserts that nothing more is sent, so
+    there is no event to wait for. A send that is expected is waited for with
+    ``page.expect_navigation()`` around the press that causes it.
+    """
     page.wait_for_timeout(SETTLE)
     page.wait_for_load_state("load")
 
@@ -97,8 +102,8 @@ class TestApply:
     def test_sends_every_filter_in_the_row(self, toolbar, sent):
         page = toolbar(state="live", bound="1")
         open_panel(page, "kind").locator("select").select_option("well")
-        press(page, "kind", "Apply")
-        settle(page)
+        with page.expect_navigation():
+            press(page, "kind", "Apply")
         assert len(sent) == 1
         assert sent[0]["kind"] == ["well"]
         assert sent[0]["state"] == ["live"]
@@ -106,8 +111,9 @@ class TestApply:
     def test_sends_once_on_a_pointer_press(self, toolbar, sent, submits):
         page = toolbar()
         open_panel(page, "kind").locator("select").select_option("mine")
-        press(page, "kind", "Apply")
-        settle(page)
+        with page.expect_navigation():
+            press(page, "kind", "Apply")
+        quiet(page)
         assert len(sent) == 1
         assert len(submits) == 1
 
@@ -116,8 +122,9 @@ class TestApply:
         page = toolbar()
         open_panel(page, "kind").locator("select").select_option("mine")
         panel(page, "kind").get_by_role("button", name="Apply", exact=True).focus()
-        page.keyboard.press(key)
-        settle(page)
+        with page.expect_navigation():
+            page.keyboard.press(key)
+        quiet(page)
         assert len(sent) == 1
         assert len(submits) == 1
         assert sent[0]["kind"] == ["mine"]
@@ -127,8 +134,9 @@ class TestClosing:
     def test_escape_after_a_change_sends_once(self, toolbar, sent, submits):
         page = toolbar()
         open_panel(page, "kind").locator("select").select_option("well")
-        page.keyboard.press("Escape")
-        settle(page)
+        with page.expect_navigation():
+            page.keyboard.press("Escape")
+        quiet(page)
         assert len(sent) == 1
         assert len(submits) == 1
         assert sent[0]["kind"] == ["well"]
@@ -136,8 +144,8 @@ class TestClosing:
     def test_an_outside_press_after_a_change_sends_once(self, toolbar, sent):
         page = toolbar()
         open_panel(page, "state").get_by_label("Live").check()
-        page.mouse.click(5, 400)
-        settle(page)
+        with page.expect_navigation():
+            page.mouse.click(5, 400)
         assert len(sent) == 1
         assert sent[0]["state"] == ["live"]
 
@@ -146,7 +154,7 @@ class TestClosing:
         open_panel(page, "kind")
         page.keyboard.press("Escape")
         expect(panel(page, "kind")).to_be_hidden()
-        settle(page)
+        quiet(page)
         assert sent == []
 
     def test_a_change_put_back_sends_nothing(self, toolbar, sent):
@@ -156,14 +164,14 @@ class TestClosing:
         select.select_option("")
         page.keyboard.press("Escape")
         expect(panel(page, "kind")).to_be_hidden()
-        settle(page)
+        quiet(page)
         assert sent == []
 
     def test_a_change_in_a_chosen_list_is_sent(self, toolbar, sent):
         page = toolbar()
         open_panel(page, "tags").locator(".ts-dropdown [data-value=b]").click()
-        page.keyboard.press("Escape")
-        settle(page)
+        with page.expect_navigation():
+            page.keyboard.press("Escape")
         assert len(sent) == 1
         assert sent[0]["tags"] == ["b"]
 
@@ -182,7 +190,7 @@ class TestAfterASend:
         press(page, "kind", label)
         page.keyboard.press("Escape")
         expect(panel(page, "kind")).to_be_hidden()
-        page.wait_for_timeout(SETTLE)
+        quiet(page)
         assert len(submits) == 1
 
     def test_a_panel_opened_again_sends_what_changed_in_it(self, toolbar, submits):
@@ -195,7 +203,7 @@ class TestAfterASend:
         open_panel(page, "kind").locator("select").select_option("mine")
         page.keyboard.press("Escape")
         expect(panel(page, "kind")).to_be_hidden()
-        page.wait_for_timeout(SETTLE)
+        quiet(page)
         assert len(submits) == 2
 
 
@@ -205,8 +213,9 @@ class TestClear:
     def test_empties_its_own_fields_and_sends_once(self, toolbar, sent, submits):
         page = toolbar(**self.CHOSEN)
         open_panel(page, "kind")
-        press(page, "kind", "Clear")
-        settle(page)
+        with page.expect_navigation():
+            press(page, "kind", "Clear")
+        quiet(page)
         assert len(sent) == 1
         assert len(submits) == 1
         assert "kind" not in sent[0]
@@ -216,8 +225,8 @@ class TestClear:
     def test_empties_a_chosen_list(self, toolbar, sent):
         page = toolbar(**self.CHOSEN)
         open_panel(page, "tags")
-        press(page, "tags", "Clear")
-        settle(page)
+        with page.expect_navigation():
+            press(page, "tags", "Clear")
         assert len(sent) == 1
         assert "tags" not in sent[0]
         assert sent[0]["kind"] == ["well"]
@@ -225,8 +234,8 @@ class TestClear:
     def test_unticks_radio_buttons(self, toolbar, sent):
         page = toolbar(**self.CHOSEN)
         open_panel(page, "state")
-        press(page, "state", "Clear")
-        settle(page)
+        with page.expect_navigation():
+            press(page, "state", "Clear")
         assert len(sent) == 1
         assert "state" not in sent[0]
         assert sent[0]["kind"] == ["well"]
@@ -234,8 +243,8 @@ class TestClear:
     def test_empties_every_part_of_a_range(self, toolbar, sent):
         page = toolbar(bound="1", depth_from="5", depth_to="9", kind="well")
         open_panel(page, "depth_from")
-        press(page, "depth_from", "Clear")
-        settle(page)
+        with page.expect_navigation():
+            press(page, "depth_from", "Clear")
         assert len(sent) == 1
         assert sent[0].get("depth_from", [""]) == [""]
         assert sent[0].get("depth_to", [""]) == [""]
@@ -244,8 +253,8 @@ class TestClear:
     def test_keeps_a_hidden_field_in_its_panel(self, toolbar, sent):
         page = toolbar(**self.CHOSEN, depth_from="5", keep="7")
         open_panel(page, "depth_from")
-        press(page, "depth_from", "Clear")
-        settle(page)
+        with page.expect_navigation():
+            press(page, "depth_from", "Clear")
         assert len(sent) == 1
         assert sent[0]["keep"] == ["7"]
         assert sent[0].get("depth_from", [""]) == [""]
@@ -255,16 +264,16 @@ class TestClear:
         hold_submits(page)
         open_panel(page, "tags")
         press(page, "tags", "Clear")
-        page.wait_for_timeout(SETTLE)
-        assert page.evaluate(CHOSEN_ITEMS) == []
+        page.wait_for_function(f"{CHOSEN_ITEMS}.length === 0")
 
     @pytest.mark.parametrize("key", ["Enter", "Space"])
     def test_sends_once_on_a_key_press(self, toolbar, sent, submits, key):
         page = toolbar(**self.CHOSEN)
         open_panel(page, "kind")
         panel(page, "kind").get_by_role("button", name="Clear", exact=True).focus()
-        page.keyboard.press(key)
-        settle(page)
+        with page.expect_navigation():
+            page.keyboard.press(key)
+        quiet(page)
         assert len(sent) == 1
         assert len(submits) == 1
         assert "kind" not in sent[0]

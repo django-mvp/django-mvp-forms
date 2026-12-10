@@ -9,6 +9,27 @@
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       .indicator { position: relative; display: inline-flex; }
       .indicator-item { position: absolute; top: 0; right: 0; width: 8px; height: 8px; }
+      /* The utilities the panel's elements carry, as a project's Tailwind build writes them. */
+      .hidden { display: none; }
+      .fixed { position: fixed; }
+      .flex { display: flex; }
+      .m-0 { margin: 0; }
+      .flex-col { flex-direction: column; }
+      .flex-nowrap { flex-wrap: nowrap; }
+      .flex-auto { flex: auto; }
+      .flex-none { flex: none; }
+      .min-h-0 { min-height: 0; }
+      .overflow-visible { overflow: visible; }
+      .overflow-y-auto { overflow-y: auto; }
+      .whitespace-nowrap { white-space: nowrap; }
+      .items-center { align-items: center; }
+      .justify-between { justify-content: space-between; }
+      .gap-2 { gap: .5rem; }
+      .px-4 { padding-inline: 1rem; }
+      .py-2 { padding-block: .5rem; }
+      .py-3 { padding-block: .75rem; }
+      .open\:flex:popover-open { display: flex; }
+      @media (width < 40rem) { .max-sm\:block { display: block; } }
     </style>
   </head>
   <body>
