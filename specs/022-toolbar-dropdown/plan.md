@@ -138,8 +138,8 @@ and closes on an outside press through the popover attribute with no script (FR-
   error marks present on load and the button's width unchanged by a value.
 - `tests/test_pack/test_toolbar_dropdown_component.py` (US2): the component's markup equals the layout
   object's for one field and for two, size, alignment and label take effect, each refusal raises,
-  and a template without django-cotton installed is outside the test project's scope: the
-  independence test proves nothing the package imports needs it.
+  and two components on one page write one stylesheet link. The independence test proves nothing
+  the package imports needs django-cotton.
 - `tests/test_demo.py` covers the new routes answering.
 - Mutations are run before the review (S5). No test asserts wording, a colour, a width or a class
   used only for looks.
