@@ -4,7 +4,10 @@
   its fields submit with the rest. Only the anchor name is per instance, so it
   is the only inline style.
 
-  On a phone the panel is a sheet across the foot of the screen; from sm up it
+  With a value chosen the button carries toolbar-dropdown-chosen, which the
+  pack never styles, so a project can style a set filter its own way.
+
+  On a phone the panel is a sheet across the foot of the screen. From sm up it
   hangs under its button.
 {% endcomment %}
 {% comment %}
@@ -42,7 +45,7 @@
   <button type="button"
           id="{{ id }}-button"
           popovertarget="{{ id }}"
-          class="btn {{ size }} gap-2 font-normal{% if invalid %} btn-error btn-outline{% elif chosen %} btn-active{% endif %}"
+          class="btn {{ size }} gap-2 font-normal{% if invalid %} btn-error btn-outline{% elif chosen %} btn-active toolbar-dropdown-chosen{% endif %}"
           style="anchor-name: --{{ id }}"
           {% if invalid %}aria-invalid="true"{% endif %}>
     <span>{{ label }}</span>

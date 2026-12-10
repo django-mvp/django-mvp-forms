@@ -65,6 +65,14 @@ in the error colour, so the error is found without opening every panel.
 ../../../examples/layout_objects/toolbar_dropdown.py
 ```
 
+## Styling a filter that is set
+
+A button with a value chosen carries daisyUI's `btn-active` and the class
+`toolbar-dropdown-chosen`. The pack draws nothing from that class, so a project
+can give set filters a look of its own with one rule, such as
+`.toolbar-dropdown-chosen { @apply btn-primary btn-soft; }`. A button holding
+an error carries `aria-invalid="true"`.
+
 ## Options
 
 - `label`: the button's text. The first field's label when left out. Give one

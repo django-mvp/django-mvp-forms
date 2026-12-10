@@ -1,12 +1,38 @@
 # Prototype: a toolbar dropdown for filter fields
 
-Record: https://github.com/django-mvp/django-mvp-forms/issues/294 · Request: https://github.com/django-mvp/django-mvp-forms/issues/292
+- Record: https://github.com/django-mvp/django-mvp-forms/issues/294
+- Requests: https://github.com/django-mvp/django-mvp-forms/issues/292 (the toolbar dropdown) and
+  https://github.com/django-mvp/django-mvp-forms/issues/295 (the Tom Select list that stays open,
+  as a widget option)
 
-This branch is a reference and is never merged.
+This branch is a reference and is never merged. Its first commit, the update of django-mvp,
+django-mvp-sphinx and django-flex-menus, is its own pull request to `main`:
+https://github.com/django-mvp/django-mvp-forms/pull/293.
 
-## The features
+## The work
 
-There is one entry. Sam asked for issue #292 to be resolved, and showed this prototype first.
+Two pieces, in this order. Sam asked for #292 to be resolved and saw this prototype first.
+
+### 1. The Tom Select list that stays open, as a widget option (#295)
+
+**A developer keeps a Tom Select field's list open under its search box by passing an option,
+not by copying page code.**
+
+- Stories:
+  - `TomSelect(open_list=True)` and `TomSelectMultiple(open_list=True)` keep the list open, at the
+    height `--open-list-height` sets
+  - `open_list="fill"` takes the room there is
+  - a select already marked `data-open-list` keeps working
+- Screens: the Tom Select page's "A list that stays open" examples
+  (`/examples/tom-select-open-list/`, `/examples/tom-select-open-list-fill/`), and the Category
+  and Country panels of `/examples/toolbar-dropdown/`
+- Models: none
+- Moves the style and script in `demo/templates/demo/examples/tom_select_open_list.html` into
+  `mvp_forms/static/mvp_forms/tomselect.css` and `tomselect.js`, which the widgets already load.
+- In the prototype this is still page code: `toolbar_list.html` extends
+  `tom_select_open_list.html` for it.
+
+### 2. The toolbar dropdown (#292)
 
 **A developer puts any filter field in a toolbar behind a button the same size as the others.**
 
@@ -14,53 +40,65 @@ There is one entry. Sam asked for issue #292 to be resolved, and showed this pro
   - wrap one field (`ToolbarDropdown("status")`)
   - wrap several fields under one label (`ToolbarDropdown("after", "before", label=…)`)
   - match the row's button size (`size=`) and open from the end edge (`align="end"`)
-  - see what is chosen (a daisyUI indicator dot on the button's top end corner, without changing its width; a screen reader hears how many are chosen) and see an error without opening the panel
-  - apply with Apply, by closing the panel after a change, or clear one panel's fields
+  - see which filters are set: daisyUI's indicator dot on the button's corner, without the
+    button changing width. A screen reader hears how many values are chosen
+  - see an error without opening the panel: a red outline and a red dot
+  - style a set filter its own way through the `toolbar-dropdown-chosen` class
+  - apply with Apply, or by closing the panel after a change, or clear one panel's fields
   - use it on a phone, where the panel is a sheet across the foot of the screen
 - Screens: `/examples/toolbar-dropdown/`, `/examples/toolbar-dropdown-chosen/`,
   `/examples/toolbar-dropdown-error/`, and the docs page
   `/crispy-forms/layout-objects/toolbar-dropdown/`
 - Models: none
-- Depends on: nothing new. It reads the bound field's value and errors and renders the wrapped
-  layout with `form_show_labels` on.
+- Depends on: #295 for the demo's Tom Select fields. Nothing in the layout object itself needs it.
 
-Resolve work outside this package, listed separately: django-mvp's list toolbar draws a
-`widget`-kind field straight into the row at `w-44`
-(`mvp/templates/cotton/mvp/page/list/filters/field.html`). Once this ships it can draw that kind
-through `ToolbarDropdown` instead. That is django-mvp's change.
+### Outside this repository
+
+django-mvp's list toolbar draws a `widget`-kind field straight into the row at `w-44`
+(`mvp/templates/cotton/mvp/page/list/filters/field.html`). Once #292 ships, that kind can be
+drawn through `ToolbarDropdown`. That is django-mvp's change.
 
 ## The shared pieces
 
-- **The value count** (`_chosen` in `mvp_forms/layout.py`). The rebuild should check
-  `mvp_forms.choices` and the counted Tom Select (`TomSelectMultiple(counted=True)`) for a count
-  that already exists before keeping its own.
+- **The value count** (`_chosen` in `mvp_forms/layout.py`). Check `mvp_forms.choices` and the
+  counted Tom Select (`TomSelectMultiple(counted=True)`) for a count that already exists before
+  keeping a new one.
 - **The size table** (`ToolbarDropdown.sizes`). The pack already resolves sizes through
-  `Modifiers.resolve("size", …)` and `SIZE_PLACEHOLDER`. The rebuild uses that, so a `Choice`
-  size around the dropdown reaches its button.
-- **Tom Select inside a scrolling box.** `tomselect.css` already lets an open list out of
-  `.modal-box` and `.overflow-x-auto`. The panel body needs the same rule, so it belongs in
-  that list in `tomselect.css`, not in this template.
+  `Modifiers.resolve("size", …)` and `SIZE_PLACEHOLDER` in `mvp_forms/choices.py`. Use that, so a
+  `Choice` size around the dropdown reaches its button.
+- **A Tom Select list leaving a scroller.** `tomselect.css` already lets an open list out of
+  `.modal-box` and `.overflow-x-auto`. The panel body's rule
+  (`.mvp-toolbar-dropdown-body:has(.ts-wrapper.dropdown-active)`) belongs in that list.
 
 ## Duplication to remove
 
-- The `<style>` block is written once per dropdown. It should ship once.
+- The `<style>` block is written once per dropdown. It ships once.
 - Apply and Clear repeat their handler in `onpointerdown` and in `onclick`.
+- The open-list style and script are page code that every project copies. #295 makes them the
+  widgets' own.
 
 ## The look
 
-| File | Carries | Lands in `main` at |
-|---|---|---|
-| `mvp_forms/templates/daisyui/layout/toolbar_dropdown.html` | the button, its indicator dot, chevron, the panel, the foot, and the panel's CSS | same path. The CSS moves to a stylesheet the pack ships, or into `tomselect.css`'s neighbour |
-| `mvp_forms/layout.py` (`ToolbarDropdown`, `_chosen`) | what the template is given | same file |
-| `demo/examples/layout_objects/toolbar_dropdown.py` | the demo form and its 20 sites | same path |
-| `demo/templates/demo/examples/toolbar_list.html` | the list under the toolbar | same path |
-| `demo/docs/crispy-forms/layout-objects/toolbar-dropdown.md` | the docs page | same path |
+Port these, never redraw them. Each lands at the same path in `main`.
 
-Screens to compare, each at 390 and 1280 wide, signed out:
+| File | Carries | Ported by |
+|---|---|---|
+| `mvp_forms/templates/daisyui/layout/toolbar_dropdown.html` | the button, its `btn-active` and `toolbar-dropdown-chosen` state, the indicator dot, the chevron, the panel, its title, body and foot, the phone sheet. The `<style>` block moves to a stylesheet the pack ships | #292 |
+| `mvp_forms/layout.py` (`ToolbarDropdown`, `_chosen`) | what the template is given | #292 |
+| `demo/examples/layout_objects/toolbar_dropdown.py` | the demo form and its 20 sites | #292 |
+| `demo/examples/views.py` (`ToolbarListExampleView`), `demo/examples/urls.py` | the three example routes | #292 |
+| `demo/templates/demo/examples/toolbar_list.html` | the list under the toolbar | #292, extending the base example template once #295 has moved the open-list code |
+| `demo/docs/crispy-forms/layout-objects/toolbar-dropdown.md`, its entry in `index.md` | the docs page | #292 |
+| `demo/templates/demo/examples/tom_select_open_list.html` | the open list's style and script | #295 moves them into `tomselect.css` and `tomselect.js` |
+
+Screens to compare, at 390 and 1280 wide, signed out:
 
 - `/examples/toolbar-dropdown/`: nothing chosen, then each panel open
-- `/examples/toolbar-dropdown-chosen/`: four buttons with dots, the Category panel open with its list
-- `/examples/toolbar-dropdown-error/`: the Measured button in the error colour, its panel open
+- `/examples/toolbar-dropdown-chosen/`: four dots, the Category and Country panels open with their
+  lists showing
+- `/examples/toolbar-dropdown-error/`: the Measured button outlined in red with a red dot, its
+  panel open showing the error
+- `/crispy-forms/layout-objects/toolbar-dropdown/`: the three examples framed in the docs
 
 ## The data model
 
@@ -68,35 +106,48 @@ None.
 
 ## Sam's decisions and design rules
 
-- 2026-12-10: Sam asked to see a prototype before the full resolve run.
-- 2026-12-10: Tom Select fields in a panel use the version whose list stays open, so the panel never grows when the field is focused and no floating list with its shadow sits over the panel. The panel's own rules that grew it for a floating list are removed.
-- 2026-12-10: A count badge on the button's corner was tried and dropped: it overlapped the next button and was louder than the Search button.
-- 2026-12-10: A button with a value chosen carries daisyUI's standard indicator: an `indicator-item indicator-top indicator-end status` dot on its corner. An error is the red outline with a `status-error` dot. No custom positioning CSS, and no button styling the project should own (no soft or tinted variant). No button changes width.
+- 2026-12-10: Prototype before the full resolve run.
+- 2026-12-10: A count badge on the button was dropped. Inside the button it widened it and
+  reflowed the row. On the corner it overlapped the next button and drew the eye more than the
+  Search button.
+- 2026-12-10: A set filter shows daisyUI's standard indicator: an
+  `indicator-item indicator-top indicator-end status status-primary` dot. No custom positioning
+  CSS.
+- 2026-12-10: No button styling the project should own, such as a soft or tinted variant. The
+  pack keeps `btn-active` and gives the project the `toolbar-dropdown-chosen` class to style.
+- 2026-12-10: Tom Select fields in a panel use the list that stays open, so the panel never grows
+  when the field is focused and no floating list's shadow sits over it.
+- 2026-12-10: The list that stays open becomes a widget option (#295), not page code each project
+  copies. This goes further than #266, which asked for configuration only.
 
 ## Decided on my own
 
+- Labels always show inside the panel, though the row hides them.
+- Closing the panel after a change applies it. Closing it unchanged does nothing. Clear empties
+  only that panel's fields and sends the form.
+- Apply and Clear act when the pointer goes down, because an open floating list closes on the
+  same press and could move them before the release.
 - The count is kept for screen readers only ("2 chosen").
-- Labels always show inside the panel.
-- Closing the panel after a change applies it, and closing it unchanged does nothing.
-- Apply and Clear act when the pointer goes down, because an open Tom Select list closes on the
-  same press and the panel shrinks under the pointer.
-- The demo's Tom Select fields use the open-list version (Sam, 2026-12-10).
 
 ## Faked or skipped
 
-- The open list is page code, not the package's: `demo/templates/demo/examples/toolbar_list.html` extends `tom_select_open_list.html` for its style and script. A project that wants it in a toolbar panel copies that code, as the Tom Select page says. Whether the pack ships it is for the rebuild.
+Each is the work of #292 unless named.
 
 - The panel's CSS repeats in every instance.
 - The handlers are long inline scripts. ADR 0014 allows inline handlers only where HTML has no
-  mechanism, and the rebuild weighs a small script against it.
+  mechanism, and Apply submits the form, which ADR 0014 says a pack control never does. #292
+  needs an ADR either way.
+- Acting on pointer-down means a scroll that starts on Apply would apply on a touch screen. With
+  #295's open list the panel no longer shrinks under the press, so the plain click may be enough.
 - Anchor positioning in older Firefox is not checked.
-- Touch-down applies on a touch screen, so a scroll that starts on Apply would apply.
 - No tests, and the new strings are not in the locale files.
-- No ADR. Submitting from a pack control departs from ADR 0014 ("never submits the form"),
-  so the rebuild needs one.
+- The open list is page code until #295.
 
 ## What it replaces
 
-`demo/examples/custom_widgets/filter_toolbar.py` and its section of the Tom Select page show a
-filter row with every widget drawn inline. Once this ships, that section should point to the
-toolbar dropdown page or be removed. Nothing is dropped from the database.
+- `demo/examples/custom_widgets/filter_toolbar.py` and its section of the Tom Select page show a
+  filter row with every widget drawn inline. #292 points that section to the toolbar dropdown
+  page, or removes it.
+- #295 replaces the page code in the Tom Select page's "A list that stays open" section with the
+  option.
+- Nothing is dropped from the database.
