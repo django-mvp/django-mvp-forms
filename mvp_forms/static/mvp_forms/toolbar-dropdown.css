@@ -11,5 +11,5 @@
 @media not (width >= 40rem) {
   .mvp-toolbar-dropdown-panel { --mvp-toolbar-dropdown-list-room: min(18rem, 60dvh); inset: auto 0 0 0; width: auto; max-width: none; max-height: 85dvh;
     border-radius: var(--radius-box) var(--radius-box) 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
-  .mvp-toolbar-dropdown-panel::backdrop { background: color-mix(in oklab, var(--color-base-content) 40%, transparent); }
+  .mvp-toolbar-dropdown-panel::backdrop { background: color-mix(in oklab, var(--color-neutral) 40%, transparent); }
 }
