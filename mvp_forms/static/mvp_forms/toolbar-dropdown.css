@@ -1,0 +1,26 @@
+/*
+ * The rules a toolbar dropdown needs that no daisyUI class or utility carries:
+ * placing a popover against its button and turning it into a sheet on a phone.
+ * Every colour is a theme variable.
+ */
+.mvp-toolbar-dropdown > .btn { white-space: nowrap; flex-wrap: nowrap; }
+.mvp-toolbar-dropdown > .btn > svg { flex: none; }
+.mvp-toolbar-dropdown-panel { position: fixed; margin: 0; flex-direction: column; overflow: visible; }
+.mvp-toolbar-dropdown-panel:popover-open { display: flex; }
+.mvp-toolbar-dropdown-title { font-weight: 600; font-size: .875rem; padding: .75rem 1rem 0; }
+.mvp-toolbar-dropdown-body { padding: .5rem 1rem; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+.mvp-toolbar-dropdown-body > :last-child, .mvp-toolbar-dropdown-body fieldset:last-of-type { margin-bottom: 0; }
+.mvp-toolbar-dropdown-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem 1rem; border-top: 1px solid var(--color-base-300); }
+.mvp-toolbar-dropdown-grab { display: none; }
+@media (width >= 40rem) {
+  .mvp-toolbar-dropdown-panel { inset: auto; width: 20rem; max-height: 70vh; margin-top: .25rem; border-radius: var(--radius-box);
+    position-area: bottom span-right; position-try-fallbacks: flip-inline, flip-block; }
+  .mvp-toolbar-dropdown-end { position-area: bottom span-left; }
+}
+@media not (width >= 40rem) {
+  .mvp-toolbar-dropdown-panel { inset: auto 0 0 0; width: auto; max-width: none; max-height: 85dvh;
+    border-radius: var(--radius-box) var(--radius-box) 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .mvp-toolbar-dropdown-panel::backdrop { background: color-mix(in oklab, var(--color-base-content) 40%, transparent); }
+  .mvp-toolbar-dropdown-grab { display: block; width: 2.5rem; height: .375rem; margin: .5rem auto 0; border-radius: 999px; background: var(--color-base-300); flex: none; }
+  .mvp-toolbar-dropdown-foot .btn { min-height: 2.75rem; padding-inline: 1.25rem; }
+}

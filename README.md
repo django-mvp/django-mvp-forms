@@ -208,7 +208,7 @@ Read-only is the browser's and exists only on text inputs and textareas. Set `re
 
 ### Layout objects
 
-The layout objects of django-crispy-forms are drawn as daisyUI too, so a form with a `Layout` needs nothing more than the pack selected. Import the structural and button objects from `crispy_forms.layout`, as django-crispy-forms' documentation says. Import the rest from `mvp_forms.layout`: `TabHolder`, `Tab`, `Accordion`, `AccordionGroup`, `Modal`, `Alert`, `FormActions`, `StrictButton`, `InlineRadios`, `InlineCheckboxes`, `UneditableField` and `InlineField` are django-crispy-forms' own, passed through unchanged from its `crispy_forms.bootstrap` module, which is named for the framework its own templates were written for. This package adds its own as well: `Choice` (see "One field's own choice") and `Join` (see "Joined groups"), a `Fieldset` that takes everything django-crispy-forms' `Fieldset` takes and can also collapse and carry a description (see [Collapsible fieldsets and descriptions](https://github.com/django-mvp/django-mvp-forms#collapsible-fieldsets-and-descriptions)), and `FormText`, a passage of text about the form or a group of its fields (see [Form text](https://github.com/django-mvp/django-mvp-forms#form-text)). The structural and button objects are below:
+The layout objects of django-crispy-forms are drawn as daisyUI too, so a form with a `Layout` needs nothing more than the pack selected. Import the structural and button objects from `crispy_forms.layout`, as django-crispy-forms' documentation says. Import the rest from `mvp_forms.layout`: `TabHolder`, `Tab`, `Accordion`, `AccordionGroup`, `Modal`, `Alert`, `FormActions`, `StrictButton`, `InlineRadios`, `InlineCheckboxes`, `UneditableField` and `InlineField` are django-crispy-forms' own, passed through unchanged from its `crispy_forms.bootstrap` module, which is named for the framework its own templates were written for. This package adds its own as well: `Choice` (see "One field's own choice") and `Join` (see "Joined groups"), a `Fieldset` that takes everything django-crispy-forms' `Fieldset` takes and can also collapse and carry a description (see [Collapsible fieldsets and descriptions](https://github.com/django-mvp/django-mvp-forms#collapsible-fieldsets-and-descriptions)), `FormText`, a passage of text about the form or a group of its fields (see [Form text](https://github.com/django-mvp/django-mvp-forms#form-text)), and `ToolbarDropdown`, a button that opens a panel of fields, for a row of filters (see [Toolbar dropdown](https://github.com/django-mvp/django-mvp-forms#toolbar-dropdown)). The structural and button objects are below:
 
 ```python
 from crispy_forms.helper import FormHelper
@@ -301,6 +301,53 @@ layout = Layout(
 - `css_id`, `css_class` and other keyword arguments are kept on the `<div>`, and your classes come after the pack's. `template=` draws it with a template of your own.
 - Form text is not tied to a field. It can sit above several, so assistive technology reads it in page order, like any paragraph. Text that belongs to one field is that field's `help_text`.
 - The sizes and the muted shade are Tailwind utilities, as daisyUI has no text component. A host project with its own Tailwind build gets them by scanning the package.
+
+#### Toolbar dropdown
+
+`ToolbarDropdown` from `mvp_forms.layout` puts one or more fields behind a button, for a row of filters above a list. Closed, it is a button named by the field's label. Open, a panel under the button holds the fields drawn as they are anywhere else, with Clear and Apply at its foot.
+
+```python
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Layout
+from django import forms
+from mvp_forms.layout import ToolbarDropdown
+
+
+class SiteFilterForm(forms.Form):
+    category = forms.MultipleChoiceField(
+        choices=[("wells", "Wells"), ("mines", "Mines")], required=False
+    )
+    status = forms.ChoiceField(
+        choices=[("", "Any"), ("draft", "Draft"), ("published", "Published")],
+        required=False,
+    )
+    depth_from = forms.IntegerField(required=False)
+    depth_to = forms.IntegerField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_method = "get"
+        self.helper.layout = Layout(
+            ToolbarDropdown("category"),
+            ToolbarDropdown("status", align="end"),
+            ToolbarDropdown("depth_from", "depth_to", label="Depth", size="sm"),
+        )
+```
+
+- It takes the fields, or layout objects holding them, and these keyword arguments: `label`, `size`, `align`, `css_id`, `css_class` and `template`. Any other keyword argument is kept as an attribute of the element around the dropdown.
+- `label` names the button and the panel. With none, the first field's label does. A panel holding more than one field shows the label as its title.
+- `size` is the button's size, one daisyUI has for a button. With none, the size of a `Choice` around the dropdown is used, then the size stated for the form, then daisyUI's ordinary size. A size daisyUI does not have raises `InvalidChoice` naming it, when the dropdown is built and when it is drawn.
+- `align="end"` opens the panel from the button's end edge, for a button at the end of a row. `"start"`, the default, opens it from the start edge. Any other value raises `ValueError`, and so does a dropdown that holds no field.
+- `css_id` is the panel's id. With none, it is built from the form's prefix, the first field's name and `dropdown`, such as `status-dropdown`, so two dropdowns on a page never share one. `css_class` and the other keyword arguments go on the element around the button and the panel.
+- Every field in the panel is drawn with its label, help text and errors, even where the form hides labels in the row. The fields stay part of the form around the dropdown, so the form sends every filter in the row. A field the form does not have is passed by, as django-crispy-forms passes it in any layout object, and a dropdown holding none of the form's fields draws nothing.
+- A dropdown counts as set when any field in it is drawn with a value that is not empty, whether the value comes from the request or from the field's initial value. A multiple-choice field counts each value chosen, a field of several parts counts once when any part holds a value, a choice whose value is empty, such as "Any", does not count, and an initial value of `0` does. A set button is drawn in daisyUI's active state with a dot on its corner, and carries the class `toolbar-dropdown-chosen`. Its width does not change. A screen reader hears how many values are chosen.
+- A dropdown holding a field with an error draws its button as daisyUI's error state, outlined with a red dot, marked `aria-invalid`, and never in the set state at once.
+- `toolbar-dropdown-chosen` is the one class on the button the package promises you and never styles, so a project can give a set filter a look of its own. Every other class the dropdown writes belongs to the package.
+- The panel is a popover, so it opens, closes on Escape and closes on a press outside it with no script. Clear and Apply are plain buttons here: Apply submits the form.
+- The first dropdown a page draws writes a link to the stylesheet `mvp_forms/toolbar-dropdown.css` straight after itself, and no other dropdown does, so a page needs nothing added and a page without a dropdown links nothing. The stylesheet takes every colour from the theme.
+- The panel is placed under its button with CSS anchor positioning, so it hangs under the button in a browser that supports it.
+- `template=` draws the dropdown with a template of your own, and a template at `daisyui/layout/toolbar_dropdown.html` in your project replaces the pack's for every dropdown.
 
 Tabs are daisyUI's `tabs`. `TabHolder` and `Tab` come from `mvp_forms.layout`:
 
@@ -1320,6 +1367,7 @@ Two tags carry the form's size to the buttons the pack draws inside a container.
 | `daisyui/accordion-group.html` | An `AccordionGroup`: a collapsible `<details>` with its name as the summary, holding its fields. | `div`, `fields` | `TEMPLATES` |
 | `daisyui/layout/modal.html` | A `Modal`: a `<dialog>` with its title, its fields and a button that closes it, open when a field in it fails. The button carries the class `daisyui-size` where its size goes, which whatever draws around the modal replaces. | `fields`, `modal` | `TEMPLATES` |
 | `daisyui/layout/alert.html` | An `Alert`: its content in an element with `role="alert"`, and a button that dismisses it when it can be dismissed, sized by `{% daisyui_button_size %}`. | `alert`, `content`, `dismiss` | `TEMPLATES` |
+| `daisyui/layout/toolbar_dropdown.html` | A `ToolbarDropdown`: a button and the popover panel it opens, holding its fields with a Clear and an Apply button at its foot, and the link to the dropdown's stylesheet after the first one a page draws. | `align`, `attrs`, `chosen`, `css_class`, `fields`, `id`, `invalid`, `label`, `several`, `size`, `stylesheet` | `TEMPLATES` |
 | `daisyui/layout/multifield.html` | A `MultiField`: a fieldset with its label as the legend, holding its fields. | `fields_output`, `multifield` | `TEMPLATES` |
 | `daisyui/layout/buttonholder.html` | A `ButtonHolder`: a row holding its buttons. | `buttonholder`, `fields_output` | `TEMPLATES` |
 | `daisyui/layout/formactions.html` | `FormActions`: a row holding its buttons. | `fields_output`, `formactions` | `TEMPLATES` |

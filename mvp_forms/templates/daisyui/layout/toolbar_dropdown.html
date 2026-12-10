@@ -1,0 +1,56 @@
+{% load i18n %}
+{% comment %}
+  A button and the popover panel it opens. The panel stays inside the form, so
+  its fields submit with the rest. Only the anchor name is per instance, so it
+  is the only inline style.
+
+  With a value chosen the button carries toolbar-dropdown-chosen, which the
+  pack never styles, so a project can style a set filter its own way.
+
+  On a phone the panel is a sheet across the foot of the screen. From sm up it
+  hangs under its button.
+{% endcomment %}
+<div class="mvp-toolbar-dropdown indicator shrink-0{% if css_class %} {{ css_class }}{% endif %}"{{ attrs }}>
+  <button type="button"
+          id="{{ id }}-button"
+          popovertarget="{{ id }}"
+          class="btn {{ size }} gap-2 font-normal{% if invalid %} btn-error btn-outline{% elif chosen %} btn-active toolbar-dropdown-chosen{% endif %}"
+          style="anchor-name: --{{ id }}"
+          {% if invalid %}aria-invalid="true"{% endif %}>
+    <span>{{ label }}</span>
+    {% if invalid %}
+      <span class="sr-only">{% translate "has an error" %}</span>
+    {% elif chosen %}
+      <span class="sr-only">{% blocktranslate count chosen=chosen %}{{ chosen }} chosen{% plural %}{{ chosen }} chosen{% endblocktranslate %}</span>
+    {% endif %}
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="opacity-60" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+  </button>
+  {% comment %}
+    daisyUI's indicator: a status dot on the button's top end corner, outside
+    its flow, so a value chosen never changes the button's width.
+  {% endcomment %}
+  {% if invalid %}
+    <span class="indicator-item indicator-top indicator-end status status-error" aria-hidden="true"></span>
+  {% elif chosen %}
+    <span class="indicator-item indicator-top indicator-end status status-primary" aria-hidden="true"></span>
+  {% endif %}
+  <div popover
+       id="{{ id }}"
+       role="group"
+       aria-label="{{ label }}"
+       class="mvp-toolbar-dropdown-panel{% if align == 'end' %} mvp-toolbar-dropdown-end{% endif %} bg-base-100 text-base-content shadow-xl border border-base-300 p-0"
+       style="position-anchor: --{{ id }}">
+    <span class="mvp-toolbar-dropdown-grab" aria-hidden="true"></span>
+    {% if several %}
+      <h2 id="{{ id }}-title" class="mvp-toolbar-dropdown-title">{{ label }}</h2>
+    {% endif %}
+    <div class="mvp-toolbar-dropdown-body">
+      {{ fields }}
+    </div>
+    <div class="mvp-toolbar-dropdown-foot">
+      <button type="button" class="btn btn-ghost btn-sm">{% translate "Clear" %}</button>
+      <button type="submit" class="btn btn-primary btn-sm">{% translate "Apply" %}</button>
+    </div>
+  </div>
+</div>
+{% if stylesheet %}<link rel="stylesheet" href="{{ stylesheet }}">{% endif %}

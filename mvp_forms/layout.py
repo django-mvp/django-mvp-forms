@@ -28,13 +28,22 @@ from crispy_forms.bootstrap import (
 from crispy_forms.layout import HTML, BaseInput, Field, LayoutObject
 from crispy_forms.layout import Fieldset as CrispyFieldset
 from crispy_forms.utils import TEMPLATE_PACK, flatatt, render_field
+from django import forms
 from django.template import Context, Template
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.utils.html import strip_tags
 from django.utils.safestring import SafeData, SafeString
 from django.utils.text import slugify
 
-from mvp_forms.choices import INHERIT, Choice, FormChoices, InvalidChoice, Modifiers
+from mvp_forms.choices import (
+    INHERIT,
+    Choice,
+    FormChoices,
+    Inherit,
+    InvalidChoice,
+    Modifiers,
+)
 
 __all__ = [
     "Accordion",
@@ -55,6 +64,7 @@ __all__ = [
     "StrictButton",
     "Tab",
     "TabHolder",
+    "ToolbarDropdown",
     "UneditableField",
 ]
 
@@ -631,5 +641,214 @@ class FormText(LayoutObject):
                 ),
                 "attrs": self.flat_attrs,
                 "text": Template(str(self.text)).render(context),
+            },
+        )
+
+
+def values_chosen(bound_field: Any) -> int:
+    """Count the values a person has chosen in one field.
+
+    The value counted is the one the field is drawn with, so a value from the
+    request and an initial value count alike. A multiple-choice field counts each
+    value that is not empty. A field of two or more parts, or a range given as a
+    ``slice``, counts once when any part holds a value. A boolean counts when it
+    is true, and anything else when its value is not empty, so an initial ``0``
+    counts.
+
+    Args:
+        bound_field: The field, bound to its form.
+
+    Returns:
+        How many values are chosen: 0 when the field is empty.
+    """
+    value = bound_field.value()
+    if isinstance(bound_field.field, forms.MultipleChoiceField):
+        held = [value] if isinstance(value, str) else (value or [])
+        return len([item for item in held if item not in (None, "")])
+    if isinstance(value, slice):
+        return int(value.start not in (None, "") or value.stop not in (None, ""))
+    if isinstance(value, (list, tuple)):
+        return int(any(item not in (None, "") for item in value))
+    if isinstance(value, bool):
+        return int(value)
+    return int(value not in (None, ""))
+
+
+class ToolbarDropdown(LayoutObject):
+    """One or more fields behind a button, for a row of filters above a list.
+
+    Closed, it is a button named by the field's label, the same size as the other
+    buttons in the row, with a dot on its corner when something is chosen. Open, a
+    panel under it holds the fields drawn as they always are, with Clear and Apply
+    at its foot. On a phone the panel rises from the foot of the screen.
+
+    The panel is a popover, so it opens, closes on Escape and closes on a press
+    outside it with no script. The first dropdown a page draws links the
+    stylesheet that places the panel, and no other does.
+
+    A button with a value chosen carries ``toolbar-dropdown-chosen``, a class the
+    package draws nothing from, so a project can style a set filter its own way.
+
+    Args:
+        *fields: The fields, or layout objects holding them.
+        label: The button's text, and the panel's name. The first field's label
+            when left out.
+        size: The button's size, as a ``Choice`` states it. The size of a
+            ``Choice`` around the dropdown, or else of the form, when left out.
+        align: ``"start"`` opens the panel from the button's start edge, and
+            ``"end"`` from its end edge, for a button at the end of a row.
+        css_id: The panel's id. Built from the form's prefix and the first
+            field's name when left out.
+        css_class: Classes of your own on the element around the dropdown.
+        template: A template of your own to draw it with.
+        **kwargs: Attributes of the element around the dropdown.
+
+    Raises:
+        ValueError: It holds no field, or ``align`` is neither ``"start"`` nor
+            ``"end"``.
+        InvalidChoice: The size is not one daisyUI has for a button.
+    """
+
+    template = "%s/layout/toolbar_dropdown.html"
+    alignments = ("start", "end")
+    stylesheet = "mvp_forms/toolbar-dropdown.css"
+    stylesheet_mark = "mvp_forms_toolbar_dropdown_stylesheet"
+
+    def __init__(
+        self,
+        *fields: Any,
+        label: str | None = None,
+        size: str | None = None,
+        align: str = "start",
+        css_id: str | None = None,
+        css_class: str | None = None,
+        template: str | None = None,
+        **kwargs: Any,
+    ) -> None:
+        if not fields:
+            raise ValueError("A ToolbarDropdown holds at least one field")
+        if align not in self.alignments:
+            raise ValueError(f"{align!r} is not an alignment: use 'start' or 'end'")
+        allowed = Modifiers.names("size", Modifiers.button)
+        if size is not None and size not in allowed:
+            raise InvalidChoice("size", size, allowed)
+        self.fields = list(fields)
+        self.label = label
+        self.size = size
+        self.align = align
+        self.css_id = css_id
+        self.css_class = css_class
+        self.template = template or self.template
+        self.flat_attrs = flatatt(kwargs)
+
+    def held_names(self, form: Any) -> list[str]:
+        """Name the form's fields this holds, at any depth.
+
+        Args:
+            form: The form being drawn.
+
+        Returns:
+            The names of the fields it holds that the form has, in order.
+        """
+        names = []
+        for pointer in self.get_field_names():
+            name = pointer.name if hasattr(pointer, "name") else pointer[1]
+            if name in form.fields:
+                names.append(name)
+        return names
+
+    def button_size(self, context: Context, form: Any) -> str:
+        """Return the class of the button's size.
+
+        Args:
+            context: The template context, read for the ``Choice`` around the
+                dropdown.
+            form: The form being drawn, which may state a size.
+
+        Returns:
+            The class of the size the dropdown states, or else a ``Choice``
+            around it, or else the form, and an empty string when none is stated.
+
+        Raises:
+            InvalidChoice: The size stated is not one daisyUI has for a button.
+        """
+        placed = context.get(Choice.context_name)
+        own: str | Inherit | None = self.size
+        if own is None:
+            own = placed.size if isinstance(placed, Choice) else INHERIT
+        choices = FormChoices.lookup(context, form) or FormChoices()
+        return (
+            Modifiers.resolve("size", Modifiers.button, own=own, form=choices.size)
+            or ""
+        )
+
+    def links_stylesheet(self, context: Context) -> bool:
+        """Say whether this dropdown is the first of its render to be drawn.
+
+        The mark is kept at the bottom scope of the render context, which lasts
+        for the whole render of a page. A higher scope is new for each template
+        rendered, so a mark kept there is lost.
+
+        Args:
+            context: The template context.
+
+        Returns:
+            True for the first dropdown a render draws, and False after it.
+        """
+        marks = cast(dict[Any, Any], context.render_context.dicts[0])
+        if self.stylesheet_mark in marks:
+            return False
+        marks[self.stylesheet_mark] = True
+        return True
+
+    def render(
+        self,
+        form: Any,
+        context: Context,
+        template_pack: str = TEMPLATE_PACK,
+        **kwargs: Any,
+    ) -> SafeString:
+        """Draw the button and the panel holding the fields.
+
+        Inside the panel every field has its label, whatever the row does: the
+        row hides labels because the buttons name the filters.
+
+        Args:
+            form: The form being drawn.
+            context: The template context.
+            template_pack: The template pack drawing the layout.
+            **kwargs: Passed to the fields it holds.
+
+        Returns:
+            The markup, empty when the form has none of the fields it holds.
+
+        Raises:
+            InvalidChoice: The size stated is not one daisyUI has for a button.
+        """
+        with context.push(form_show_labels=True):
+            drawn = self.get_rendered_fields(form, context, template_pack, **kwargs)
+        names = self.held_names(form)
+        if not names:
+            return SafeString("")
+        bound = [form[name] for name in names]
+        panel_id = self.css_id or slugify(
+            "-".join(filter(None, [form.prefix, names[0], "dropdown"]))
+        )
+        return render_to_string(
+            self.get_template_name(template_pack),
+            {
+                "id": panel_id,
+                "label": self.label or bound[0].label,
+                "chosen": sum(values_chosen(field) for field in bound),
+                "invalid": any(field.errors for field in bound),
+                "several": len(bound) > 1,
+                "size": self.button_size(context, form),
+                "align": self.align,
+                "css_class": self.css_class,
+                "attrs": self.flat_attrs,
+                "fields": drawn,
+                "stylesheet": (
+                    static(self.stylesheet) if self.links_stylesheet(context) else ""
+                ),
             },
         )

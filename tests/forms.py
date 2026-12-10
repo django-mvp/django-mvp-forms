@@ -506,6 +506,27 @@ class StructureForm(forms.Form):
         self.helper.layout = Layout(*layout)
 
 
+class ToolbarForm(forms.Form):
+    status = forms.ChoiceField(
+        choices=[("", "Any"), ("draft", "Draft"), ("published", "Published")],
+        required=False,
+    )
+    category = forms.MultipleChoiceField(
+        choices=[("boreholes", "Boreholes"), ("mines", "Mines"), ("wells", "Wells")],
+        required=False,
+    )
+    period = forms.SplitDateTimeField(required=False)
+    depth = forms.IntegerField(required=False, max_value=100)
+    verified = forms.BooleanField(required=False)
+
+    def __init__(self, *args, layout=(), show_labels=True, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.form_show_labels = show_labels
+        self.helper.layout = Layout(*layout)
+
+
 class StructureWideErrorForm(StructureForm):
     def clean(self):
         raise ValidationError("It failed as a whole", code="whole")
