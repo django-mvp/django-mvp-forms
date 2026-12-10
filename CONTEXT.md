@@ -431,9 +431,10 @@ _Avoid_: maximum, cap, maxlength (that is the attribute that carries the limit).
 ## Terms deliberately not used
 
 **Component**:
-In django-mvp this means a django-cotton component placed with a `<c-...>` tag.
-This package ships none, and its templates must not use any, so calling a
-widget or a layout object a component implies a dependency that is ruled out.
+A django-cotton component placed with a `<c-...>` tag. The package may ship them
+under `mvp_forms/templates/cotton/`, for projects that have django-cotton
+installed, but never as the only way to use a feature. A widget or a layout
+object is not a component, and the pack's own templates use none.
 
 **Form view**:
 A real thing, but django-mvp's. An issue here that needs this word is probably

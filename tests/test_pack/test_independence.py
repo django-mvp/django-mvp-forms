@@ -88,6 +88,8 @@ from tests.forms import (
 
 PACKAGE = Path(mvp_forms.__file__).parent
 TEMPLATES = sorted((PACKAGE / "templates").rglob("*.html"))
+COTTON_COMPONENTS = PACKAGE / "templates" / "cotton"
+PLAIN_TEMPLATES = [path for path in TEMPLATES if COTTON_COMPONENTS not in path.parents]
 PACK_OWN_TEMPLATES = sorted((PACKAGE / "templates" / "daisyui").rglob("*.html"))
 SUPPORTED_PACKAGE_TEMPLATES = sorted(
     (PACKAGE / "templates" / "django_tomselect").rglob("*.html")
@@ -99,7 +101,6 @@ FORBIDDEN_MODULES = {
     "django_tomselect",
     "django_countries",
 }
-FORBIDDEN_LIBRARIES = {"cotton", "mvp"}
 # The one module that draws a supported package's fields and views may import it.
 SUPPORTED_PACKAGE_MODULES = {"countries.py": {"django_countries", "django_tomselect"}}
 
@@ -311,6 +312,14 @@ def imported_modules(path):
         elif isinstance(node, ast.ImportFrom) and node.level == 0:
             modules.add(node.module.split(".")[0])
     return modules
+
+
+def loaded_libraries(path):
+    return {
+        name
+        for libraries in re.findall(r"{%\s*load\s+([^%]+?)\s*%}", path.read_text())
+        for name in libraries.split()
+    }
 
 
 def structured(data=None):
@@ -1201,17 +1210,13 @@ class TestDistributedFiles:
         assert TEMPLATES
 
     @pytest.mark.parametrize("path", TEMPLATES, ids=lambda path: path.name)
-    def test_no_template_uses_cotton(self, path):
-        source = path.read_text()
+    def test_no_template_loads_django_mvp_tags(self, path):
+        assert not loaded_libraries(path) & {"mvp"}
 
-        loaded = {
-            name
-            for libraries in re.findall(r"{%\s*load\s+([^%]+?)\s*%}", source)
-            for name in libraries.split()
-        }
-
-        assert not re.search(r"<c-", source)
-        assert not loaded & FORBIDDEN_LIBRARIES
+    @pytest.mark.parametrize("path", PLAIN_TEMPLATES, ids=lambda path: path.name)
+    def test_no_template_outside_the_cotton_components_uses_cotton(self, path):
+        assert not re.search(r"<c-", path.read_text())
+        assert not loaded_libraries(path) & {"cotton"}
 
     def test_every_template_named_by_a_template_is_the_packs_own(self):
         named = [

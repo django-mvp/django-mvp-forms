@@ -173,11 +173,18 @@ of a supported package, which the host project routes itself.
 Form views, inline formset handling and form page templates are django-mvp's.
 A change that needs one of them belongs there, however small.
 
-### Article XIII — Plain templates, no dependency on django-mvp
+### Article XIII — Plain templates, optional Cotton components, no dependency on django-mvp
 
-Every template this package distributes is a plain Django template. None may
-use django-cotton or daisy-cotton, whether by tag, by include or by template
+The crispy-forms template pack's own templates are plain Django templates. None
+may use django-cotton or daisy-cotton, whether by tag, by include or by template
 inheritance, so the pack works in any daisyUI project.
+
+The package may also ship django-cotton components, under
+`mvp_forms/templates/cotton/`, for projects that have django-cotton installed.
+django-cotton never becomes a runtime dependency and no module of the package
+imports it. Every feature stays usable without Cotton, through crispy-forms
+layout objects. Not every feature needs a component, and a component needs no
+twin that works without Cotton.
 
 django-mvp depends on this package for its form rendering. This package
 therefore never depends on django-mvp at runtime and never imports from it.
@@ -246,4 +253,4 @@ Read at planning and at review; applies to every change.
 
 ---
 
-**Version**: 2.6.0 | **Ratified**: 2026-10-03 | **Last Amended**: 2026-12-03
+**Version**: 2.7.0 | **Ratified**: 2026-10-03 | **Last Amended**: 2026-12-10
