@@ -263,9 +263,11 @@ construction (SC-005). The tag is internal under ADR 0058.
 **Chosen:** `tests/test_pack/test_independence.py` gains the stylesheet in its list of the package's
 static files, one drawn state per kind of toolbar dropdown (so every pack template is drawn in some
 state), the classes the toolbar dropdown's stylesheet owns, and three Tailwind utilities (`font-normal`,
-`opacity-60`, `shadow-xl`) in the reviewed list of utilities the pack writes.
+`opacity-60`, `shadow-xl`) in the reviewed list of utilities the pack writes. The legibility reader's list of classes that paint
+nothing gains the toolbar dropdown's six (`font-normal`, `opacity-60`, `shadow-xl`, `indicator-top`,
+`indicator-end`, `btn-active`).
 
-**Why:** both tests enumerate the package exactly, so adding a template and a stylesheet turns them
+**Why:** these tests enumerate the package exactly, so adding a template and a stylesheet turns them
 red until they name them. Only additions; no assertion is weakened.
 
 **Self-resolved.**
