@@ -39,7 +39,9 @@ A third-party Django package whose widgets the pack undertakes to draw well in a
 daisyUI form. Its templates, if the pack has any, are listed in the template
 list's second table. A supported package whose controls are built by script gets
 at most one stylesheet, which the pack links after each such control it draws, and
-never shares it with another package. The stylesheet for Tom Select controls also
+never shares it with another package. The package's own interactive layout
+objects and components may have one stylesheet of the package's own, whose classes
+are named `mvp-…`. The stylesheet for Tom Select controls also
 arrives with the media of the package's own Tom Select widgets, which bring Tom
 Select with them. django-tomselect is the first, django-countries the second and
 django-controlled-vocabularies the third. A supported package is never a required dependency. An extra may name the

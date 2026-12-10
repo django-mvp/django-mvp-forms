@@ -161,7 +161,10 @@ warning before it is removed, and the CHANGELOG says what replaces it.
 
 The public API includes the markup contract: the template pack's name, the
 template paths a host project can override, and the names of the fields and
-widgets. Class names inside the rendered markup are not part of it.
+widgets. Class names inside the rendered markup are not part of it, except a
+class of the package's own stylesheet (Article XIV) that a project may style.
+Each such class is listed as public, in the README, and follows the same
+deprecation rule.
 
 ### Article XII — Scope
 
@@ -197,6 +200,14 @@ Pack templates are built from daisyUI's component classes and Tailwind
 utilities as documented. The pack's own templates need no stylesheet and
 define no classes of their own. Where daisyUI has a component for the job, the
 pack uses it rather than assembling a look-alike from utilities.
+
+The package may ship one stylesheet for its own interactive layout objects and
+components, only for what daisyUI's component classes and Tailwind's documented
+utilities cannot express: anchor positioning, a width query, `::backdrop`. It
+takes every colour from the daisyUI theme. The pack links it after the first
+control it styles on a page, and on no page without one. The classes it defines
+are named for the package, each beginning `mvp-`. Where daisyUI has a component
+for the job, the pack still uses it, and the stylesheet never restyles one.
 
 A supported third-party package may build its controls in the browser, under
 class names of its own, where no template of the pack's can reach them. For
@@ -253,4 +264,4 @@ Read at planning and at review; applies to every change.
 
 ---
 
-**Version**: 2.7.0 | **Ratified**: 2026-10-03 | **Last Amended**: 2026-12-10
+**Version**: 2.8.0 | **Ratified**: 2026-10-03 | **Last Amended**: 2026-12-10

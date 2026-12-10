@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The package may now ship one stylesheet for its own interactive layout objects and components, only for what daisyUI's classes and Tailwind's documented utilities cannot express, such as anchor positioning, a width query or `::backdrop`. Its colours come from the daisyUI theme, it is linked after the first control it styles on a page and on no page without one, and its classes are named `mvp-…`. Any class a project may style is listed as public in the README. No stylesheet is added yet, and the pack still uses a daisyUI component wherever one does the job.
 - The package may now ship django-cotton components, under `mvp_forms/templates/cotton/`, for projects that have django-cotton installed. django-cotton is still not a dependency and the package never imports it, the pack's own templates stay plain Django templates, and every feature stays usable without Cotton through crispy-forms layout objects. Nothing changes for a project that does not use Cotton.
 
 ## [v0.11.3] - 2026-12-04
