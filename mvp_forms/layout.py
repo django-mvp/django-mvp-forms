@@ -656,7 +656,8 @@ class ToolbarDropdown(LayoutObject):
     """One or more fields behind a button, for a row of filters above a list.
 
     Closed, it is a button named by the field's label, the same size as the
-    other buttons in the row, with a badge counting what is chosen. Open, a
+    other buttons in the row, tinted with a dot in its corner when something
+    is chosen. Open, a
     panel under it holds the fields drawn as they always are, with Clear and
     Apply at its foot. On a phone the panel rises from the foot of the screen.
 

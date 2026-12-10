@@ -16,8 +16,8 @@
 <style>
   .mvp-toolbar-dropdown > .btn { white-space: nowrap; flex-wrap: nowrap; }
   .mvp-toolbar-dropdown > .btn > svg { flex: none; }
-  /* The badge never takes the press meant for the button under it. */
-  .mvp-toolbar-dropdown-badge { pointer-events: none; }
+  .mvp-toolbar-dropdown > .btn { position: relative; }
+  .mvp-toolbar-dropdown-dot { position: absolute; top: .3rem; inset-inline-end: .3rem; }
   .mvp-toolbar-dropdown-panel { position: fixed; margin: 0; flex-direction: column; overflow: visible; }
   .mvp-toolbar-dropdown-panel:popover-open { display: flex; }
   .mvp-toolbar-dropdown-title { font-weight: 600; font-size: .875rem; padding: .75rem 1rem 0; }
@@ -42,30 +42,27 @@
     .mvp-toolbar-dropdown-foot .btn { min-height: 2.75rem; padding-inline: 1.25rem; }
   }
 </style>
-<div class="mvp-toolbar-dropdown indicator shrink-0{% if css_class %} {{ css_class }}{% endif %}"{{ attrs|safe }}>
+<div class="mvp-toolbar-dropdown inline-flex shrink-0{% if css_class %} {{ css_class }}{% endif %}"{{ attrs|safe }}>
   <button type="button"
           id="{{ id }}-button"
           popovertarget="{{ id }}"
-          class="btn {{ size }} gap-2 font-normal{% if invalid %} btn-error btn-outline{% elif chosen %} btn-active{% endif %}"
+          class="btn {{ size }} gap-2 font-normal{% if invalid %} btn-error btn-outline{% elif chosen %} btn-primary btn-soft{% endif %}"
           style="anchor-name: --{{ id }}"
           {% if invalid %}aria-invalid="true"{% endif %}>
     <span>{{ label }}</span>
+    {% comment %}
+      A status dot inside the button's top end corner says a filter is set,
+      or holds an error, without changing the button's width.
+    {% endcomment %}
     {% if invalid %}
+      <span class="status status-error mvp-toolbar-dropdown-dot" aria-hidden="true"></span>
       <span class="sr-only">{% translate "has an error" %}</span>
     {% elif chosen %}
+      <span class="status status-primary mvp-toolbar-dropdown-dot" aria-hidden="true"></span>
       <span class="sr-only">{% blocktranslate count counter=chosen %}{{ counter }} chosen{% plural %}{{ counter }} chosen{% endblocktranslate %}</span>
     {% endif %}
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="opacity-60" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
   </button>
-  {% comment %}
-    The badge sits on the button's top end corner, outside its flow, so
-    choosing a value never widens the button or moves the row.
-  {% endcomment %}
-  {% if invalid %}
-    <span class="indicator-item badge badge-sm badge-error mvp-toolbar-dropdown-badge" aria-hidden="true">!</span>
-  {% elif chosen %}
-    <span class="indicator-item badge badge-sm badge-primary tabular-nums mvp-toolbar-dropdown-badge" aria-hidden="true">{{ chosen }}</span>
-  {% endif %}
   <div popover
        id="{{ id }}"
        role="group"

@@ -5,8 +5,9 @@ filters above a list. It comes from `mvp_forms.layout`.
 
 A filter row otherwise mixes whatever each field draws: a select, a searchable
 list with its own input, a pair of number boxes. Behind a `ToolbarDropdown`
-every filter is the same button, named by its label. A badge on the button
-counts what is chosen in it.
+every filter is the same button, named by its label. A button with a value
+chosen in it is tinted and carries a dot in its corner, so the row shows which
+filters are on without any button changing width.
 
 ```python
 from mvp_forms.layout import ToolbarDropdown
@@ -40,8 +41,8 @@ a shared address work as they did.
 ## With filters chosen
 
 The same list opened with a category, a country, a status and a start date
-chosen. Each button counts its values, so a full row stays one height and
-nearly one width.
+chosen. Those four buttons are tinted and dotted. Every button keeps the width
+it has with nothing chosen.
 
 ```{live-example} /examples/toolbar-dropdown-chosen/
 :title: Filters with values chosen
