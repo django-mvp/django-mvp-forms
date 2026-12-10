@@ -1,5 +1,6 @@
 """The toolbar dropdown's panel, driven in headless Chrome."""
 
+import re
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -187,3 +188,111 @@ class TestClear:
         settle(page)
         assert len(sent) == 1
         assert "kind" not in sent[0]
+
+
+INSIDE = """
+(args) => {
+  const [selector, within, x, y] = args;
+  const box = document.querySelector(selector).getBoundingClientRect();
+  const hit = document.elementFromPoint(box.left + x * box.width, box.top + y * box.height);
+  return hit !== null && hit.closest(within) !== null;
+}
+"""
+
+
+def reaches(page, selector, within, x=0.5, y=0.5):
+    """Whether a point of an element, as a fraction of its box, is what a press hits."""
+    return page.evaluate(INSIDE, [selector, within, x, y])
+
+
+def box(page, selector):
+    """Return the position and size of the first element a selector finds."""
+    return page.locator(selector).first.bounding_box()
+
+
+class TestPlacement:
+    def test_a_phone_gets_a_sheet_across_the_foot_in_front(self, toolbar):
+        page = toolbar(width=390)
+        open_panel(page, "kind")
+        sheet = box(page, "#kind-dropdown")
+        assert sheet["x"] == 0
+        assert sheet["width"] == 390
+        assert sheet["y"] + sheet["height"] == 800
+        assert reaches(page, "#kind-dropdown", "#kind-dropdown", 0.5, 0.5)
+
+    def test_a_desktop_panel_hangs_under_its_button(self, toolbar):
+        page = toolbar(width=1280)
+        open_panel(page, "kind")
+        button = box(page, "#kind-dropdown-button")
+        hung = box(page, "#kind-dropdown")
+        assert hung["y"] >= button["y"] + button["height"]
+        assert abs(hung["x"] - button["x"]) < 2
+        assert hung["width"] < 1280
+
+
+class TestOpenList:
+    @pytest.mark.parametrize("width", [390, 1280])
+    def test_a_list_that_stays_open_is_not_cut_off(self, toolbar, width):
+        page = toolbar(width=width)
+        open_panel(page, "tags")
+        assert reaches(page, "#tags-dropdown .ts-dropdown", ".ts-dropdown", 0.5, 0.9)
+
+    @pytest.mark.parametrize("width", [390, 1280])
+    def test_a_list_that_floats_is_not_cut_off(self, toolbar, width):
+        page = toolbar(width=width)
+        open_panel(page, "place").locator(".ts-control").click()
+        expect(page.locator("#place-dropdown .ts-dropdown")).to_be_visible()
+        assert reaches(page, "#place-dropdown .ts-dropdown", ".ts-dropdown", 0.5, 0.9)
+
+
+class TestKeyboard:
+    @pytest.mark.parametrize("key", ["Enter", "Space"])
+    def test_a_key_opens_the_panel_and_escape_closes_it(self, toolbar, key):
+        page = toolbar()
+        page.locator("#kind-dropdown-button").focus()
+        page.keyboard.press(key)
+        expect(panel(page, "kind")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(panel(page, "kind")).to_be_hidden()
+
+    def test_tab_reaches_the_field_then_clear_then_apply(self, toolbar):
+        page = toolbar()
+        page.locator("#kind-dropdown-button").focus()
+        page.keyboard.press("Enter")
+        names = []
+        for _ in range(3):
+            page.keyboard.press("Tab")
+            names.append(
+                page.evaluate(
+                    "document.activeElement.tagName + ':' + "
+                    "(document.activeElement.textContent.trim() || '')"
+                ).split(":")[0:2]
+            )
+        assert [name[0] for name in names] == ["SELECT", "BUTTON", "BUTTON"]
+        assert [name[1] for name in names][1:] == ["Clear", "Apply"]
+
+
+class TestMarks:
+    def test_a_set_filter_is_marked_on_load(self, toolbar):
+        page = toolbar(bound="1", kind="well")
+        button = page.locator("#kind-dropdown-button")
+        expect(button).to_have_class(re.compile(r"\btoolbar-dropdown-chosen\b"))
+        expect(page.locator("#state-dropdown-button")).not_to_have_class(
+            re.compile(r"toolbar-dropdown-chosen")
+        )
+
+    def test_a_filter_in_error_is_marked_on_load(self, toolbar):
+        page = toolbar(bound="1", depth_from="abc")
+        expect(page.locator("#depth_from-dropdown-button")).to_have_attribute(
+            "aria-invalid", "true"
+        )
+        expect(page.locator("#kind-dropdown-button")).not_to_have_attribute(
+            "aria-invalid", "true"
+        )
+
+    def test_the_button_keeps_its_width_with_a_value_chosen(self, toolbar):
+        page = toolbar(bound="1")
+        empty = box(page, "#kind-dropdown-button")["width"]
+        page = toolbar(bound="1", kind="well")
+        chosen = box(page, "#kind-dropdown-button")["width"]
+        assert empty == chosen

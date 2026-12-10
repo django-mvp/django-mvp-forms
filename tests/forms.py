@@ -1990,6 +1990,9 @@ class ToolbarPageForm(forms.Form):
         widget=forms.RadioSelect,
         required=False,
     )
+    place = forms.ChoiceField(
+        choices=[("", ""), *CITIES], widget=TomSelect, required=False
+    )
     depth_from = forms.IntegerField(required=False)
     depth_to = forms.IntegerField(required=False)
     search = forms.CharField(required=False)
@@ -2005,5 +2008,6 @@ class ToolbarPageForm(forms.Form):
             ToolbarDropdown("kind"),
             ToolbarDropdown("tags"),
             ToolbarDropdown("state"),
+            ToolbarDropdown("place"),
             ToolbarDropdown("depth_from", "depth_to", label="Depth"),
         )

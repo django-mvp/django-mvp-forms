@@ -15,6 +15,9 @@ NAMED_EXCEPTIONS = frozenset(
     {
         '[id$="_sr_status"].visually-hidden',
         ".modal-box:has(.ts-wrapper.dropdown-active)",
+        ".mvp-toolbar-dropdown-body:has(.ts-wrapper.dropdown-active)",
+        ".mvp-toolbar-dropdown-body:has("
+        ".ts-wrapper.dropdown-active:not(select[data-open-list] + *))",
         ".overflow-x-auto:has(.ts-wrapper.dropdown-active)",
         ".select:has(> .ts-wrapper)",
         ".select:has(> .ts-wrapper.multi > .ts-control:not([data-count-text]))",

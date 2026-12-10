@@ -4,6 +4,12 @@
     <meta charset="utf-8">
     <title>Toolbar dropdowns</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {# Stands in for the Tailwind and daisyUI classes the page does not load. #}
+    <style>
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .indicator { position: relative; display: inline-flex; }
+      .indicator-item { position: absolute; top: 0; right: 0; width: 8px; height: 8px; }
+    </style>
   </head>
   <body>
     {% crispy form %}

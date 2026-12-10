@@ -18,7 +18,7 @@
   .mvp-toolbar-dropdown-end { position-area: bottom span-left; }
 }
 @media not (width >= 40rem) {
-  .mvp-toolbar-dropdown-panel { inset: auto 0 0 0; width: auto; max-width: none; max-height: 85dvh;
+  .mvp-toolbar-dropdown-panel { --mvp-toolbar-dropdown-list-room: min(18rem, 60dvh); inset: auto 0 0 0; width: auto; max-width: none; max-height: 85dvh;
     border-radius: var(--radius-box) var(--radius-box) 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
   .mvp-toolbar-dropdown-panel::backdrop { background: color-mix(in oklab, var(--color-base-content) 40%, transparent); }
   .mvp-toolbar-dropdown-grab { display: block; width: 2.5rem; height: .375rem; margin: .5rem auto 0; border-radius: 999px; background: var(--color-base-300); flex: none; }
