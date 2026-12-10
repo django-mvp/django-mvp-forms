@@ -104,7 +104,7 @@ Issue: #301. Delivers FR-017, FR-018; SC-005.
 - [ ] T005 [US2] `<c-toolbar-dropdown>`
 
 **Files**: `tests/test_pack/test_toolbar_dropdown_component.py` (new),
-`mvp_forms/templates/cotton/toolbar-dropdown.html` (new), `mvp_forms/templatetags/daisyui.py`,
+`mvp_forms/templates/cotton/toolbar_dropdown.html` (new), `mvp_forms/templatetags/daisyui.py`,
 `tests/test_pack/test_independence.py`
 
 Plan, *The component*. The markup equals the layout object's for one field and for two with a

@@ -273,3 +273,17 @@ red until they name them. Only additions; no assertion is weakened.
 **Self-resolved.**
 
 **ADR:** none — a test list that follows the files it guards.
+
+## D17. The README's list of templates leaves out the Cotton component
+
+**Chosen:** the list of replaceable pack templates in the README is checked against the templates the
+package ships. The helper that lists the shipped templates skips `cotton/`, and the component's name
+and what it takes are documented in the Toolbar dropdown section and on the documentation page.
+
+**Why:** the list's columns name the context a replacement receives from the pack. A component receives
+attributes from the page's own template, a different contract, and the component's name is promised in
+D6. Listing it among the pack's templates would state the wrong contract.
+
+**Self-resolved.**
+
+**ADR:** none — local to how this repository's documentation test reads the list.

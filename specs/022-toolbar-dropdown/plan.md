@@ -7,7 +7,7 @@
 One new layout object, `ToolbarDropdown`, in `mvp_forms/layout.py`, drawn by one new template,
 `mvp_forms/templates/daisyui/layout/toolbar_dropdown.html`, and one stylesheet,
 `mvp_forms/static/mvp_forms/toolbar-dropdown.css`, that the template links. One Cotton component,
-`mvp_forms/templates/cotton/toolbar-dropdown.html`, draws the same dropdown for bound fields in a
+`mvp_forms/templates/cotton/toolbar_dropdown.html`, draws the same dropdown for bound fields in a
 template, through one internal tag that builds a `ToolbarDropdown` and renders it. One rule is added
 to `tomselect.css`. Nothing else in the package changes, and every form with no toolbar dropdown is
 drawn as before (FR-023).
@@ -73,7 +73,7 @@ and closes on an outside press through the popover attribute with no script (FR-
 
 ## The component (D6, D15)
 
-- `mvp_forms/templates/cotton/toolbar-dropdown.html` takes `field` or `fields`, `label`, `size`,
+- `mvp_forms/templates/cotton/toolbar_dropdown.html` takes `field` or `fields`, `label`, `size`,
   `align` and `id`, and calls one internal tag, `daisyui_toolbar_dropdown`, in
   `mvp_forms/templatetags/daisyui.py`. The tag builds `ToolbarDropdown(*names, …)` for the fields'
   form and draws it through `FormHelper(layout=Layout(dropdown)).render_layout(form, context,

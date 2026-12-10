@@ -90,8 +90,8 @@ class TemplateSurface:
     def distributed(self) -> list[str]:
         """Return the path of every template the pack distributes to be replaced.
 
-        The components under ``cotton/`` are not replaced by path, so they are
-        left out.
+        The components under ``cotton/`` are documented with the component, not
+        listed with these templates, so they are left out.
 
         Returns:
             The paths, with forward slashes, in order.
