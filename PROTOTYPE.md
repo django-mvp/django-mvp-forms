@@ -14,7 +14,7 @@ There is one entry. Sam asked for issue #292 to be resolved, and showed this pro
   - wrap one field (`ToolbarDropdown("status")`)
   - wrap several fields under one label (`ToolbarDropdown("after", "before", label=…)`)
   - match the row's button size (`size=`) and open from the end edge (`align="end"`)
-  - see what is chosen (a badge counts it) and see an error without opening the panel
+  - see what is chosen (a badge on the button's corner counts it, without widening the button) and see an error without opening the panel
   - apply with Apply, by closing the panel after a change, or clear one panel's fields
   - use it on a phone, where the panel is a sheet across the foot of the screen
 - Screens: `/examples/toolbar-dropdown/`, `/examples/toolbar-dropdown-chosen/`,
@@ -50,7 +50,7 @@ through `ToolbarDropdown` instead. That is django-mvp's change.
 
 | File | Carries | Lands in `main` at |
 |---|---|---|
-| `mvp_forms/templates/daisyui/layout/toolbar_dropdown.html` | the button, badge, chevron, the panel, the foot, and the panel's CSS | same path. The CSS moves to a stylesheet the pack ships, or into `tomselect.css`'s neighbour |
+| `mvp_forms/templates/daisyui/layout/toolbar_dropdown.html` | the button, the corner badge, chevron, the panel, the foot, and the panel's CSS | same path. The CSS moves to a stylesheet the pack ships, or into `tomselect.css`'s neighbour |
 | `mvp_forms/layout.py` (`ToolbarDropdown`, `_chosen`) | what the template is given | same file |
 | `demo/examples/layout_objects/toolbar_dropdown.py` | the demo form and its 20 sites | same path |
 | `demo/templates/demo/examples/toolbar_list.html` | the list under the toolbar | same path |
@@ -69,6 +69,7 @@ None.
 ## Sam's decisions and design rules
 
 - 2026-12-10: Sam asked to see a prototype before the full resolve run.
+- 2026-12-10: The badge sits on the button's top end corner as a daisyUI indicator, outside the button's flow, so choosing a value never widens the button or reflows the row.
 
 ## Decided on my own
 
