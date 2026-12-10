@@ -326,6 +326,15 @@ class Reader:
             "rounded-field",
             "size-[1cap]",
             "sr-only",
+            # A toolbar dropdown's button: its text weight, its chevron's fade, the
+            # panel's shadow and the corner its dot sits in. Its active state is
+            # daisyUI's own, drawn in the theme's neutral colours.
+            "font-normal",
+            "indicator-end",
+            "indicator-top",
+            "btn-active",
+            "shadow-xl",
+            "opacity-60",
             "top-1/2",
             "w-[0.125em]",
             "avatar",
