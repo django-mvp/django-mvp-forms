@@ -1,0 +1,32 @@
+{% extends "demo/examples/base.html" %}
+{% load crispy_forms_tags %}
+{% block example %}
+  {# Room under the row for an open panel, which a frame sized to the page would otherwise clip. #}
+  <div class="space-y-3" style="min-height: 30rem">
+    {% crispy form %}
+    <p class="text-sm text-base-content/80" role="status">
+      {% if sites|length == total %}{{ total }} sites{% else %}{{ sites|length }} of {{ total }} sites{% endif %}
+    </p>
+    <div class="overflow-x-auto rounded-box border border-base-300">
+      <table class="table table-sm">
+        <thead>
+          <tr><th>Site</th><th>Category</th><th>Country</th><th class="text-end">Depth (m)</th><th>Measured</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for site in sites %}
+            <tr>
+              <td class="font-medium">{{ site.name }}</td>
+              <td>{{ site.category|capfirst }}</td>
+              <td>{{ site.country }}</td>
+              <td class="text-end tabular-nums">{{ site.depth }}</td>
+              <td class="whitespace-nowrap">{{ site.measured|date:"j M Y" }}</td>
+              <td><span class="badge badge-sm badge-soft{% if site.status == 'published' %} badge-success{% elif site.status == 'review' %} badge-warning{% endif %}">{{ site.status|capfirst }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="py-8 text-center text-base-content/70">No site matches these filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock example %}
