@@ -529,6 +529,57 @@ class TestTheClearButtonWithTheStylesheet:
         expect(button).not_to_have_css("outline-style", "none")
 
 
+class TestAListThatStaysOpen:
+    # The element with the id is the list's content, inside the dropdown.
+    LIST = "document.getElementById(id + '-ts-dropdown').closest('.ts-dropdown')"
+    IS_SHOWN = f"(id) => getComputedStyle({LIST}).display"
+    FOLLOWS_BOX = (
+        "(id) => document.getElementById(id).nextElementSibling.nextElementSibling"
+        f" === {LIST}"
+    )
+
+    @pytest.mark.parametrize(
+        "name", ["id_listed", "id_listed_multiple", "id_listed_by_attribute"]
+    )
+    def test_the_list_is_shown_under_the_box_as_the_page_loads(
+        self, choices_page, name
+    ):
+        page = choices_page()
+
+        assert page.evaluate(self.IS_SHOWN, name) == "block"
+        assert page.evaluate(self.FOLLOWS_BOX, name) is True
+        assert page.evaluate("() => document.activeElement === document.body") is True
+
+    def test_picking_an_option_leaves_the_list_where_it_is(self, choices_page):
+        page = choices_page()
+        page.locator('#id_listed-ts-dropdown .option[data-value="a"]').click()
+
+        assert page.evaluate("() => document.getElementById('id_listed').value") == "a"
+        assert page.evaluate(self.IS_SHOWN, "id_listed") == "block"
+
+    def test_leaving_the_box_leaves_the_list_shown(self, choices_page):
+        page = choices_page()
+        page.locator("#id_listed + .ts-wrapper .ts-control").click()
+        page.locator("#id_listed_multiple + .ts-wrapper .ts-control").click()
+
+        assert page.evaluate(self.IS_SHOWN, "id_listed") == "block"
+        assert page.evaluate(self.IS_SHOWN, "id_listed_multiple") == "block"
+
+    def test_a_list_of_a_control_that_is_not_marked_floats_as_before(
+        self, choices_page
+    ):
+        page = choices_page()
+
+        assert page.evaluate(self.IS_SHOWN, "id_fruit") == "none"
+
+    def test_the_list_leaves_the_page_with_its_control(self, choices_page):
+        page = choices_page()
+
+        page.evaluate("() => document.getElementById('id_listed').tomselect.destroy()")
+
+        assert page.locator("#id_listed-ts-dropdown").count() == 0
+
+
 class TestACountedControl:
     def test_it_is_started_with_both_of_its_plugins(self, choices_page, script_errors):
         page = choices_page()

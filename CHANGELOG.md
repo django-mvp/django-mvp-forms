@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `TomSelect` and `TomSelectMultiple` take `open_list`. `open_list=True` keeps the list of options open under the search box, at the height `--open-list-height` sets, and `open_list="fill"` makes the list take the room its container leaves. The style and script this took on a page now come with the widgets' own stylesheet and script, so a project writes nothing. A select already marked `data-open-list` works as before.
+
 ## [v0.11.3] - 2026-12-04
 
 ### Added

@@ -27,10 +27,7 @@ class OrganisationForm(forms.Form):
 
     organisation = forms.ChoiceField(
         choices=ORGANISATIONS,
-        widget=TomSelect(
-            placeholder="Search organisations",
-            attrs={"data-open-list": True},
-        ),
+        widget=TomSelect(placeholder="Search organisations", open_list=True),
         help_text=(
             "The list stays open under the box, at a height of its own. "
             "Picking an option leaves it there."
@@ -53,9 +50,6 @@ class FillOrganisationForm(OrganisationForm):
 
     organisation = forms.ChoiceField(
         choices=ORGANISATIONS,
-        widget=TomSelect(
-            placeholder="Search organisations",
-            attrs={"data-open-list": "fill"},
-        ),
+        widget=TomSelect(placeholder="Search organisations", open_list="fill"),
         help_text="The list takes the height the container leaves it.",
     )

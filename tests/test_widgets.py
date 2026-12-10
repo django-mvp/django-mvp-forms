@@ -1924,6 +1924,51 @@ class TestTheSettingsOfBothWidgets:
             widget_class(clear_button=value)
 
 
+class TestTheOpenListOfBothWidgets:
+    @pytest.fixture(params=[TomSelect, TomSelectMultiple])
+    def widget_class(self, request):
+        return request.param
+
+    def test_an_open_list_is_written_as_a_bare_attribute(self, widget_class):
+        widget = widget_class(choices=FRUIT, open_list=True)
+
+        select = select_of(widget)
+
+        assert select["data-open-list"] == ""
+
+    def test_a_list_that_fills_is_written_as_fill(self, widget_class):
+        widget = widget_class(choices=FRUIT, open_list="fill")
+
+        assert select_of(widget)["data-open-list"] == "fill"
+
+    @pytest.mark.parametrize("stated", [None, False])
+    def test_no_attribute_is_written_for_a_list_that_is_not_open(
+        self, widget_class, stated
+    ):
+        widget = widget_class(choices=FRUIT, open_list=stated)
+
+        assert not select_of(widget).has_attr("data-open-list")
+
+    def test_the_attribute_is_not_a_setting_of_the_control(self, widget_class):
+        widget = widget_class(choices=FRUIT, open_list=True)
+
+        assert settings_of(widget) == {}
+
+    def test_an_attribute_the_developer_wrote_is_kept_when_no_option_is_stated(
+        self, widget_class
+    ):
+        widget = widget_class(choices=FRUIT, attrs={"data-open-list": "fill"})
+
+        assert select_of(widget)["data-open-list"] == "fill"
+
+    @pytest.mark.parametrize("value", [1, 0, "open", ""])
+    def test_an_open_list_that_is_not_true_false_or_fill_is_refused(
+        self, widget_class, value
+    ):
+        with pytest.raises(ValueError, match="open_list"):
+            widget_class(open_list=value)
+
+
 class TestTheSettingsOfTomSelectMultiple:
     def test_the_remove_button_is_written_as_a_plugin(self):
         widget = TomSelectMultiple(choices=FRUIT, remove_button=True)

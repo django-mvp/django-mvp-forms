@@ -1387,7 +1387,7 @@ Every other tag and filter of the pack is internal: `daisyui_button_size`, `dais
 
 The pack draws the select widgets of [django-tomselect](https://github.com/OmenApps/django-tomselect) so that they sit in a daisyUI form as a stock select does. It covers the single and the multiple widget, over a model and over a list of choices: `TomSelectModelWidget`, `TomSelectModelMultipleWidget`, `TomSelectIterablesWidget` and `TomSelectIterablesMultipleWidget`, which `TomSelectModelChoiceField`, `TomSelectModelMultipleChoiceField`, `TomSelectChoiceField` and `TomSelectMultipleChoiceField` build. django-tomselect is not a dependency of the package and no module of the package imports it, so a project without it is drawn as before.
 
-`{{ form|crispy }}` and `{% crispy form %}` need nothing from you for these widgets. They write daisyUI's `select` class on the `<select>` with `w-full`, the size, the colour and the variant stated for the form or for the field, and `select-error` in place of the colour on a field in error, exactly as for a stock select. A disabled field carries the `disabled` attribute and its label is tied to the select. Tom Select copies the classes of the element it replaces to the wrapper it builds, so the wrapper is a daisyUI select, and the dropdown sits inside it and takes its size from it. The package ships one stylesheet, `mvp_forms/tomselect.css`, that draws Tom Select controls, whether django-tomselect builds them or this package's own [Tom Select widgets](https://github.com/django-mvp/django-mvp-forms#tom-select-widgets) do. It fits Tom Select's own parts, its tags, its dropdown and its clear button, inside them. Every colour, radius and size in it comes from the daisyUI theme, so a control follows the theme as a stock select does, and the stylesheet styles nothing outside a control. The pack writes a link to the stylesheet straight after each django-tomselect control it draws, after the markup django-tomselect writes, so a page that draws one loads it with nothing more from you. A browser fetches it once however many links a page holds. A select in error, one that carries `aria-invalid="true"`, has its control drawn in the theme's error colour, as `select-error` draws a stock select.
+`{{ form|crispy }}` and `{% crispy form %}` need nothing from you for these widgets. They write daisyUI's `select` class on the `<select>` with `w-full`, the size, the colour and the variant stated for the form or for the field, and `select-error` in place of the colour on a field in error, exactly as for a stock select. A disabled field carries the `disabled` attribute and its label is tied to the select. Tom Select copies the classes of the element it replaces to the wrapper it builds, so the wrapper is a daisyUI select, and the dropdown sits inside it and takes its size from it. The package ships one stylesheet, `mvp_forms/tomselect.css`, that draws Tom Select controls, whether django-tomselect builds them or this package's own [Tom Select widgets](https://github.com/django-mvp/django-mvp-forms#tom-select-widgets) do. It fits Tom Select's own parts, its tags, its dropdown and its clear button, inside them. Every colour, radius and size in it comes from the daisyUI theme, so a control follows the theme as a stock select does, and the stylesheet styles nothing outside a control, other than the list of a select marked `data-open-list`, which sits beside its select. The pack writes a link to the stylesheet straight after each django-tomselect control it draws, after the markup django-tomselect writes, so a page that draws one loads it with nothing more from you. A browser fetches it once however many links a page holds. A select in error, one that carries `aria-invalid="true"`, has its control drawn in the theme's error colour, as `select-error` draws a stock select.
 
 #### What to install and load
 
@@ -1600,6 +1600,7 @@ These settings change the control. Each is a keyword-only argument of the widget
 | --- | --- | --- |
 | `placeholder` | both | Text shown while the control holds no value. |
 | `clear_button` | both | `True` adds a button that empties the control. |
+| `open_list` | both | `True` keeps the list of options open under the search box, as [A list that stays open](https://github.com/django-mvp/django-mvp-forms#a-list-that-stays-open) describes. `"fill"` makes it take the room its container leaves. |
 | `remove_button` | `TomSelectMultiple` | `True` adds a button to each chosen value that removes that value alone. |
 | `max_items` | `TomSelectMultiple` | The largest number of values that can be chosen, a whole number above zero. |
 | `counted` | `TomSelectMultiple` | `True` shows how many values are chosen in place of the values, as [A counted control](https://github.com/django-mvp/django-mvp-forms#a-counted-control) describes. |
@@ -1665,6 +1666,19 @@ The setting turns on two of Tom Select's plugins, `checkbox_options` and `dropdo
 Each chosen value stays in the control, out of sight, so a screen reader is still told each one by name. Backspace in an empty search box removes the value chosen last, as it does in every Tom Select control.
 
 In a form that draws no labels, such as a row of filters above a list, a counted control would read only "2 selected". The pack draws the field's label inside its frame, so it reads "Category" and then "2 selected", in every state. Pressing the label opens the control, and the control is named by the label. A single control and a stock select are drawn the same way: see `form_show_labels` under [Template pack `daisyui`](#template-pack-daisyui).
+
+#### A list that stays open
+
+For a long list that people browse as much as they search, `open_list=True` keeps the list of options shown directly under the search box. Picking an option, or leaving the box, empties the search and shows the whole list again, and the list never takes focus as the page loads. The list is drawn as an input is drawn, with the input's border, corners and inset shadow, and in the error colour on a field in error. The widget writes the attribute `data-open-list` on the select, and the script and `mvp_forms/tomselect.css` do the rest, so the page writes nothing. A select you mark `data-open-list` through `attrs` is drawn the same way.
+
+The list is `14rem` high. Set `--open-list-height` to any length with a class or a `style` on the form or any element around the field, not on the select, since the list sits beside it. `open_list="fill"` makes the list take the height its container leaves, never less than `--open-list-height`, which then defaults to `8rem`: give the element around the form a height.
+
+```python
+organisation = forms.ChoiceField(
+    choices=ORGANISATIONS,
+    widget=TomSelect(placeholder="Search organisations", open_list=True),
+)
+```
 
 #### Groups and unavailable options
 
