@@ -14,16 +14,20 @@ to their inputs, so forms work with assistive technology)
 
 **Issue**: #292
 
-**Depends on**: #295, the Tom Select list that stays open as a widget option. The demo's two Tom
-Select filters use it. Nothing in the toolbar dropdown itself needs it.
+**Depends on**: #299, the change to Article XIII that lets the package ship django-cotton
+components under `mvp_forms/templates/cotton/` for projects that have django-cotton. US-2's
+component is the first to rely on it. And #295, the Tom Select list that stays open as a widget
+option: the demo's two Tom Select filters use it, and nothing in the toolbar dropdown itself needs
+it.
 
 **Input**: A filter toolbar mixes controls that look different from one another: a compact select,
 a searchable multiple-choice field drawing its own search input in the row, a pair of number
 boxes. A layout object that wraps one or more fields in a dropdown puts every filter in the row
 behind a button of the same size and style, with a mark when a filter is set. Open, its panel
 holds the fields drawn as they normally are, and the fields stay part of the filter form, so
-submitting and clearing work as they do now. The same dropdown can be drawn from a template, for
-one or more fields, with no `Layout`.
+submitting and clearing work as they do now. In a project that has django-cotton, the same
+dropdown can be drawn from a template with the package's `<c-toolbar-dropdown>` component, for one
+or more bound fields, with no `Layout`.
 
 ## Why
 
@@ -67,11 +71,14 @@ prototype, the goals, the constitution and the decision records. Longer rational
   around it, then the size stated for the form, and otherwise daisyUI's ordinary size. Recorded as
   FR-004.
 
-- **Q: What does the template tag take, and what does it draw?**
-  A: One or more bound fields, and the same label, size and alignment the layout object takes. It
-  draws the same button and panel the layout object draws. The fields must sit inside a form on
-  the page for Apply and Clear to send it, as with the layout object. Recorded as FR-016 and
-  FR-017.
+- **Q: How is the dropdown drawn from a template, and what does it draw?**
+  A: With a django-cotton component the package ships, `<c-toolbar-dropdown>`, for projects that
+  have django-cotton. It takes one bound field, or several with a label, and the same size and
+  alignment the layout object takes, and draws the same button and panel. No template tag is made
+  public for it: whatever Python it needs is the package's own and promised to no one. A project
+  without django-cotton gets the feature through `ToolbarDropdown`. The fields must sit inside a
+  form on the page for Apply and Clear to send it, as with the layout object. Recorded as FR-017
+  and FR-018.
 
 - **Q: Does the developer load anything new on the page?**
   A: No. A page that draws the dropdown needs nothing the developer adds: no stylesheet and no
@@ -126,34 +133,34 @@ the markup.
 
 ---
 
-### User Story 2 - A developer draws a toolbar dropdown straight from a template (Priority: P2)
+### User Story 2 - A developer draws a toolbar dropdown in a template with `<c-toolbar-dropdown>` (Priority: P2)
 
-A developer whose filter row is written in a template rather than a crispy `Layout`, or who wants
-one filter in a dropdown beside controls of their own, draws the same dropdown for one or more bound
-fields with a template tag the package ships. It takes the same label, size and alignment the
-layout object does and draws the same button and panel.
+A developer in a project that has django-cotton, whose filter row is written in a template rather
+than a crispy `Layout`, or who wants one filter in a dropdown beside controls of their own, writes
+`<c-toolbar-dropdown>` and passes it one bound field, or several with a label, and a size and an
+alignment if they want them. They get the same button and panel `ToolbarDropdown` draws.
 
 **Why this priority**: It reaches pages that are not built from a `Layout`, including the list
-toolbar of a project built on django-mvp, whose own component is drawn through this tag. A layout
-covers most pages without it.
+toolbar of a project built on django-mvp, which draws its filters through this component. A layout
+covers most pages without it, and a project without django-cotton has `ToolbarDropdown`.
 
-**Independent Test**: Render a template that loads the package's tags and draws the dropdown for one
-bound field and for two, and compare the markup with what the layout object draws for the same
-fields.
+**Independent Test**: In the test project, which has django-cotton installed, render a template
+that draws `<c-toolbar-dropdown>` for one bound field and for two with a label, and compare the
+markup with what `ToolbarDropdown` draws for the same fields.
 
 **Acceptance Scenarios**:
 
-1. **Given** one bound field, **When** a template draws the dropdown for it with the tag, **Then**
-   the markup is the same as a `ToolbarDropdown` holding that field draws.
-2. **Given** two bound fields and a label, **When** a template draws the dropdown for them, **Then**
-   one button named by the label opens one panel holding both.
-3. **Given** a size, an alignment or a label passed to the tag, **When** the template is drawn,
-   **Then** each has the effect it has on the layout object, and a size daisyUI does not have raises
-   an error naming it.
-4. **Given** the tag given no field, or something other than a bound field, **When** the template
-   is drawn, **Then** an error is raised naming the tag.
-5. **Given** the template tag, **When** the README's list of public template tags is read, **Then**
-   it is listed with what it takes and what it promises.
+1. **Given** one bound field, **When** a template draws `<c-toolbar-dropdown>` for it, **Then** the
+   markup is the same as a `ToolbarDropdown` holding that field draws.
+2. **Given** two bound fields and a label, **When** a template draws the component for them,
+   **Then** one button named by the label opens one panel holding both.
+3. **Given** a size, an alignment or a label passed to the component, **When** the template is
+   drawn, **Then** each has the effect it has on the layout object, and a size daisyUI does not have
+   raises an error naming it.
+4. **Given** the component given no field, or something other than a bound field, **When** the
+   template is drawn, **Then** an error is raised that says what the component needs.
+5. **Given** a project without django-cotton installed, **When** it installs and uses the package,
+   **Then** nothing the package imports or loads needs django-cotton, and `ToolbarDropdown` works.
 
 ---
 
@@ -221,8 +228,8 @@ width, and filter the list through each panel.
   scrolling body, as it is not cut off by a modal box (FR-015).
 - Two forms on one page, or one form with a prefix. Each dropdown's panel id is built from the
   form's prefix, so no two collide.
-- A dropdown drawn by the template tag outside any form. It opens and closes, and Apply and Clear
-  have no form to send. The tag never adds a form of its own.
+- A dropdown drawn by `<c-toolbar-dropdown>` outside any form. It opens and closes, and Apply and
+  Clear have no form to send. The component never adds a form of its own.
 - The page sets a Content Security Policy that forbids inline handlers. Covered by FR-020: the
   panel still opens and closes, and the behaviour it loses is named in the README.
 - A Tom Select control inside a panel that is not set to keep its list open. It works as it does
@@ -230,10 +237,13 @@ width, and filter the list through each panel.
 
 ### Out of scope
 
-- The django-mvp component `c-mvp.toolbar-dropdown` that wraps the template tag, and drawing
-  django-mvp's list filters through the dropdown. Both belong to django-mvp
-  (https://github.com/django-mvp/django-mvp/issues/858). This package's templates never use
-  django-cotton.
+- Drawing django-mvp's list filters through the dropdown. django-mvp's list toolbar uses this
+  package's `<c-toolbar-dropdown>` and adds no component of its own; that change is django-mvp's
+  (https://github.com/django-mvp/django-mvp/issues/858).
+- The change to Article XIII that allows Cotton components (#299), which lands first as its own
+  fix.
+- A public template tag for drawing the dropdown. Whatever Python the component needs is the
+  package's own.
 - The Tom Select list that stays open, as a widget option (#295). The demo's two Tom Select filters
   use it once it lands.
 - Removing the filter row example drawn with every widget inline from the Tom Select page (#296).
@@ -297,14 +307,16 @@ width, and filter the list through each panel.
   filter in the row, and the query string, the back button and a shared link restore the same
   filters.
 
-#### The template tag
+#### The Cotton component
 
-- **FR-017**: The package MUST ship a template tag that draws the same dropdown for one or more
-  bound fields, taking the label, size and alignment the layout object takes, with no `Layout`.
-  It MUST raise an error naming itself when given no bound field.
-- **FR-018**: The template tag MUST be public under Article XI, listed in the README beside the
-  other public tags with what it takes and what it promises, and kept stable by the deprecation
-  policy.
+- **FR-017**: The package MUST ship a django-cotton component, `<c-toolbar-dropdown>`, under
+  `mvp_forms/templates/cotton/`, that draws the same button and panel as `ToolbarDropdown` for one
+  bound field, or several with a label, taking the size and alignment the layout object takes. It
+  MUST raise an error that says what it needs when given no bound field.
+- **FR-018**: django-cotton MUST NOT become a runtime dependency, and nothing the package imports
+  MUST need it. The component's name and what it takes MUST be documented in the README and on the
+  toolbar dropdown's documentation page. Whatever Python the component draws through MUST stay
+  internal and MUST NOT be listed as a public template tag.
 
 #### Setup, compatibility and documentation
 
@@ -346,14 +358,14 @@ width, and filter the list through each panel.
 ### Measurable Outcomes
 
 - **SC-001**: A developer puts any filter field in a toolbar behind a dropdown button by wrapping
-  its name in one layout object, or by one template tag, and writes no template, no stylesheet and
-  no script.
+  its name in one layout object, or with one `<c-toolbar-dropdown>` element in a project that has
+  django-cotton, and writes no stylesheet and no script.
 - **SC-002**: On the demo's toolbar dropdown examples, every button in the row is the same height
   whatever field it holds, and no button changes width when its filter is set.
 - **SC-003**: On the same examples, a person finds every set filter and every filter in error from
   the closed row, without opening a panel.
 - **SC-004**: On the same examples, a person filters the list, clears one filter and applies a
   change by closing the panel, at phone and desktop width, by pointer and by keyboard alone.
-- **SC-005**: The template tag and the layout object draw the same markup for the same fields.
+- **SC-005**: The component and the layout object draw the same markup for the same fields.
 - **SC-006**: Every form in the suite and the demo that does not use a toolbar dropdown is drawn
   with the same markup as before, and the package installs with no new dependency.

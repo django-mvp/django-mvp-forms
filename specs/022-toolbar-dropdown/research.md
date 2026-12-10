@@ -23,8 +23,13 @@ review.
 - **A missing field is django-crispy-forms' to decide.** The installed `crispy_forms/utils.py`
   `render_field` warns and passes a missing field by, or raises when `CRISPY_FAIL_SILENTLY` is off
   (Edge Cases, D8). Checked by reading the installed source.
-- **The README has a list of public template tags to add the new one to.** "The template tags a
-  replacement calls" (FR-018). Checked by reading the README.
+- **django-cotton is already in the development environment.** `demo/settings.py` lists
+  `django_cotton` in `INSTALLED_APPS`, and `uv.lock` holds it through django-mvp, a development
+  dependency. The test settings inherit the demo's, so US-2's tests can draw the component without a
+  new dependency (FR-018). Checked by reading the settings and the lock file.
+- **No template under `mvp_forms/templates/cotton/` exists yet.** The package's templates are
+  `daisyui/`, `django_tomselect/`, `controlled_vocabularies/` and `mvp_forms/` (FR-017). Checked by
+  listing the directory.
 - **The counted Tom Select keeps a count of its own.** `TomSelectMultiple(counted=True)` exists in
   `mvp_forms/widgets.py`, and its count is drawn in the browser by the stylesheet. Whether its count
   can be shared with the dropdown's is the plan's to answer (planning notes, "The value count").

@@ -51,7 +51,11 @@ one.
 
 The `<style>` block is written once per dropdown. It ships once, in a stylesheet. Article XIV says
 the pack's own templates need no stylesheet and define no classes of their own, so how it ships
-needs a decision record, and possibly an amendment (`decisions.md`, D7).
+needs a decision record (`decisions.md`, D7).
+
+The class `toolbar-dropdown-chosen` is promised to projects, and Article XI says class names in the
+markup are not part of the public API. The decision record that settles the stylesheet says so for
+this class.
 
 Apply and Clear repeat their handler in `onpointerdown` and in `onclick`. Write each handler once.
 
@@ -68,15 +72,20 @@ Anchor positioning in older Firefox was not checked. Check it against the browse
 The new strings ("Clear", "Apply", the count read to screen readers, "has an error") are not yet in
 the locale files.
 
-## The template tag
+## The Cotton component
 
-The maintainer added this story at the split: the same dropdown, drawn from a template for one or
-more bound fields, with no `Layout`. django-mvp's `c-mvp.toolbar-dropdown` component
-(https://github.com/django-mvp/django-mvp/issues/858) draws through it, so the markup lives once, in
-this package. The tag is public (ADR 0058) and the package's templates never use django-cotton.
+The maintainer ruled on 2026-12-10: the template route is a django-cotton component this package
+ships, `<c-toolbar-dropdown>`, under `mvp_forms/templates/cotton/`. A developer passes it one bound
+field, or several with a label, plus size and alignment, and gets the same button and panel as
+`ToolbarDropdown`. No public template tag. Whatever Python the component needs (the set count, the
+error state, the size) is internal to the package and promised to no one. Projects without
+django-cotton get the feature through `ToolbarDropdown`. django-mvp's list toolbar uses this
+component and adds none of its own (https://github.com/django-mvp/django-mvp/issues/858).
+django-cotton is a test or development dependency only, if the tests need it.
 
 ## Depends on
 
-#295, the Tom Select list that stays open as a widget option, built in parallel as a fix. The demo's
+#299, the change to Article XIII that allows Cotton components under `templates/cotton/`, lands
+first as its own fix. #295, the Tom Select list that stays open as a widget option, built in parallel as a fix. The demo's
 Category and Country panels use it. Removing the inline filter row example is #296, after this
 merges.

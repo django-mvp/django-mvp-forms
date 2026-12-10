@@ -1,8 +1,8 @@
 # Decisions: Toolbar dropdown for filter fields
 
 Rationale too long to inline in `spec.md`, and every place the issue and the prototype were silent
-and a reading was chosen. None of these was ruled on by the maintainer. Each is his to overturn when
-he reviews the specification.
+and a reading was chosen. Each says whether the maintainer ruled on it. The self-resolved ones are
+his to overturn when he reviews the specification.
 
 Records under `docs/adr/` are written when the feature is built, alongside the code they explain.
 Each decision says here whether it is expected to earn one.
@@ -17,8 +17,8 @@ buttons they filter through (US-3).
 specification holds this one. FS-005 covers django-crispy-forms' own container objects and FS-004
 decorates a single field. Wrapping one field or several, the size, the alignment, the set state,
 the error state and the class a project styles are all settings and variants of the developer's one
-thing, so they are scenarios under US-1. The template tag is a story of its own because a developer
-sets out to use it on pages with no `Layout`, which US-1 cannot reach. What a developer lays out and
+thing, so they are scenarios under US-1. The `<c-toolbar-dropdown>` component is a story of its
+own because a developer sets out to use it on pages with no `Layout`, which US-1 cannot reach. What a developer lays out and
 what a person then does with it are never merged.
 
 **Self-resolved.**
@@ -90,23 +90,46 @@ the person has to act on it.
 maintainer's).
 
 **ADR:** yes. The class `toolbar-dropdown-chosen` is a class name promised to host projects, and
-Article XI says class names in the markup are not part of the public API. The build records that
-this one is.
+Article XI says class names in the markup are not part of the public API. The decision record that
+settles the panel's stylesheet (D7) records that this one is.
 
-## D6. The template tag takes bound fields and draws the same markup
+## D6. The template route is a Cotton component the package ships, with no public tag
 
-**Chosen:** one tag, taking one or more bound fields and the label, size and alignment the layout
-object takes, drawing exactly what the layout object draws for the same fields. It is public, beside
-`daisyui_field` and `daisyui_button`.
+**Chosen:** a django-cotton component, `<c-toolbar-dropdown>`, under `mvp_forms/templates/cotton/`,
+taking one bound field, or several with a label, and the size and alignment the layout object takes,
+drawing exactly what `ToolbarDropdown` draws. No template tag is made public for it: whatever Python
+it draws through (the set count, the error state, the size) is internal and promised to no one.
+Projects without django-cotton get the feature through `ToolbarDropdown`. django-mvp's list toolbar
+uses this component and adds none of its own
+(https://github.com/django-mvp/django-mvp/issues/858).
 
-**Why:** the maintainer added this story at the split so that django-mvp's `c-mvp.toolbar-dropdown`
-component can draw through it, which means its name and arguments must be stable across patch
-releases (ADR 0058). Drawing the same markup keeps the look in one template. The tag adds no form
-of its own: the fields belong to the form the page puts around them.
+**Why:** the maintainer's ruling, 2026-12-10, replacing a first reading in which the package shipped
+a public template tag and django-mvp wrapped it in a component of its own. One component in the
+package keeps the markup in one place and gives django-mvp nothing to keep in step. Keeping the
+Python internal leaves the package free to change it in any release, as ADR 0058 allows for every
+tag but the two it names. Drawing the same markup keeps the look in one template. The component
+adds no form of its own: the fields belong to the form the page puts around them.
 
-**Self-resolved.**
+**Ruled by the maintainer.**
 
-**ADR:** yes. ADR 0058 lists the public tags, and this adds one.
+**ADR:** yes. The component's name and what it takes are public under Article XI.
+
+## D11. Article XIII is amended first, as its own fix
+
+**Chosen:** the component depends on #299, which changes Article XIII so that the package may ship
+django-cotton components under `mvp_forms/templates/cotton/` for projects that have django-cotton.
+django-cotton never becomes a runtime dependency and the package never imports it. The template
+pack's own templates stay plain Django templates. Every feature stays usable without Cotton through
+django-crispy-forms layout objects, a component needs no twin outside Cotton, and not every feature
+needs a component. django-cotton is a development and test dependency only, if the tests need it;
+the demo already installs it with django-mvp.
+
+**Why:** the maintainer's ruling, 2026-12-10. Article XIII as it stands forbids any template the
+package distributes from using django-cotton, so US-2 cannot be built until it changes.
+
+**Ruled by the maintainer.**
+
+**ADR:** none here. The amendment is #299's.
 
 ## D7. Nothing for the developer to add to the page
 
@@ -119,10 +142,10 @@ duplication to remove.
 
 **Self-resolved.**
 
-**ADR:** yes, and possibly a constitution amendment. Article XIV says the pack's own templates need
-no stylesheet and define no classes of their own, and a popover anchored to its button that becomes
-a sheet on a phone needs rules no daisyUI class carries. How those rules reach the page, and whether
-Article XIV is amended, is the plan's to settle and the maintainer's to approve.
+**ADR:** yes. Article XIV says the pack's own templates need no stylesheet and define no classes of
+their own, and a popover anchored to its button that becomes a sheet on a phone needs rules no
+daisyUI class carries. How those rules reach the page is the plan's to settle, in a decision record
+written with the build.
 
 ## D8. A dropdown none of whose fields the form has draws nothing
 
@@ -158,6 +181,6 @@ uses, so the switch lines up with every other responsive change on a daisyUI pag
 daisyUI's other form components, all delivered. A layout object of the package's own fits none of
 them, and Article XV exempts only fields and widgets from the roadmap.
 
-**Self-resolved.** A possible gap in the roadmap, for the maintainer.
+**Self-resolved.** The roadmap has a gap here, left for the maintainer to fill or leave.
 
 **ADR:** none.
