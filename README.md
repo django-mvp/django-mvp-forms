@@ -59,7 +59,7 @@ INSTALLED_APPS = [
 ]
 ```
 
-The host project supplies daisyUI itself. The pack's templates are markup and need no stylesheet of ours; the package's one stylesheet, for Tom Select controls, comes with the media of the package's own Tom Select widgets and is linked after each of django-tomselect's controls the pack draws, as described under [django-tomselect](https://github.com/django-mvp/django-mvp-forms#django-tomselect). Pages that draw these forms must load daisyUI 5, from the minor release named in [Supported versions](https://github.com/django-mvp/django-mvp-forms#supported-versions) upward. Its CDN build needs no build step, so daisyUI's own CDN install in the page's `<head>` is enough:
+The host project supplies daisyUI itself. The pack's templates are markup and need no stylesheet of ours, and the package may ship one more stylesheet for its own interactive layout objects, whose classes are named `mvp-…` and listed in this README when a project may style them; the package's one stylesheet, for Tom Select controls, comes with the media of the package's own Tom Select widgets and is linked after each of django-tomselect's controls the pack draws, as described under [django-tomselect](https://github.com/django-mvp/django-mvp-forms#django-tomselect). Pages that draw these forms must load daisyUI 5, from the minor release named in [Supported versions](https://github.com/django-mvp/django-mvp-forms#supported-versions) upward. Its CDN build needs no build step, so daisyUI's own CDN install in the page's `<head>` is enough:
 
 ```html
 <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />

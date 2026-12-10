@@ -197,7 +197,7 @@ A developer deciding whether to use the pack opens the README and finds how to i
 #### Any daisyUI project
 
 - **FR-026**: Every component the pack draws MUST be built from classes daisyUI's CDN stylesheet defines. A Tailwind utility MAY be used for layout only, where daisyUI has no component or modifier for the job, and each one MUST be named in a list the tests hold. The pack MUST NOT rely on a class that only a build step in the host project would produce.
-- **FR-027**: The pack MUST ship no stylesheet and no script, and MUST define no class of its own.
+- **FR-027**: The pack's own templates MUST need no stylesheet and no script, and MUST define no class of their own. The package MAY ship one stylesheet for its own interactive layout objects and components, only for what daisyUI's component classes and documented Tailwind utilities cannot express, with every colour from the daisyUI theme, its classes named `mvp-…`, linked after the first control it styles on a page and on no page without one.
 - **FR-028**: Every template the package distributes outside `mvp_forms/templates/cotton/` MUST be a plain Django template. None may use django-cotton or daisy-cotton by tag, include or inheritance. Components under `mvp_forms/templates/cotton/` are for projects with django-cotton installed, and every feature stays usable without them.
 - **FR-029**: The package MUST NOT import from django-mvp or require it at runtime.
 - **FR-030**: Any text the pack itself adds to the page MUST be translatable.
