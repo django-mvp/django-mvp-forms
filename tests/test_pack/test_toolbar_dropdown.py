@@ -77,6 +77,17 @@ class TestWhatItDraws:
         (panel,) = panels(soup)
         foot = panel.find_all("button")
         assert [button["type"] for button in foot] == ["button", "submit"]
+        assert all(button.get_text(strip=True) for button in foot)
+
+    def test_a_panel_of_several_fields_has_a_title_a_single_field_lacks(self, draw):
+        several, _ = draw_form(draw, ToolbarDropdown("status", "category"))
+        single, _ = draw_form(draw, ToolbarDropdown("status"))
+
+        panel = panels(several)[0]
+        title = panel.find("h2", id=f"{panel['id']}-title")
+        assert title is not None
+        assert title.get_text(strip=True)
+        assert panels(single)[0].find("h2") is None
 
     def test_it_holds_nothing_the_form_lacks_and_draws_what_it_has(self, draw):
         soup, form = draw_form(draw, ToolbarDropdown("missing", "status"))
@@ -264,6 +275,17 @@ class TestWhatIsSet:
         words = opener(soup, panels(soup)[0]).find(class_="sr-only")
         assert "3" in words.get_text()
 
+    def test_an_error_has_words_for_a_screen_reader_and_no_count(self, draw):
+        soup, _ = draw_form(
+            draw,
+            ToolbarDropdown("depth"),
+            data=QueryDict("depth=900"),
+        )
+
+        words = opener(soup, panels(soup)[0]).find(class_="sr-only")
+        assert words.get_text(strip=True)
+        assert not any(character.isdigit() for character in words.get_text())
+
 
 class TestWhatIsInError:
     def draw_in_error(self, draw, *layout):
@@ -306,11 +328,16 @@ class TestValuesChosen:
                 2,
             ),
             (forms.MultipleChoiceField(choices=[("a", "A"), ("b", "B")]), ["a", ""], 1),
+            (forms.MultipleChoiceField(choices=[("mines", "M")]), "mines", 1),
+            (forms.MultipleChoiceField(choices=[("mines", "M")]), "", 0),
             (forms.SplitDateTimeField(), ["", ""], 0),
             (forms.SplitDateTimeField(), ["2026-01-01", ""], 1),
+            (forms.SplitDateTimeField(), ["", "10:00"], 1),
             (forms.SplitDateTimeField(), ["2026-01-01", "10:00"], 1),
             (forms.IntegerField(), slice(None, None), 0),
             (forms.IntegerField(), slice(None, 5), 1),
+            (forms.IntegerField(), slice(3, None), 1),
+            (forms.IntegerField(), slice(3, 5), 1),
             (forms.BooleanField(), False, 0),
             (forms.BooleanField(), True, 1),
             (forms.IntegerField(), 0, 1),
