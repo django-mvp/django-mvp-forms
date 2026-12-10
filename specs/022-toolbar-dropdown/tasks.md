@@ -39,7 +39,9 @@ Issue: #300. Delivers FR-001 to FR-007, FR-009, FR-019, FR-021 to FR-024; SC-001
 `mvp_forms/templates/daisyui/layout/toolbar_dropdown.html` (new),
 `mvp_forms/static/mvp_forms/toolbar-dropdown.css` (new), `tests/forms.py`
 
-Plan, *Python*, *The template and the stylesheet*. `values_chosen`, the class, its errors, the size
+Plan, *Python*, *The template and the stylesheet*. The words read to a screen reader name how many
+values are chosen (FR-010), and every button in the demo's row has the same height whatever it
+holds (SC-002): each is one assertion in a test the task already writes. `values_chosen`, the class, its errors, the size
 from three places, the set and error states and the class on a set button, the panel id, the
 attributes, a missing field, a dropdown with none, labels in the panel, the link written once. The
 inline handlers are not part of this task: Clear and Apply are plain buttons here.
@@ -103,6 +105,7 @@ Issue: #301. Delivers FR-017, FR-018; SC-005.
 
 Plan, *The component*. The markup equals the layout object's for one field and for two with a
 label, size, alignment and label take effect, each refusal raises with what the component needs,
+two components on one page write one stylesheet link,
 and nothing the package imports needs django-cotton.
 
 - [ ] T006 [US2] The component's documentation

@@ -246,7 +246,9 @@ handlers is the host project's to open.
 **Chosen:** `<c-toolbar-dropdown>` takes `field` (one bound field) or `fields` (a list or tuple of
 bound fields of one form), `label`, `size`, `align` and `id`, and draws by building the same
 `ToolbarDropdown` for the fields' form and rendering it. One internal template tag in
-`mvp_forms/templatetags/daisyui.py` does so; it is promised to no one. Given no bound field, a
+`mvp_forms/templatetags/daisyui.py` does so, drawing through a `FormHelper` layout's `render_layout` as every layout object is
+drawn, and it is promised to no one. The stylesheet's link is written once per render of the page,
+kept at the bottom scope of the render context, so two components on one page write one link. Given no bound field, a
 field that is not bound, or fields of two forms, it raises an error that says what it needs.
 
 **Why:** one drawing in one template keeps the layout object and the component identical by
@@ -254,4 +256,4 @@ construction (SC-005). The tag is internal under ADR 0058.
 
 **Self-resolved.**
 
-**ADR:** none beyond D6's: the component's name and what it takes are recorded there.
+**ADR:** none — D6's record holds the component's name and what it takes.
