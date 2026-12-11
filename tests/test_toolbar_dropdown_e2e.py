@@ -202,6 +202,29 @@ class TestClosing:
         assert len(sent) == 1
         assert sent[0]["tags"] == ["b"]
 
+    def test_opening_and_closing_in_one_step_sends_nothing(self, toolbar, sent):
+        page = toolbar(kind="well", bound="1")
+        page.evaluate(
+            "() => { const el = document.querySelector('#kind-dropdown');"
+            " el.showPopover(); el.hidePopover(); }"
+        )
+        quiet(page)
+        assert sent == []
+
+    def test_a_change_made_between_opening_and_closing_in_one_step_is_sent(
+        self, toolbar, sent
+    ):
+        page = toolbar(kind="well", bound="1")
+        with page.expect_navigation():
+            page.evaluate(
+                "() => { const el = document.querySelector('#kind-dropdown');"
+                " el.showPopover(); el.querySelector('select').value = 'mine';"
+                " el.hidePopover(); }"
+            )
+        quiet(page)
+        assert len(sent) == 1
+        assert sent[0]["kind"] == ["mine"]
+
 
 HOLDS_FORM_DATA = """
 () => [...document.querySelectorAll('*')].filter(
