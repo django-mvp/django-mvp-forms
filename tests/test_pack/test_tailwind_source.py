@@ -1,4 +1,4 @@
-"""The Tailwind source file a project's build imports lists every class the pack writes."""
+"""The Tailwind file a project imports lists every class the pack writes."""
 
 import re
 import shutil
@@ -16,10 +16,20 @@ from mvp_forms.templatetags.daisyui import FieldInput
 from tests.test_pack.test_independence import STATES, TOOLBAR_DROPDOWN, classes_in
 
 TAILWIND_VERSION = "4.3.2"
-COLOURS = (
-    "neutral primary secondary accent info success warning error base-100 base-200 "
-    "base-300 base-content"
-).split()
+COLOURS = [
+    "neutral",
+    "primary",
+    "secondary",
+    "accent",
+    "info",
+    "success",
+    "warning",
+    "error",
+    "base-100",
+    "base-200",
+    "base-300",
+    "base-content",
+]
 # daisyUI's theme names every colour twice: the colour and the text that sits on it.
 THEME = "".join(
     f"--color-{name}: #888; --color-{name}-content: #888; " for name in COLOURS
@@ -77,8 +87,7 @@ def template_classes():
 def selector_names(stylesheet):
     """Return the class names a stylesheet has a rule for."""
     return {
-        ESCAPE.sub(unescaped, escaped)
-        for escaped in CLASS_SELECTOR.findall(stylesheet)
+        ESCAPE.sub(unescaped, escaped) for escaped in CLASS_SELECTOR.findall(stylesheet)
     }
 
 
@@ -139,7 +148,9 @@ class TestTailwindSource:
 
         assert written
         missing = unbuilt(written, produced, daisyui_classes)
-        assert not missing, f"The templates write classes with no rule: {sorted(missing)}"
+        assert not missing, (
+            f"The templates write classes with no rule: {sorted(missing)}"
+        )
 
     def test_every_class_built_in_python_gets_a_rule(self, produced, daisyui_classes):
         written = python_classes()
@@ -148,7 +159,9 @@ class TestTailwindSource:
         missing = unbuilt(written, produced, daisyui_classes)
         assert not missing, f"Python builds classes with no rule: {sorted(missing)}"
 
-    def test_every_class_in_a_drawn_form_gets_a_rule(self, draw, produced, daisyui_classes):
+    def test_every_class_in_a_drawn_form_gets_a_rule(
+        self, draw, produced, daisyui_classes
+    ):
         written = set()
         for state in STATES:
             source, build, supplied = state.values
