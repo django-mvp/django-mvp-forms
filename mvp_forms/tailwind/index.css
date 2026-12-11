@@ -1,0 +1,10 @@
+/* The classes django-mvp-forms writes, for a project's Tailwind build to import.
+   MvpFormsConfig.tailwind_css names this file. It defines no rule of its own and
+   carries no theme or daisyUI: the importing build supplies both. */
+
+/* Every class written in the templates, the template tags and the widgets. */
+@source "..";
+
+/* The vendored Tom Select build writes class names of its own, which its
+   stylesheet styles. */
+@source not "../static/mvp_forms/vendor";

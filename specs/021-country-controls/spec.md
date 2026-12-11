@@ -359,7 +359,7 @@ a break, draw it with `CountrySelect` and with `CountrySelectMultiple`, route
 
 - The host project lists `django_countries` in `INSTALLED_APPS`, so its flag images are served as
   static files, as the README already asks.
-- The host project's Tailwind build scans the whole installed package, as the README's
+- The host project's Tailwind build imports the package's Tailwind source file, as the README's
   installation section asks, so the utilities in the flag row are generated.
 - The flag image needs no text of its own, since the country's name is beside it.
 - django-countries 9.1.0 and django-tomselect 2026.6.2 are the releases tested against.

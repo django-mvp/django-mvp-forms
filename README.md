@@ -66,7 +66,16 @@ The host project supplies daisyUI itself. The pack's templates are markup and ne
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 ```
 
-A host project with its own Tailwind build has to make that build produce the classes the pack writes. Tailwind only generates a class it finds in the files it scans, so point it at the whole installed `mvp_forms` package: the classes are written in its templates and in its template tags.
+A host project with its own Tailwind build has to make that build produce the classes the pack writes. Tailwind only generates a class it finds in the files it scans, and the package ships `mvp_forms/tailwind/index.css`, a Tailwind source file that scans the installed `mvp_forms` package for them. `MvpFormsConfig.tailwind_css` names it. There are two ways to use it:
+
+- A project built with django-mvp names the package to django-mvp's `mvp_tailwind`, which finds the file through the app's `tailwind_css`.
+- Any other project imports the file from its own Tailwind entry stylesheet, with the path from that stylesheet to the installed package:
+
+```css
+@import "../.venv/lib/python3.12/site-packages/mvp_forms/tailwind/index.css";
+```
+
+The file lists classes and defines no rules of its own, and it carries no daisyUI or theme: your build supplies both.
 
 ## Supported versions
 
@@ -271,7 +280,7 @@ layout = Layout(
 - A collapsible fieldset that holds a field in error, a hidden one included, is drawn open whatever `open` says, with an error mark beside its legend that assistive technology reads.
 - `open=True` on a fieldset that is not collapsible, and a collapsible fieldset with no legend, raise `ValueError` when the layout is built.
 
-The control is a checkbox, labelled by the legend, placed before it in the `<fieldset>`. Opening, closing and moving the legend are done by Tailwind utilities on the fieldset's parts, including the `peer-checked:` variant, so the page needs no script. A host project with its own Tailwind build gets them by scanning the package, as for every class the pack writes. The ids the fieldset writes start with its `css_id`, or else with its legend made into a slug, and with the form's prefix, so the forms of a formset do not share them.
+The control is a checkbox, labelled by the legend, placed before it in the `<fieldset>`. Opening, closing and moving the legend are done by Tailwind utilities on the fieldset's parts, including the `peer-checked:` variant, so the page needs no script. A host project with its own Tailwind build gets them through the package's Tailwind source file, as for every class the pack writes. The ids the fieldset writes start with its `css_id`, or else with its legend made into a slug, and with the form's prefix, so the forms of a formset do not share them.
 
 #### Form text
 
@@ -300,7 +309,7 @@ layout = Layout(
 - The text is rendered as a template against the page's context, as a `Fieldset` legend is. Markup you write in it is drawn, and markup in a context value is escaped. Text built from anything a person typed must be escaped before it goes in.
 - `css_id`, `css_class` and other keyword arguments are kept on the `<div>`, and your classes come after the pack's. `template=` draws it with a template of your own.
 - Form text is not tied to a field. It can sit above several, so assistive technology reads it in page order, like any paragraph. Text that belongs to one field is that field's `help_text`.
-- The sizes and the muted shade are Tailwind utilities, as daisyUI has no text component. A host project with its own Tailwind build gets them by scanning the package.
+- The sizes and the muted shade are Tailwind utilities, as daisyUI has no text component. A host project with its own Tailwind build gets them through the package's Tailwind source file.
 
 #### Toolbar dropdown
 
@@ -1920,7 +1929,7 @@ class AddressForm(forms.Form):
 
 Both are the pack's Tom Select widgets with the mixin `FlaggedOptions`, which writes each country's flag on its option, states the option and item templates and draws the empty option. List it before a Tom Select widget of your own to give that widget the same flags.
 
-A single control whose field holds no value starts holding no country. The widget draws an empty option first when the field has none, so the control never starts on the first country in the list. The widgets need django-countries and nothing else beyond what the pack's Tom Select widgets need, and the flag is the image django-countries serves for each country, so list `django_countries` in `INSTALLED_APPS`. The flag row uses Tailwind utilities written in the module, which your Tailwind build finds when it scans the installed package, as the installation section asks.
+A single control whose field holds no value starts holding no country. The widget draws an empty option first when the field has none, so the control never starts on the first country in the list. The widgets need django-countries and nothing else beyond what the pack's Tom Select widgets need, and the flag is the image django-countries serves for each country, so list `django_countries` in `INSTALLED_APPS`. The flag row uses Tailwind utilities written in the module, which your Tailwind build finds through the file the installation section names.
 
 #### Countries fetched as you type
 
@@ -2744,7 +2753,7 @@ class ProfileForm(forms.ModelForm):
 
 `height` and `aspect_ratio` are written into the thumbnail's own `style` attribute, as `height: calc(<height> * 1rem); aspect-ratio: calc(<aspect_ratio>)`, and the browser works out the width from the two. No class has to exist in your stylesheet for any size or shape.
 
-The mask classes daisyUI has today are written out in `mvp_forms/widgets.py`, so a Tailwind build that scans the package, as [Installation](#installation) asks, finds them. A name daisyUI adds later is drawn the same way, and works once your stylesheet has its class.
+The mask classes daisyUI has today are written out in `mvp_forms/widgets.py`, so a Tailwind build that imports the package's source file, as [Installation](#installation) describes, finds them. A name daisyUI adds later is drawn the same way, and works once your stylesheet has its class.
 
 #### What the person sees
 
@@ -2968,6 +2977,8 @@ uv sync
 uv run pytest
 uv run pre-commit install
 ```
+
+The test that builds `mvp_forms/tailwind/index.css` with Tailwind installs Tailwind from npm into a temporary directory, so it needs Node and a network connection. It is skipped where `npm` is not installed.
 
 ### Changing the support window
 
