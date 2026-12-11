@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.11.5] - 2026-12-11
+
 ### Added
 
 - `MvpFormsConfig.tailwind_css` names `mvp_forms/tailwind/index.css`, a Tailwind source file that makes a project's build produce every class the package writes. A project built with django-mvp names the package to `mvp_tailwind`, and any other project imports the file from its own Tailwind build. It replaces pointing the build at the whole installed package.
