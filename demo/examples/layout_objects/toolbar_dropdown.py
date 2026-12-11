@@ -1,4 +1,6 @@
-"""A row of filters above a list, each behind a dropdown button of one size."""
+"""A row of filters above a list, every filter behind a dropdown button of the same
+size.
+"""
 
 import datetime
 from decimal import Decimal
