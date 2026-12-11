@@ -54,7 +54,8 @@ def toolbar(page, sent, submits, live_server):
         page.goto(f"{live_server.url}{reverse('toolbar-page')}?{query}")
         page.wait_for_load_state("load")
         page.wait_for_function(
-            "document.querySelector('select[data-tom-select]').tomselect"
+            "[...document.querySelectorAll('select[data-tom-select]')]"
+            ".every((select) => select.tomselect)"
         )
         sent.clear()
         submits.clear()
@@ -156,6 +157,32 @@ class TestClosing:
         expect(panel(page, "kind")).to_be_hidden()
         quiet(page)
         assert sent == []
+
+    def test_a_change_in_another_panel_while_open_sends_nothing(self, toolbar, sent):
+        page = toolbar(kind="well", bound="1")
+        open_panel(page, "kind")
+        page.evaluate(
+            "document.querySelector('#tags-dropdown select').tomselect.addItem('b')"
+        )
+        page.keyboard.press("Escape")
+        expect(panel(page, "kind")).to_be_hidden()
+        quiet(page)
+        assert sent == []
+
+    def test_a_change_in_its_own_fields_sends_once_beside_another_panel_change(
+        self, toolbar, sent
+    ):
+        page = toolbar(kind="well", bound="1")
+        select = open_panel(page, "kind").locator("select")
+        page.evaluate(
+            "document.querySelector('#tags-dropdown select').tomselect.addItem('b')"
+        )
+        select.select_option("mine")
+        with page.expect_navigation():
+            page.keyboard.press("Escape")
+        quiet(page)
+        assert len(sent) == 1
+        assert sent[0]["kind"] == ["mine"]
 
     def test_a_change_put_back_sends_nothing(self, toolbar, sent):
         page = toolbar()
