@@ -1,0 +1,63 @@
+{% load i18n %}
+{% comment %}
+  A button and the popover panel it opens. The panel stays inside the form, so
+  its fields submit with the rest. Only the anchor name is per instance, so it
+  is the only inline style.
+
+  With a value chosen the button carries toolbar-dropdown-chosen, which the
+  pack never styles, so a project can style a set filter its own way.
+
+  On a phone the panel is a sheet across the foot of the screen. From sm up it
+  hangs under its button.
+{% endcomment %}
+<div class="mvp-toolbar-dropdown indicator shrink-0{% if css_class %} {{ css_class }}{% endif %}"{{ attrs }}>
+  <button type="button"
+          id="{{ id }}-button"
+          popovertarget="{{ id }}"
+          class="btn {{ size }} gap-2 font-normal whitespace-nowrap flex-nowrap{% if invalid %} btn-error btn-outline{% elif chosen %} btn-active toolbar-dropdown-chosen{% endif %}"
+          style="anchor-name: --{{ id }}"
+          {% if invalid %}aria-invalid="true"{% endif %}>
+    <span>{{ label }}</span>
+    {% if invalid %}
+      <span class="sr-only">{% translate "has an error" %}</span>
+    {% elif chosen %}
+      <span class="sr-only">{% blocktranslate count chosen=chosen %}{{ chosen }} chosen{% plural %}{{ chosen }} chosen{% endblocktranslate %}</span>
+    {% endif %}
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="opacity-60 flex-none" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+  </button>
+  {% comment %}
+    daisyUI's indicator: a status dot on the button's top end corner, outside
+    its flow, so a value chosen never changes the button's width.
+  {% endcomment %}
+  {% if invalid %}
+    <span class="indicator-item indicator-top indicator-end status status-error" aria-hidden="true"></span>
+  {% elif chosen %}
+    <span class="indicator-item indicator-top indicator-end status status-primary" aria-hidden="true"></span>
+  {% endif %}
+  <div popover
+       id="{{ id }}"
+       role="group"
+       aria-label="{{ label }}"
+       class="mvp-toolbar-dropdown-panel{% if align == 'end' %} mvp-toolbar-dropdown-end{% endif %} fixed m-0 flex-col overflow-visible open:flex bg-base-100 text-base-content shadow-xl border border-base-300 p-0"
+       style="position-anchor: --{{ id }}"
+       onbeforetoggle="var f=this.closest('form');if(!f)return;var n=Array.from(this.querySelectorAll('[name]'),function(e){return e.name;});var d=new URLSearchParams(Array.from(new FormData(f)).filter(function(e){return n.includes(e[0]);})).toString();if(event.newState==='open'){this.dataset.sent='';this.mvpOpened=d;}else{var o=this.mvpOpened;this.mvpOpened=undefined;if(o!==undefined&&!this.dataset.sent&&d!==o){f.requestSubmit();}}">
+    <span class="hidden max-sm:block mx-auto mt-2 h-1.5 w-10 rounded-[999px] bg-base-300 flex-none" aria-hidden="true"></span>
+    {% if several %}
+      <h2 id="{{ id }}-title" class="font-semibold text-[.875rem] px-4 pt-3">{{ label }}</h2>
+    {% endif %}
+    <div class="mvp-toolbar-dropdown-body px-4 py-2 overflow-y-auto flex-auto min-h-0 *:last:mb-0 [&_fieldset:last-of-type]:mb-0">
+      {{ fields }}
+    </div>
+    <div class="mvp-toolbar-dropdown-foot flex items-center justify-between gap-2 px-4 py-3 border-t border-base-300">
+      <button type="button"
+              class="btn btn-ghost btn-sm max-sm:min-h-11 max-sm:px-5"
+              onpointerdown="if(event.button===0){event.preventDefault();this.click();}"
+              onclick="if(event.isTrusted&&event.detail)return;var p=this.closest('[popover]');p.dataset.sent='1';p.querySelectorAll('[name]').forEach(function(e){if(/^(hidden|submit|button)$/.test(e.type))return;if(e.tomselect){e.tomselect.clear(true);}else if(/^(checkbox|radio)$/.test(e.type)){e.checked=false;}else if(e.tagName==='SELECT'){e.selectedIndex=-1;}else{e.value='';}});if(this.form)this.form.requestSubmit();">{% translate "Clear" %}</button>
+      <button type="submit"
+              class="btn btn-primary btn-sm max-sm:min-h-11 max-sm:px-5"
+              onpointerdown="if(event.button===0){event.preventDefault();this.click();}"
+              onclick="if(event.isTrusted&&event.detail){event.preventDefault();return;}this.closest('[popover]').dataset.sent='1';">{% translate "Apply" %}</button>
+    </div>
+  </div>
+</div>
+{% if stylesheet %}<link rel="stylesheet" href="{{ stylesheet }}">{% endif %}

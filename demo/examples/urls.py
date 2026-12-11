@@ -91,6 +91,10 @@ from demo.examples.layout_objects.modal import AddressForm as ModalForm
 from demo.examples.layout_objects.multi_widget_field import EventForm
 from demo.examples.layout_objects.rows_columns import DetailsForm
 from demo.examples.layout_objects.tabs import ProfileForm
+from demo.examples.layout_objects.toolbar_dropdown import (
+    SiteComponentForm,
+    SiteToolbarForm,
+)
 from demo.examples.modifiers.attached_text import PriceForm
 from demo.examples.modifiers.colour import ColouredForm
 from demo.examples.modifiers.field_with_buttons import SearchForm
@@ -125,6 +129,7 @@ from demo.examples.views import (
     ExampleView,
     FormsetExampleView,
     StoredFilesExampleView,
+    ToolbarListExampleView,
 )
 
 MASKED = "demo/examples/masked_form.html"
@@ -346,6 +351,36 @@ urlpatterns = [
     path(
         "tom-select-counted/",
         ExampleView.as_view(form_class=FieldworkForm, template_name=TOM_SELECT),
+    ),
+    path(
+        "toolbar-dropdown/",
+        ToolbarListExampleView.as_view(form_class=SiteToolbarForm),
+    ),
+    path(
+        "toolbar-dropdown-component/",
+        ToolbarListExampleView.as_view(
+            form_class=SiteComponentForm,
+            template_name="demo/examples/toolbar_component.html",
+        ),
+    ),
+    path(
+        "toolbar-dropdown-chosen/",
+        ToolbarListExampleView.as_view(
+            form_class=SiteToolbarForm,
+            preset={
+                "category": ["boreholes", "wells"],
+                "country": "DE",
+                "status": "published",
+                "measured_after": "2022-01-01",
+            },
+        ),
+    ),
+    path(
+        "toolbar-dropdown-error/",
+        ToolbarListExampleView.as_view(
+            form_class=SiteToolbarForm,
+            preset={"measured_after": "2025-01-01", "measured_before": "2024-01-01"},
+        ),
     ),
     path(
         "filter-toolbar/",

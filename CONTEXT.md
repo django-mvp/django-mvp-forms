@@ -430,6 +430,22 @@ _Avoid_: counter, character count, remaining text.
 The most characters a field takes, which is its `max_length` and nothing else.
 _Avoid_: maximum, cap, maxlength (that is the attribute that carries the limit).
 
+**Toolbar dropdown**:
+One filter in a row of filters, drawn as a button that opens a panel holding one
+or more of the form's fields. Distinct from a Tom Select control's dropdown, which
+is the list of options of one control. Drawn by the `ToolbarDropdown` layout
+object, or by the `<c-toolbar-dropdown>` component where there is no layout.
+_Avoid_: filter button, popover.
+
+**Panel**:
+What a toolbar dropdown's button opens: the fields, then Clear and Apply. A sheet
+across the foot of the screen on a phone.
+_Avoid_: popup, menu.
+
+**Set filter**:
+A toolbar dropdown holding at least one field drawn with a value that is not empty.
+_Avoid_: active filter, selected filter.
+
 ## Terms deliberately not used
 
 **Component**:

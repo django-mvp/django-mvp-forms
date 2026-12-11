@@ -45,7 +45,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 import mvp_forms
 from mvp_forms.choices import Choice, FormChoices, Modifiers
 from mvp_forms.layout import Fieldset as PanelFieldset
-from mvp_forms.layout import FormText, Join
+from mvp_forms.layout import FormText, Join, ToolbarDropdown
 from tests.forms import (
     ButtonedForm,
     CheckboxForm,
@@ -80,6 +80,7 @@ from tests.forms import (
     SelectsForm,
     StructureForm,
     TextInputsForm,
+    ToolbarForm,
     UncoveredWidgetsForm,
     UneditableFieldsForm,
     UnlabelledSelectsForm,
@@ -112,6 +113,18 @@ HELPER_CLASSES = {LABEL_CLASS, FIELD_CLASS, FORM_CLASS}
 MINE = frozenset({"mine"})
 # The class django-countries writes on the flag its widget draws.
 FLAG = frozenset({"country-select-flag"})
+# The classes the toolbar dropdown's own stylesheet styles, and the one a project may
+# style (ADR on the toolbar dropdown's classes).
+TOOLBAR_DROPDOWN = frozenset(
+    {
+        "mvp-toolbar-dropdown",
+        "mvp-toolbar-dropdown-panel",
+        "mvp-toolbar-dropdown-end",
+        "mvp-toolbar-dropdown-body",
+        "mvp-toolbar-dropdown-foot",
+        "toolbar-dropdown-chosen",
+    }
+)
 # Tailwind utilities the pack writes where daisyUI has no class for the job.
 # Each is named here so that adding one is a reviewed change.
 LAYOUT_UTILITIES = {
@@ -129,6 +142,34 @@ LAYOUT_UTILITIES = {
     "w-auto",
     "text-wrap",
     "ms-auto",
+    # The toolbar dropdown's panel, sheet grab handle and foot (ADR 0076): spacing,
+    # sizes, overflow and layout that no daisyUI class carries.
+    "flex-nowrap",
+    "mt-2",
+    "px-4",
+    "flex-auto",
+    "flex-none",
+    "overflow-visible",
+    "mx-auto",
+    "min-h-0",
+    "max-sm:min-h-11",
+    "fixed",
+    "pt-3",
+    "[&_fieldset:last-of-type]:mb-0",
+    "max-sm:px-5",
+    "whitespace-nowrap",
+    "h-1.5",
+    "py-2",
+    "max-sm:block",
+    "w-10",
+    "*:last:mb-0",
+    "open:flex",
+    "text-[.875rem]",
+    "rounded-[999px]",
+    "m-0",
+    "overflow-y-auto",
+    "py-3",
+    "border-t",
     # An image input's thumbnail, the band over a picker and the column beside it.
     # daisyUI's avatar has no class for any of them (ADR 0060).
     "absolute",
@@ -197,6 +238,10 @@ LAYOUT_UTILITIES = {
     "peer-focus-visible:outline-2",
     "size-[1cap]",
     "sr-only",
+    # A toolbar dropdown's button text, chevron and panel surface.
+    "font-normal",
+    "opacity-60",
+    "shadow-xl",
     "top-1/2",
     "w-[0.125em]",
     # A card whose input is disabled is faded and takes no pointer.
@@ -669,6 +714,21 @@ STATES = [
         partial(UnlabelledSelectsForm, layout=["plain", "single", "counted"]),
         NOTHING,
         id="selects with labels off",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        partial(ToolbarForm, layout=[ToolbarDropdown("status", "category")]),
+        TOOLBAR_DROPDOWN,
+        id="a toolbar dropdown",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: ToolbarForm(
+            {"status": "draft", "depth": "500"},
+            layout=[ToolbarDropdown("status"), ToolbarDropdown("depth", align="end")],
+        ),
+        TOOLBAR_DROPDOWN,
+        id="toolbar dropdowns, one set and one in error",
     ),
     pytest.param("{{ form|crispy }}", TextInputsForm, NOTHING, id="unbound"),
     pytest.param(
@@ -1266,6 +1326,7 @@ class TestDistributedFiles:
             "mvp_forms/partial-date.js",
             "mvp_forms/tomselect.css",
             "mvp_forms/tomselect.js",
+            "mvp_forms/toolbar-dropdown.css",
             "mvp_forms/vendor/tom-select/LICENSE",
             "mvp_forms/vendor/tom-select/README.md",
             "mvp_forms/vendor/tom-select/tom-select.complete.min.js",

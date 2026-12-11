@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-mvp-forms\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 12:24-0600\n"
+"POT-Creation-Date: 2026-12-10 15:11-0600\n"
 "PO-Revision-Date: 2026-10-03 18:41+0200\n"
 "Last-Translator: django-mvp-forms\n"
 "Language-Team: English\n"
@@ -128,6 +128,25 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
+#: templates/daisyui/layout/toolbar_dropdown.html:22
+msgid "has an error"
+msgstr ""
+
+#: templates/daisyui/layout/toolbar_dropdown.html:24
+#, python-format
+msgid "%(chosen)s chosen"
+msgid_plural "%(chosen)s chosen"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/daisyui/layout/toolbar_dropdown.html:52
+msgid "Clear"
+msgstr ""
+
+#: templates/daisyui/layout/toolbar_dropdown.html:53
+msgid "Apply"
+msgstr ""
+
 #: templates/mvp_forms/widgets/image.html:3
 #, python-format
 msgid "%(label)s: Change image"
@@ -170,76 +189,76 @@ msgstr ""
 msgid "This file cannot be shown as an image."
 msgstr ""
 
-#: templatetags/daisyui.py:38 widgets.py:976 widgets.py:977 widgets.py:1031
-#: widgets.py:1054
+#: templatetags/daisyui.py:44 widgets.py:977 widgets.py:978 widgets.py:1032
+#: widgets.py:1055
 msgid "Year"
 msgstr ""
 
-#: templatetags/daisyui.py:39 widgets.py:946 widgets.py:950
+#: templatetags/daisyui.py:45 widgets.py:947 widgets.py:951
 msgid "Month"
 msgstr ""
 
-#: templatetags/daisyui.py:40 widgets.py:957 widgets.py:961
+#: templatetags/daisyui.py:46 widgets.py:958 widgets.py:962
 msgid "Day"
 msgstr ""
 
-#: templatetags/daisyui.py:43
+#: templatetags/daisyui.py:49
 msgid "Date"
 msgstr ""
 
-#: templatetags/daisyui.py:43
+#: templatetags/daisyui.py:49
 msgid "Time"
 msgstr ""
 
-#: widgets.py:658
+#: widgets.py:659
 msgid "Latitude"
 msgstr ""
 
-#: widgets.py:659
+#: widgets.py:660
 msgid "Longitude"
 msgstr ""
 
-#: widgets.py:751
+#: widgets.py:752
 msgid "Min"
 msgstr ""
 
-#: widgets.py:751
+#: widgets.py:752
 msgid "Max"
 msgstr ""
 
-#: widgets.py:826 widgets.py:836
+#: widgets.py:827 widgets.py:837
 msgid "From"
 msgstr ""
 
-#: widgets.py:826 widgets.py:836
+#: widgets.py:827 widgets.py:837
 msgid "To"
 msgstr ""
 
-#: widgets.py:1189
+#: widgets.py:1218
 msgid "Nothing selected"
 msgstr ""
 
-#: widgets.py:1190
+#: widgets.py:1219
 msgid "selected"
 msgstr ""
 
-#: widgets.py:1250
+#: widgets.py:1279
 msgid "Other"
 msgstr ""
 
-#: widgets.py:1273
+#: widgets.py:1302
 msgid "Remove image"
 msgstr ""
 
-#: widgets.py:1274
+#: widgets.py:1303
 msgid "Current image"
 msgstr ""
 
-#: widgets.py:1514
+#: widgets.py:1546
 msgid "More options"
 msgstr ""
 
-#: widgets.py:1817
+#: widgets.py:1851
 #, python-format
 msgid "%(n)s character remaining"
 msgid_plural "%(n)s characters remaining"

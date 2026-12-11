@@ -35,7 +35,7 @@ from quantityfield.fields import QuantityFormField
 
 from mvp_forms.countries import CountrySelect, CountrySelectMultiple
 from mvp_forms.fields import PartialDateField
-from mvp_forms.layout import Join
+from mvp_forms.layout import Join, ToolbarDropdown
 from mvp_forms.widgets import (
     CardSelect,
     CardSelectMultiple,
@@ -503,6 +503,27 @@ class StructureForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper(self)
         self.helper.form_tag = False
+        self.helper.layout = Layout(*layout)
+
+
+class ToolbarForm(forms.Form):
+    status = forms.ChoiceField(
+        choices=[("", "Any"), ("draft", "Draft"), ("published", "Published")],
+        required=False,
+    )
+    category = forms.MultipleChoiceField(
+        choices=[("boreholes", "Boreholes"), ("mines", "Mines"), ("wells", "Wells")],
+        required=False,
+    )
+    period = forms.SplitDateTimeField(required=False)
+    depth = forms.IntegerField(required=False, max_value=100)
+    verified = forms.BooleanField(required=False)
+
+    def __init__(self, *args, layout=(), show_labels=True, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.form_show_labels = show_labels
         self.helper.layout = Layout(*layout)
 
 
@@ -1950,3 +1971,46 @@ class ConceptsForm(forms.Form):
         self.fields["rocks"].widget.vocabulary = ROCKS
         self.helper = FormHelper(self)
         self.helper.form_tag = False
+
+
+class ToolbarPageForm(forms.Form):
+    """A row of filters, each behind a toolbar dropdown, sent by GET."""
+
+    bound = forms.CharField(widget=forms.HiddenInput, initial="1", required=False)
+    kind = forms.ChoiceField(
+        choices=[("", "Any"), ("well", "Well"), ("mine", "Mine")], required=False
+    )
+    tags = forms.MultipleChoiceField(
+        choices=FRUIT,
+        widget=TomSelectMultiple(open_list=True),
+        required=False,
+    )
+    state = forms.ChoiceField(
+        choices=[("", "Any"), ("draft", "Draft"), ("live", "Live")],
+        widget=forms.RadioSelect,
+        required=False,
+    )
+    place = forms.ChoiceField(
+        choices=[("", ""), *CITIES], widget=TomSelect, required=False
+    )
+    depth_from = forms.IntegerField(required=False)
+    depth_to = forms.IntegerField(required=False)
+    keep = forms.CharField(widget=forms.HiddenInput, initial="3", required=False)
+    search = forms.CharField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_id = "page"
+        self.helper.form_method = "get"
+        self.helper.layout = Layout(
+            "bound",
+            "search",
+            ToolbarDropdown("kind"),
+            ToolbarDropdown("tags"),
+            ToolbarDropdown("state"),
+            ToolbarDropdown("place"),
+            ToolbarDropdown(
+                "depth_from", "depth_to", "keep", label="Depth", align="end"
+            ),
+        )

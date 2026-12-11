@@ -1,0 +1,12 @@
+{% extends "demo/examples/base.html" %}
+{% block example %}
+  {# Room under the row for an open panel, which a frame sized to the page would otherwise clip. #}
+  <div class="space-y-3" style="min-height: 24rem">
+    <form method="get" class="flex flex-wrap items-start gap-2">
+      <c-toolbar-dropdown :field="form.category" />
+      <c-toolbar-dropdown :field="form.status" />
+      <c-toolbar-dropdown :field="form.depth" size="sm" align="end" />
+    </form>
+    <p class="text-sm text-base-content/80" role="status">{{ sites|length }} of {{ total }} sites</p>
+  </div>
+{% endblock example %}

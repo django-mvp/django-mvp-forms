@@ -88,7 +88,10 @@ class TemplateSurface:
         self.withdrawn = set(withdrawn)
 
     def distributed(self) -> list[str]:
-        """Return the path of every template under the directory.
+        """Return the path of every template the pack distributes to be replaced.
+
+        The components under ``cotton/`` are documented with the component, not
+        listed with these templates, so they are left out.
 
         Returns:
             The paths, with forward slashes, in order.
@@ -96,6 +99,7 @@ class TemplateSurface:
         return sorted(
             path.relative_to(self.templates_directory).as_posix()
             for path in self.templates_directory.rglob("*.html")
+            if path.relative_to(self.templates_directory).parts[0] != "cotton"
         )
 
     def names_read(self, source: str) -> set[str]:

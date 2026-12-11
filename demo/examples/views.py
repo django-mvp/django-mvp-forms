@@ -67,3 +67,38 @@ class StoredFilesExampleView(ExampleView):
         if sent and self.request.method == "GET":
             kwargs["data"], kwargs["files"] = sent()
         return kwargs
+
+
+class ToolbarListExampleView(ExampleView):
+    """A list under a row of filters, bound to the query string as a list page is.
+
+    ``preset`` stands in for a query string when the address arrives with none,
+    so an example can open with filters already chosen.
+    """
+
+    template_name = "demo/examples/toolbar_list.html"
+    preset = None
+
+    def get_form_kwargs(self):
+        """Bind the form to the query string, or to the preset when there is none."""
+        kwargs = {"prefix": self.get_prefix(), "initial": self.get_initial()}
+        query = self.request.GET
+        if query:
+            kwargs["data"] = query
+        elif self.preset is not None:
+            from django.http import QueryDict
+
+            data = QueryDict(mutable=True)
+            for key, value in self.preset.items():
+                data.setlist(key, value if isinstance(value, list) else [value])
+            kwargs["data"] = data
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        """Add the sites the filters let through."""
+        from demo.examples.layout_objects.toolbar_dropdown import SITES, filter_sites
+
+        context = super().get_context_data(**kwargs)
+        context["sites"] = filter_sites(context["form"])
+        context["total"] = len(SITES)
+        return context
