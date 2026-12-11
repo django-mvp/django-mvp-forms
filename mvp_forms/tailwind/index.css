@@ -1,0 +1,17 @@
+/* django-mvp-forms' contribution to a project's Tailwind build.
+   Named by MvpFormsConfig.tailwind_css. */
+
+/* Every class written in the templates, template tags and widgets. Not the
+   vendored tom-select build. */
+@source "..";
+@source not "../static/mvp_forms/vendor";
+
+/* Classes built in Python from a colour or state, which no scan can see:
+   every colour a chosen pill, chip or card takes. */
+@source inline("peer-checked:{float-none,grid,ms-3,px-1,py-2,text-xs,w-auto}");
+@source inline("max-sm:{block,min-h-11,px-5}");
+@source inline("checked:{bg,border}-{neutral,primary,secondary,accent,info,success,warning,error}");
+@source inline("checked:text-{neutral,primary,secondary,accent,info,success,warning,error}-content");
+@source inline("has-checked:border-{neutral,primary,secondary,accent,info,success,warning,error}");
+@source inline("has-checked:bg-{neutral,primary,secondary,accent,info,success,warning,error}/10");
+@source inline("h-{11,12}");
