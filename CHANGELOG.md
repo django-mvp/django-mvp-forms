@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.11.4] - 2026-12-11
+
 ### Added
 
 - `ToolbarDropdown` in `mvp_forms.layout`: one or more fields behind a button that opens a panel, for a row of filters above a list. The button is named by the field's label, takes a size and an alignment, and is drawn as set, with a dot and the class `toolbar-dropdown-chosen`, when a value is chosen, or as in error when a field holds one. The package ships the stylesheet it needs, and a page links it once.
