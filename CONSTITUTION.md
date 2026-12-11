@@ -217,6 +217,9 @@ colour from the daisyUI theme. The pack links it after each such control it
 draws, and on no page without one. Each supported package has a stylesheet of
 its own. There is never one stylesheet for several packages.
 
+The package also names a Tailwind source file for a project's build, which lists
+classes and adds no rules of its own.
+
 The stylesheet shipped for django-tomselect styles the controls Tom Select
 builds. The package's own Tom Select widgets build the same controls and are
 drawn by that stylesheet. They get no stylesheet of their own.
