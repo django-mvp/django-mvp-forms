@@ -107,19 +107,9 @@ and then "2 selected", so a row of them can still be told apart once something i
 chosen. A Tom Select control, a counted one and a stock select are all drawn this
 way. A text input has no frame to show it in, so give it a placeholder.
 
-```{live-example} /examples/filter-toolbar/
-:title: Filters above a list of sites
-
-../../examples/custom_widgets/filter_toolbar.py
-```
-
-The same row with a value chosen in every filter:
-
-```{live-example} /examples/filter-toolbar-chosen/
-:title: Filters with values chosen
-
-../../examples/custom_widgets/filter_toolbar.py
-```
-
 Pressing the label opens the control. A screen reader hears the field's label
 as the control's name, chosen or not.
+
+To put a Tom Select filter in a toolbar, use the
+[toolbar dropdown](../crispy-forms/layout-objects/toolbar-dropdown.md), which
+keeps a row of filters compact.

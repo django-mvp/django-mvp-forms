@@ -26,10 +26,6 @@ from demo.examples.custom_widgets.choice_widgets import SmallForm as SmallChoice
 from demo.examples.custom_widgets.choice_widgets import StatesForm as ChoiceStatesForm
 from demo.examples.custom_widgets.counted_select import FieldworkForm
 from demo.examples.custom_widgets.dynamic_mask import PhoneForm as DynamicPhoneForm
-from demo.examples.custom_widgets.filter_toolbar import (
-    ChosenSiteFiltersForm,
-    SiteFiltersForm,
-)
 from demo.examples.custom_widgets.image_input import (
     HorizontalForm,
     MasksForm,
@@ -381,14 +377,6 @@ urlpatterns = [
             form_class=SiteToolbarForm,
             preset={"measured_after": "2025-01-01", "measured_before": "2024-01-01"},
         ),
-    ),
-    path(
-        "filter-toolbar/",
-        ExampleView.as_view(form_class=SiteFiltersForm, template_name=TOM_SELECT),
-    ),
-    path(
-        "filter-toolbar-chosen/",
-        ExampleView.as_view(form_class=ChosenSiteFiltersForm, template_name=TOM_SELECT),
     ),
     path("range-input/", ExampleView.as_view(form_class=SearchRangesForm)),
     path("range-input-small/", ExampleView.as_view(form_class=SmallRangesForm)),
