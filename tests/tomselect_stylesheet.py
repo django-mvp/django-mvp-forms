@@ -15,12 +15,25 @@ NAMED_EXCEPTIONS = frozenset(
     {
         '[id$="_sr_status"].visually-hidden',
         ".modal-box:has(.ts-wrapper.dropdown-active)",
+        ".mvp-toolbar-dropdown-body:has(.ts-wrapper.dropdown-active)",
+        ".mvp-toolbar-dropdown-body:has("
+        ".ts-wrapper.dropdown-active:not(select[data-open-list] + *))",
         ".overflow-x-auto:has(.ts-wrapper.dropdown-active)",
         ".select:has(> .ts-wrapper)",
         ".select:has(> .ts-wrapper.multi > .ts-control:not([data-count-text]))",
         ".select:has(> .ts-wrapper.dropdown-active)",
         ".select:has(> .ts-wrapper.disabled)",
         ".select > select.ts-hidden-accessible",
+        'form:has(> .fieldset > select[data-open-list="fill"])',
+        '.fieldset:has(> select[data-open-list="fill"])',
+        # The list of a control that stays open sits beside its select.
+        "select[data-open-list] ~ .ts-dropdown",
+        "select[data-open-list] ~ .ts-dropdown .ts-dropdown-content",
+        'select[data-open-list="fill"] ~ .ts-dropdown',
+        "select[data-open-list].select-error ~ .ts-dropdown",
+        "select[data-open-list] + .ts-wrapper",
+        "select[data-open-list] + .ts-wrapper:not(.focus) ~ .ts-dropdown "
+        ".active:not(.selected)",
     }
 )
 COLOUR_FUNCTION = re.compile(

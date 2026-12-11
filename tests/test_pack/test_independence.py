@@ -45,7 +45,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 import mvp_forms
 from mvp_forms.choices import Choice, FormChoices, Modifiers
 from mvp_forms.layout import Fieldset as PanelFieldset
-from mvp_forms.layout import FormText, Join
+from mvp_forms.layout import FormText, Join, ToolbarDropdown
 from tests.forms import (
     ButtonedForm,
     CheckboxForm,
@@ -80,6 +80,7 @@ from tests.forms import (
     SelectsForm,
     StructureForm,
     TextInputsForm,
+    ToolbarForm,
     UncoveredWidgetsForm,
     UneditableFieldsForm,
     UnlabelledSelectsForm,
@@ -88,6 +89,8 @@ from tests.forms import (
 
 PACKAGE = Path(mvp_forms.__file__).parent
 TEMPLATES = sorted((PACKAGE / "templates").rglob("*.html"))
+COTTON_COMPONENTS = PACKAGE / "templates" / "cotton"
+PLAIN_TEMPLATES = [path for path in TEMPLATES if COTTON_COMPONENTS not in path.parents]
 PACK_OWN_TEMPLATES = sorted((PACKAGE / "templates" / "daisyui").rglob("*.html"))
 SUPPORTED_PACKAGE_TEMPLATES = sorted(
     (PACKAGE / "templates" / "django_tomselect").rglob("*.html")
@@ -99,7 +102,6 @@ FORBIDDEN_MODULES = {
     "django_tomselect",
     "django_countries",
 }
-FORBIDDEN_LIBRARIES = {"cotton", "mvp"}
 # The one module that draws a supported package's fields and views may import it.
 SUPPORTED_PACKAGE_MODULES = {"countries.py": {"django_countries", "django_tomselect"}}
 
@@ -111,6 +113,18 @@ HELPER_CLASSES = {LABEL_CLASS, FIELD_CLASS, FORM_CLASS}
 MINE = frozenset({"mine"})
 # The class django-countries writes on the flag its widget draws.
 FLAG = frozenset({"country-select-flag"})
+# The classes the toolbar dropdown's own stylesheet styles, and the one a project may
+# style (ADR on the toolbar dropdown's classes).
+TOOLBAR_DROPDOWN = frozenset(
+    {
+        "mvp-toolbar-dropdown",
+        "mvp-toolbar-dropdown-panel",
+        "mvp-toolbar-dropdown-end",
+        "mvp-toolbar-dropdown-body",
+        "mvp-toolbar-dropdown-foot",
+        "toolbar-dropdown-chosen",
+    }
+)
 # Tailwind utilities the pack writes where daisyUI has no class for the job.
 # Each is named here so that adding one is a reviewed change.
 LAYOUT_UTILITIES = {
@@ -128,6 +142,34 @@ LAYOUT_UTILITIES = {
     "w-auto",
     "text-wrap",
     "ms-auto",
+    # The toolbar dropdown's panel, sheet grab handle and foot (ADR 0076): spacing,
+    # sizes, overflow and layout that no daisyUI class carries.
+    "flex-nowrap",
+    "mt-2",
+    "px-4",
+    "flex-auto",
+    "flex-none",
+    "overflow-visible",
+    "mx-auto",
+    "min-h-0",
+    "max-sm:min-h-11",
+    "fixed",
+    "pt-3",
+    "[&_fieldset:last-of-type]:mb-0",
+    "max-sm:px-5",
+    "whitespace-nowrap",
+    "h-1.5",
+    "py-2",
+    "max-sm:block",
+    "w-10",
+    "*:last:mb-0",
+    "open:flex",
+    "text-[.875rem]",
+    "rounded-[999px]",
+    "m-0",
+    "overflow-y-auto",
+    "py-3",
+    "border-t",
     # An image input's thumbnail, the band over a picker and the column beside it.
     # daisyUI's avatar has no class for any of them (ADR 0060).
     "absolute",
@@ -196,6 +238,10 @@ LAYOUT_UTILITIES = {
     "peer-focus-visible:outline-2",
     "size-[1cap]",
     "sr-only",
+    # A toolbar dropdown's button text, chevron and panel surface.
+    "font-normal",
+    "opacity-60",
+    "shadow-xl",
     "top-1/2",
     "w-[0.125em]",
     # A card whose input is disabled is faded and takes no pointer.
@@ -311,6 +357,14 @@ def imported_modules(path):
         elif isinstance(node, ast.ImportFrom) and node.level == 0:
             modules.add(node.module.split(".")[0])
     return modules
+
+
+def loaded_libraries(path):
+    return {
+        name
+        for libraries in re.findall(r"{%\s*load\s+([^%]+?)\s*%}", path.read_text())
+        for name in libraries.split()
+    }
 
 
 def structured(data=None):
@@ -660,6 +714,21 @@ STATES = [
         partial(UnlabelledSelectsForm, layout=["plain", "single", "counted"]),
         NOTHING,
         id="selects with labels off",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        partial(ToolbarForm, layout=[ToolbarDropdown("status", "category")]),
+        TOOLBAR_DROPDOWN,
+        id="a toolbar dropdown",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: ToolbarForm(
+            {"status": "draft", "depth": "500"},
+            layout=[ToolbarDropdown("status"), ToolbarDropdown("depth", align="end")],
+        ),
+        TOOLBAR_DROPDOWN,
+        id="toolbar dropdowns, one set and one in error",
     ),
     pytest.param("{{ form|crispy }}", TextInputsForm, NOTHING, id="unbound"),
     pytest.param(
@@ -1201,17 +1270,13 @@ class TestDistributedFiles:
         assert TEMPLATES
 
     @pytest.mark.parametrize("path", TEMPLATES, ids=lambda path: path.name)
-    def test_no_template_uses_cotton(self, path):
-        source = path.read_text()
+    def test_no_template_loads_django_mvp_tags(self, path):
+        assert not loaded_libraries(path) & {"mvp"}
 
-        loaded = {
-            name
-            for libraries in re.findall(r"{%\s*load\s+([^%]+?)\s*%}", source)
-            for name in libraries.split()
-        }
-
-        assert not re.search(r"<c-", source)
-        assert not loaded & FORBIDDEN_LIBRARIES
+    @pytest.mark.parametrize("path", PLAIN_TEMPLATES, ids=lambda path: path.name)
+    def test_no_template_outside_the_cotton_components_uses_cotton(self, path):
+        assert not re.search(r"<c-", path.read_text())
+        assert not loaded_libraries(path) & {"cotton"}
 
     def test_every_template_named_by_a_template_is_the_packs_own(self):
         named = [
@@ -1261,6 +1326,7 @@ class TestDistributedFiles:
             "mvp_forms/partial-date.js",
             "mvp_forms/tomselect.css",
             "mvp_forms/tomselect.js",
+            "mvp_forms/toolbar-dropdown.css",
             "mvp_forms/vendor/tom-select/LICENSE",
             "mvp_forms/vendor/tom-select/README.md",
             "mvp_forms/vendor/tom-select/tom-select.complete.min.js",

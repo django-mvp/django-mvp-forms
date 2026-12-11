@@ -1,0 +1,10 @@
+{# @description Fields behind a button, for a row of filters above a list: the button is named by the label, and the panel holds the fields with Clear and Apply. Draws what the ToolbarDropdown layout object draws, for bound fields in a template with no layout. #}
+{# @prop field:text | description:"One bound field, such as form.status. Pass it with a colon: :field=\"form.status\"." #}
+{# @prop fields:text | description:"A list or tuple of bound fields of one form, in place of field. Pass it with a colon." #}
+{# @prop label:text | description:"The button's text and the panel's name. The first field's label when left out." #}
+{# @prop size:select['xs','sm','md','lg','xl'] | description:"The button's size. The form's size when left out." #}
+{# @prop align:select['start','end'] | default:"start" | description:"The edge of the button the panel opens from." #}
+{# @prop id:text | description:"The panel's id. Built from the first field's name when left out." #}
+{% load daisyui %}
+<c-vars field="" fields="" label="" size="" align="start" id="" />
+{% daisyui_toolbar_dropdown field=field fields=fields label=label size=size align=align css_id=id %}

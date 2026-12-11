@@ -1084,7 +1084,15 @@ class TomSelect(forms.Select):
             "mvp_forms/tomselect.js",
         ]
 
-    def __init__(self, attrs=None, choices=(), *, placeholder=None, clear_button=None):
+    def __init__(
+        self,
+        attrs=None,
+        choices=(),
+        *,
+        placeholder=None,
+        clear_button=None,
+        open_list=None,
+    ):
         """Keep the settings that were stated.
 
         Args:
@@ -1093,6 +1101,9 @@ class TomSelect(forms.Select):
             placeholder: Text shown while the control holds no value. A lazy
                 translation is read when the select is drawn.
             clear_button: ``True`` to add a button that empties the control.
+            open_list: ``True`` to keep the list of options open under the
+                search box, at the height ``--open-list-height`` sets, or
+                ``"fill"`` for a list that takes the room there is.
 
         Raises:
             ValueError: A setting holds a value that cannot be right. The
@@ -1102,9 +1113,12 @@ class TomSelect(forms.Select):
             Check.text("placeholder", placeholder)
         if clear_button is not None:
             Check.one_of("clear_button", clear_button, (True, False))
+        if open_list is not None:
+            Check.one_of("open_list", open_list, (True, False, "fill"))
         super().__init__(attrs, choices)
         self.placeholder = placeholder
         self.clear_button = clear_button
+        self.open_list = open_list
 
     def control_settings(self):
         """Return the settings that were stated, under Tom Select's own names."""
@@ -1119,6 +1133,8 @@ class TomSelect(forms.Select):
         """Add the settings to the select's attributes."""
         attrs = super().build_attrs(base_attrs, extra_attrs)
         attrs["data-tom-select"] = json.dumps(self.control_settings())
+        if self.open_list:
+            attrs["data-open-list"] = "" if self.open_list is True else self.open_list
         return attrs
 
 
@@ -1143,6 +1159,7 @@ class TomSelectMultiple(TomSelect, forms.SelectMultiple):
         counted=None,
         none_text=None,
         count_text=None,
+        open_list=None,
     ):
         """Keep the settings that were stated.
 
@@ -1160,6 +1177,9 @@ class TomSelectMultiple(TomSelect, forms.SelectMultiple):
             none_text: What a counted control shows while it holds no value.
             count_text: What a counted control shows after the number of values
                 it holds.
+            open_list: ``True`` to keep the list of options open under the
+                search box, at the height ``--open-list-height`` sets, or
+                ``"fill"`` for a list that takes the room there is.
 
         Raises:
             ValueError: A setting holds a value that cannot be right. The
@@ -1186,7 +1206,11 @@ class TomSelectMultiple(TomSelect, forms.SelectMultiple):
             if not isinstance(text, Promise):
                 Check.text(option, text)
         super().__init__(
-            attrs, choices, placeholder=placeholder, clear_button=clear_button
+            attrs,
+            choices,
+            placeholder=placeholder,
+            clear_button=clear_button,
+            open_list=open_list,
         )
         self.remove_button = remove_button
         self.max_items = max_items

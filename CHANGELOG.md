@@ -22,6 +22,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.11.5] - 2026-12-11
+
+### Added
+
+- `MvpFormsConfig.tailwind_css` names `mvp_forms/tailwind/index.css`, a Tailwind source file that makes a project's build produce every class the package writes. A project built with django-mvp names the package to `mvp_tailwind`, and any other project imports the file from its own Tailwind build. It replaces pointing the build at the whole installed package.
+
+## [v0.11.4] - 2026-12-11
+
+### Added
+
+- `ToolbarDropdown` in `mvp_forms.layout`: one or more fields behind a button that opens a panel, for a row of filters above a list. The button is named by the field's label, takes a size and an alignment, and is drawn as set, with a dot and the class `toolbar-dropdown-chosen`, when a value is chosen, or as in error when a field holds one. The package ships the stylesheet it needs, and a page links it once.
+- `TomSelect` and `TomSelectMultiple` take `open_list`. `open_list=True` keeps the list of options open under the search box, at the height `--open-list-height` sets, and `open_list="fill"` makes the list take the room its container leaves. The style and script this took on a page now come with the widgets' own stylesheet and script, so a project writes nothing. A select already marked `data-open-list` works as before.
+- The `<c-toolbar-dropdown>` component for projects with django-cotton installed: it draws bound fields as a toolbar dropdown in a template with no `Layout`, and takes `field` or `fields`, `label`, `size`, `align` and `id`. A project without django-cotton uses `ToolbarDropdown`.
+
+### Changed
+
+- The package may now ship one stylesheet for its own interactive layout objects and components, only for what daisyUI's classes and Tailwind's documented utilities cannot express, such as anchor positioning, a width query or `::backdrop`. Its colours come from the daisyUI theme, it is linked after the first control it styles on a page and on no page without one, and its classes are named `mvp-…`. Any class a project may style is listed as public in the README. No stylesheet is added yet, and the pack still uses a daisyUI component wherever one does the job.
+- The package may now ship django-cotton components, under `mvp_forms/templates/cotton/`, for projects that have django-cotton installed. django-cotton is still not a dependency and the package never imports it, the pack's own templates stay plain Django templates, and every feature stays usable without Cotton through crispy-forms layout objects. Nothing changes for a project that does not use Cotton.
+
 ## [v0.11.3] - 2026-12-04
 
 ### Added

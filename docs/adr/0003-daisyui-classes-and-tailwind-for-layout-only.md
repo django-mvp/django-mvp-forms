@@ -1,13 +1,13 @@
 # ADR 0003 — daisyUI classes for every component, Tailwind utilities for layout only
 
-**Status:** accepted, extended by [ADR 0042](0042-one-optional-stylesheet-for-each-supported-package.md): a supported package's controls may have a stylesheet of their own
+**Status:** accepted, extended by [ADR 0042](0042-one-optional-stylesheet-for-each-supported-package.md): a supported package's controls may have a stylesheet of their own. Article XIV of the constitution also allows one stylesheet for the package's own interactive layout objects and components
 
 ## Decision
 
 Every input, button and component the pack draws is built from daisyUI's component classes and
 their modifiers. A plain Tailwind utility is allowed only for layout, and only where daisyUI has
-no component for the job, such as putting columns side by side. The package ships no stylesheet
-and defines no class of its own.
+no component for the job, such as putting columns side by side. The pack's templates need no stylesheet
+and define no class of their own.
 
 A test compares every class the pack writes with the class names in daisyUI's published CDN
 stylesheet, kept in `tests/data/daisyui-classes-5.0.txt` and

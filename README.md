@@ -33,6 +33,8 @@ It stays out of everything around the form. Form views, adding and removing form
 
 The pack's templates are plain Django templates. They do not use [django-cotton](https://github.com/wrabit/django-cotton) or daisy-cotton, so the pack works in any daisyUI project, with or without django-mvp. For the same reason this package does not depend on django-mvp. The dependency runs the other way.
 
+The package may also ship django-cotton components, for projects that have django-cotton installed. Cotton is never a dependency of the package and the package never imports it. Every feature stays usable without Cotton, through crispy-forms layout objects, and a component has no twin that works without it.
+
 Fields and widgets are collected as real projects need them. They are not planned ahead and do not appear on the roadmap, so the set grows unevenly and that is intended. The package is complete without any of them, and each one has to fit the pack without changing what the pack promises.
 
 Widgets from popular third-party Django packages may get templates here so they sit properly in a daisyUI form. Which packages are supported is the maintainers' call, and none of them becomes a dependency. A supported package whose controls are built by script, as django-tomselect's are, may also get one stylesheet, which the pack links after each such control it draws. The pack's own templates define no class and need no stylesheet, and there is never one stylesheet for several packages. The package also ships one script, for its input mask widgets, which a form names in its media. A project that uses none of those widgets never loads it, and the pack's own templates need no script.
@@ -57,14 +59,23 @@ INSTALLED_APPS = [
 ]
 ```
 
-The host project supplies daisyUI itself. The pack's templates are markup and need no stylesheet of ours; the package's one stylesheet, for Tom Select controls, comes with the media of the package's own Tom Select widgets and is linked after each of django-tomselect's controls the pack draws, as described under [django-tomselect](https://github.com/django-mvp/django-mvp-forms#django-tomselect). Pages that draw these forms must load daisyUI 5, from the minor release named in [Supported versions](https://github.com/django-mvp/django-mvp-forms#supported-versions) upward. Its CDN build needs no build step, so daisyUI's own CDN install in the page's `<head>` is enough:
+The host project supplies daisyUI itself. The pack's templates are markup and need no stylesheet of ours, and the package may ship one more stylesheet for its own interactive layout objects, whose classes are named `mvp-…` and listed in this README when a project may style them; the package's one stylesheet, for Tom Select controls, comes with the media of the package's own Tom Select widgets and is linked after each of django-tomselect's controls the pack draws, as described under [django-tomselect](https://github.com/django-mvp/django-mvp-forms#django-tomselect). Pages that draw these forms must load daisyUI 5, from the minor release named in [Supported versions](https://github.com/django-mvp/django-mvp-forms#supported-versions) upward. Its CDN build needs no build step, so daisyUI's own CDN install in the page's `<head>` is enough:
 
 ```html
 <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 ```
 
-A host project with its own Tailwind build has to make that build produce the classes the pack writes. Tailwind only generates a class it finds in the files it scans, so point it at the whole installed `mvp_forms` package: the classes are written in its templates and in its template tags.
+A host project with its own Tailwind build has to make that build produce the classes the pack writes. Tailwind only generates a class it finds in the files it scans, and the package ships `mvp_forms/tailwind/index.css`, a Tailwind source file that scans the installed `mvp_forms` package for them. `MvpFormsConfig.tailwind_css` names it. There are two ways to use it:
+
+- A project built with django-mvp names the package to django-mvp's `mvp_tailwind`, which finds the file through the app's `tailwind_css`.
+- Any other project imports the file from its own Tailwind entry stylesheet, with the path from that stylesheet to the installed package:
+
+```css
+@import "../.venv/lib/python3.12/site-packages/mvp_forms/tailwind/index.css";
+```
+
+The file lists classes and defines no rules of its own, and it carries no daisyUI or theme: your build supplies both.
 
 ## Supported versions
 
@@ -206,7 +217,7 @@ Read-only is the browser's and exists only on text inputs and textareas. Set `re
 
 ### Layout objects
 
-The layout objects of django-crispy-forms are drawn as daisyUI too, so a form with a `Layout` needs nothing more than the pack selected. Import the structural and button objects from `crispy_forms.layout`, as django-crispy-forms' documentation says. Import the rest from `mvp_forms.layout`: `TabHolder`, `Tab`, `Accordion`, `AccordionGroup`, `Modal`, `Alert`, `FormActions`, `StrictButton`, `InlineRadios`, `InlineCheckboxes`, `UneditableField` and `InlineField` are django-crispy-forms' own, passed through unchanged from its `crispy_forms.bootstrap` module, which is named for the framework its own templates were written for. This package adds its own as well: `Choice` (see "One field's own choice") and `Join` (see "Joined groups"), a `Fieldset` that takes everything django-crispy-forms' `Fieldset` takes and can also collapse and carry a description (see [Collapsible fieldsets and descriptions](https://github.com/django-mvp/django-mvp-forms#collapsible-fieldsets-and-descriptions)), and `FormText`, a passage of text about the form or a group of its fields (see [Form text](https://github.com/django-mvp/django-mvp-forms#form-text)). The structural and button objects are below:
+The layout objects of django-crispy-forms are drawn as daisyUI too, so a form with a `Layout` needs nothing more than the pack selected. Import the structural and button objects from `crispy_forms.layout`, as django-crispy-forms' documentation says. Import the rest from `mvp_forms.layout`: `TabHolder`, `Tab`, `Accordion`, `AccordionGroup`, `Modal`, `Alert`, `FormActions`, `StrictButton`, `InlineRadios`, `InlineCheckboxes`, `UneditableField` and `InlineField` are django-crispy-forms' own, passed through unchanged from its `crispy_forms.bootstrap` module, which is named for the framework its own templates were written for. This package adds its own as well: `Choice` (see "One field's own choice") and `Join` (see "Joined groups"), a `Fieldset` that takes everything django-crispy-forms' `Fieldset` takes and can also collapse and carry a description (see [Collapsible fieldsets and descriptions](https://github.com/django-mvp/django-mvp-forms#collapsible-fieldsets-and-descriptions)), `FormText`, a passage of text about the form or a group of its fields (see [Form text](https://github.com/django-mvp/django-mvp-forms#form-text)), and `ToolbarDropdown`, a button that opens a panel of fields, for a row of filters (see [Toolbar dropdown](https://github.com/django-mvp/django-mvp-forms#toolbar-dropdown)). The structural and button objects are below:
 
 ```python
 from crispy_forms.helper import FormHelper
@@ -269,7 +280,7 @@ layout = Layout(
 - A collapsible fieldset that holds a field in error, a hidden one included, is drawn open whatever `open` says, with an error mark beside its legend that assistive technology reads.
 - `open=True` on a fieldset that is not collapsible, and a collapsible fieldset with no legend, raise `ValueError` when the layout is built.
 
-The control is a checkbox, labelled by the legend, placed before it in the `<fieldset>`. Opening, closing and moving the legend are done by Tailwind utilities on the fieldset's parts, including the `peer-checked:` variant, so the page needs no script. A host project with its own Tailwind build gets them by scanning the package, as for every class the pack writes. The ids the fieldset writes start with its `css_id`, or else with its legend made into a slug, and with the form's prefix, so the forms of a formset do not share them.
+The control is a checkbox, labelled by the legend, placed before it in the `<fieldset>`. Opening, closing and moving the legend are done by Tailwind utilities on the fieldset's parts, including the `peer-checked:` variant, so the page needs no script. A host project with its own Tailwind build gets them through the package's Tailwind source file, as for every class the pack writes. The ids the fieldset writes start with its `css_id`, or else with its legend made into a slug, and with the form's prefix, so the forms of a formset do not share them.
 
 #### Form text
 
@@ -298,7 +309,57 @@ layout = Layout(
 - The text is rendered as a template against the page's context, as a `Fieldset` legend is. Markup you write in it is drawn, and markup in a context value is escaped. Text built from anything a person typed must be escaped before it goes in.
 - `css_id`, `css_class` and other keyword arguments are kept on the `<div>`, and your classes come after the pack's. `template=` draws it with a template of your own.
 - Form text is not tied to a field. It can sit above several, so assistive technology reads it in page order, like any paragraph. Text that belongs to one field is that field's `help_text`.
-- The sizes and the muted shade are Tailwind utilities, as daisyUI has no text component. A host project with its own Tailwind build gets them by scanning the package.
+- The sizes and the muted shade are Tailwind utilities, as daisyUI has no text component. A host project with its own Tailwind build gets them through the package's Tailwind source file.
+
+#### Toolbar dropdown
+
+`ToolbarDropdown` from `mvp_forms.layout` puts one or more fields behind a button, for a row of filters above a list. Closed, it is a button named by the field's label. Open, a panel under the button holds the fields drawn as they are anywhere else, with Clear and Apply at its foot.
+
+```python
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Layout
+from django import forms
+from mvp_forms.layout import ToolbarDropdown
+
+
+class SiteFilterForm(forms.Form):
+    category = forms.MultipleChoiceField(
+        choices=[("wells", "Wells"), ("mines", "Mines")], required=False
+    )
+    status = forms.ChoiceField(
+        choices=[("", "Any"), ("draft", "Draft"), ("published", "Published")],
+        required=False,
+    )
+    depth_from = forms.IntegerField(required=False)
+    depth_to = forms.IntegerField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_method = "get"
+        self.helper.layout = Layout(
+            ToolbarDropdown("category"),
+            ToolbarDropdown("status", align="end"),
+            ToolbarDropdown("depth_from", "depth_to", label="Depth", size="sm"),
+        )
+```
+
+- It takes the fields, or layout objects holding them, and these keyword arguments: `label`, `size`, `align`, `css_id`, `css_class` and `template`. Any other keyword argument is kept as an attribute of the element around the dropdown.
+- `label` names the button and the panel. With none, the first field's label does. A panel holding more than one field shows the label as its title.
+- `size` is the button's size, one daisyUI has for a button. With none, the size of a `Choice` around the dropdown is used, then the size stated for the form, then daisyUI's ordinary size. A size daisyUI does not have raises `InvalidChoice` naming it, when the dropdown is built and when it is drawn.
+- `align="end"` opens the panel from the button's end edge, for a button at the end of a row. `"start"`, the default, opens it from the start edge. Any other value raises `ValueError`, and so does a dropdown that holds no field.
+- `css_id` is the panel's id. With none, it is built from the form's prefix, the first field's name and `dropdown`, such as `status-dropdown`, so two dropdowns on a page never share one. `css_class` and the other keyword arguments go on the element around the button and the panel.
+- Every field in the panel is drawn with its label, help text and errors, even where the form hides labels in the row. The fields stay part of the form around the dropdown, so the form sends every filter in the row. A field the form does not have is passed by, as django-crispy-forms passes it in any layout object, and a dropdown holding none of the form's fields draws nothing.
+- A dropdown counts as set when any field in it is drawn with a value that is not empty, whether the value comes from the request or from the field's initial value. A multiple-choice field counts each value chosen, a field of several parts counts once when any part holds a value, a choice whose value is empty, such as "Any", does not count, and an initial value of `0` does. A yes/no field (`NullBooleanField`, which is what django-filter's `BooleanFilter` draws) counts when either answer is chosen, "No" as well as "Yes". A set button is drawn in daisyUI's active state with a dot on its corner, and carries the class `toolbar-dropdown-chosen`. Its width does not change. A screen reader hears how many values are chosen.
+- A dropdown holding a field with an error draws its button as daisyUI's error state, outlined with a red dot, marked `aria-invalid`, and never in the set state at once.
+- `toolbar-dropdown-chosen` is the one class on the button the package promises you and never styles, so a project can give a set filter a look of its own. Every other class the dropdown writes belongs to the package.
+- The panel is a popover, so it opens, closes on Escape and closes on a press outside it with no script.
+- Apply sends the form, with every filter in the row. Closing the panel with Escape or a press outside it sends the form too, once, when a field in the form holds something other than it held when the panel opened, and sends nothing when nothing changed. Clear empties the fields of its own panel, a Tom Select control's chosen values included, leaves every other dropdown as it is, and sends the form. Each press sends the form once, whether it was made with the keyboard or a pointer, and a pointer press acts as it goes down.
+- These behaviours are inline handlers on the panel and its two buttons, and the package writes no script file for them. Under a Content-Security-Policy that forbids inline handlers the panel still opens and closes, and Apply still sends the form. Closing with a change no longer sends it, Clear no longer empties anything, and a button no longer acts as the pointer goes down. A host project that wants them back allows inline handlers for its pages, with `script-src-attr 'unsafe-inline'` or with `'unsafe-inline'` in `script-src`, as it does for the modal and the alert below.
+- The panel is placed under its button with CSS anchor positioning, so it hangs under the button only in a browser that draws anchored popovers. In a browser that does not, it still opens, closes and sends the form as described, and the stylesheet does not say where it sits.
+- The first dropdown a page draws writes a link to the stylesheet `mvp_forms/toolbar-dropdown.css` straight after itself, and no other dropdown does, so a page needs nothing added and a page without a dropdown links nothing. The stylesheet takes every colour from the theme.
+- `template=` draws the dropdown with a template of your own, and a template at `daisyui/layout/toolbar_dropdown.html` in your project replaces the pack's for every dropdown.
+- In a template with no `Layout`, the `<c-toolbar-dropdown>` component draws the same dropdown for bound fields. It takes `field`, one bound field, or `fields`, a list or tuple of bound fields of one form, each passed with a colon (`<c-toolbar-dropdown :field="form.status" />`), and `label`, `size`, `align` and `id`, which mean what `label`, `size`, `align` and `css_id` mean above. It needs django-cotton installed in your project, which this package never requires. A project without it uses `ToolbarDropdown` in a `Layout`. With no bound field, a value that is not a bound field, or fields of more than one form, it raises an error that says what it needs. It adds no form of its own, and it links the stylesheet once for the page like the layout object does.
 
 Tabs are daisyUI's `tabs`. `TabHolder` and `Tab` come from `mvp_forms.layout`:
 
@@ -1318,6 +1379,7 @@ Two tags carry the form's size to the buttons the pack draws inside a container.
 | `daisyui/accordion-group.html` | An `AccordionGroup`: a collapsible `<details>` with its name as the summary, holding its fields. | `div`, `fields` | `TEMPLATES` |
 | `daisyui/layout/modal.html` | A `Modal`: a `<dialog>` with its title, its fields and a button that closes it, open when a field in it fails. The button carries the class `daisyui-size` where its size goes, which whatever draws around the modal replaces. | `fields`, `modal` | `TEMPLATES` |
 | `daisyui/layout/alert.html` | An `Alert`: its content in an element with `role="alert"`, and a button that dismisses it when it can be dismissed, sized by `{% daisyui_button_size %}`. | `alert`, `content`, `dismiss` | `TEMPLATES` |
+| `daisyui/layout/toolbar_dropdown.html` | A `ToolbarDropdown`: a button and the popover panel it opens, holding its fields with a Clear and an Apply button at its foot, and the link to the dropdown's stylesheet after the first one a page draws. | `align`, `attrs`, `chosen`, `css_class`, `fields`, `id`, `invalid`, `label`, `several`, `size`, `stylesheet` | `TEMPLATES` |
 | `daisyui/layout/multifield.html` | A `MultiField`: a fieldset with its label as the legend, holding its fields. | `fields_output`, `multifield` | `TEMPLATES` |
 | `daisyui/layout/buttonholder.html` | A `ButtonHolder`: a row holding its buttons. | `buttonholder`, `fields_output` | `TEMPLATES` |
 | `daisyui/layout/formactions.html` | `FormActions`: a row holding its buttons. | `fields_output`, `formactions` | `TEMPLATES` |
@@ -1387,7 +1449,7 @@ Every other tag and filter of the pack is internal: `daisyui_button_size`, `dais
 
 The pack draws the select widgets of [django-tomselect](https://github.com/OmenApps/django-tomselect) so that they sit in a daisyUI form as a stock select does. It covers the single and the multiple widget, over a model and over a list of choices: `TomSelectModelWidget`, `TomSelectModelMultipleWidget`, `TomSelectIterablesWidget` and `TomSelectIterablesMultipleWidget`, which `TomSelectModelChoiceField`, `TomSelectModelMultipleChoiceField`, `TomSelectChoiceField` and `TomSelectMultipleChoiceField` build. django-tomselect is not a dependency of the package and no module of the package imports it, so a project without it is drawn as before.
 
-`{{ form|crispy }}` and `{% crispy form %}` need nothing from you for these widgets. They write daisyUI's `select` class on the `<select>` with `w-full`, the size, the colour and the variant stated for the form or for the field, and `select-error` in place of the colour on a field in error, exactly as for a stock select. A disabled field carries the `disabled` attribute and its label is tied to the select. Tom Select copies the classes of the element it replaces to the wrapper it builds, so the wrapper is a daisyUI select, and the dropdown sits inside it and takes its size from it. The package ships one stylesheet, `mvp_forms/tomselect.css`, that draws Tom Select controls, whether django-tomselect builds them or this package's own [Tom Select widgets](https://github.com/django-mvp/django-mvp-forms#tom-select-widgets) do. It fits Tom Select's own parts, its tags, its dropdown and its clear button, inside them. Every colour, radius and size in it comes from the daisyUI theme, so a control follows the theme as a stock select does, and the stylesheet styles nothing outside a control. The pack writes a link to the stylesheet straight after each django-tomselect control it draws, after the markup django-tomselect writes, so a page that draws one loads it with nothing more from you. A browser fetches it once however many links a page holds. A select in error, one that carries `aria-invalid="true"`, has its control drawn in the theme's error colour, as `select-error` draws a stock select.
+`{{ form|crispy }}` and `{% crispy form %}` need nothing from you for these widgets. They write daisyUI's `select` class on the `<select>` with `w-full`, the size, the colour and the variant stated for the form or for the field, and `select-error` in place of the colour on a field in error, exactly as for a stock select. A disabled field carries the `disabled` attribute and its label is tied to the select. Tom Select copies the classes of the element it replaces to the wrapper it builds, so the wrapper is a daisyUI select, and the dropdown sits inside it and takes its size from it. The package ships one stylesheet, `mvp_forms/tomselect.css`, that draws Tom Select controls, whether django-tomselect builds them or this package's own [Tom Select widgets](https://github.com/django-mvp/django-mvp-forms#tom-select-widgets) do. It fits Tom Select's own parts, its tags, its dropdown and its clear button, inside them. Every colour, radius and size in it comes from the daisyUI theme, so a control follows the theme as a stock select does, and the stylesheet styles nothing outside a control, other than the list of a select marked `data-open-list`, which sits beside its select. The pack writes a link to the stylesheet straight after each django-tomselect control it draws, after the markup django-tomselect writes, so a page that draws one loads it with nothing more from you. A browser fetches it once however many links a page holds. A select in error, one that carries `aria-invalid="true"`, has its control drawn in the theme's error colour, as `select-error` draws a stock select.
 
 #### What to install and load
 
@@ -1600,6 +1662,7 @@ These settings change the control. Each is a keyword-only argument of the widget
 | --- | --- | --- |
 | `placeholder` | both | Text shown while the control holds no value. |
 | `clear_button` | both | `True` adds a button that empties the control. |
+| `open_list` | both | `True` keeps the list of options open under the search box, as [A list that stays open](https://github.com/django-mvp/django-mvp-forms#a-list-that-stays-open) describes. `"fill"` makes it take the room its container leaves. |
 | `remove_button` | `TomSelectMultiple` | `True` adds a button to each chosen value that removes that value alone. |
 | `max_items` | `TomSelectMultiple` | The largest number of values that can be chosen, a whole number above zero. |
 | `counted` | `TomSelectMultiple` | `True` shows how many values are chosen in place of the values, as [A counted control](https://github.com/django-mvp/django-mvp-forms#a-counted-control) describes. |
@@ -1665,6 +1728,19 @@ The setting turns on two of Tom Select's plugins, `checkbox_options` and `dropdo
 Each chosen value stays in the control, out of sight, so a screen reader is still told each one by name. Backspace in an empty search box removes the value chosen last, as it does in every Tom Select control.
 
 In a form that draws no labels, such as a row of filters above a list, a counted control would read only "2 selected". The pack draws the field's label inside its frame, so it reads "Category" and then "2 selected", in every state. Pressing the label opens the control, and the control is named by the label. A single control and a stock select are drawn the same way: see `form_show_labels` under [Template pack `daisyui`](#template-pack-daisyui).
+
+#### A list that stays open
+
+For a long list that people browse as much as they search, `open_list=True` keeps the list of options shown directly under the search box. Picking an option, or leaving the box, empties the search and shows the whole list again, and the list never takes focus as the page loads. The list is drawn as an input is drawn, with the input's border, corners and inset shadow, and in the error colour on a field in error. The widget writes the attribute `data-open-list` on the select, and the script and `mvp_forms/tomselect.css` do the rest, so the page writes nothing. A select you mark `data-open-list` through `attrs` is drawn the same way.
+
+The list is `14rem` high. Set `--open-list-height` to any length with a class or a `style` on the form or any element around the field, not on the select, since the list sits beside it. `open_list="fill"` makes the list take the height its container leaves, never less than `--open-list-height`, which then defaults to `8rem`: give the element around the form a height.
+
+```python
+organisation = forms.ChoiceField(
+    choices=ORGANISATIONS,
+    widget=TomSelect(placeholder="Search organisations", open_list=True),
+)
+```
 
 #### Groups and unavailable options
 
@@ -1853,7 +1929,7 @@ class AddressForm(forms.Form):
 
 Both are the pack's Tom Select widgets with the mixin `FlaggedOptions`, which writes each country's flag on its option, states the option and item templates and draws the empty option. List it before a Tom Select widget of your own to give that widget the same flags.
 
-A single control whose field holds no value starts holding no country. The widget draws an empty option first when the field has none, so the control never starts on the first country in the list. The widgets need django-countries and nothing else beyond what the pack's Tom Select widgets need, and the flag is the image django-countries serves for each country, so list `django_countries` in `INSTALLED_APPS`. The flag row uses Tailwind utilities written in the module, which your Tailwind build finds when it scans the installed package, as the installation section asks.
+A single control whose field holds no value starts holding no country. The widget draws an empty option first when the field has none, so the control never starts on the first country in the list. The widgets need django-countries and nothing else beyond what the pack's Tom Select widgets need, and the flag is the image django-countries serves for each country, so list `django_countries` in `INSTALLED_APPS`. The flag row uses Tailwind utilities written in the module, which your Tailwind build finds through the file the installation section names.
 
 #### Countries fetched as you type
 
@@ -2677,7 +2753,7 @@ class ProfileForm(forms.ModelForm):
 
 `height` and `aspect_ratio` are written into the thumbnail's own `style` attribute, as `height: calc(<height> * 1rem); aspect-ratio: calc(<aspect_ratio>)`, and the browser works out the width from the two. No class has to exist in your stylesheet for any size or shape.
 
-The mask classes daisyUI has today are written out in `mvp_forms/widgets.py`, so a Tailwind build that scans the package, as [Installation](#installation) asks, finds them. A name daisyUI adds later is drawn the same way, and works once your stylesheet has its class.
+The mask classes daisyUI has today are written out in `mvp_forms/widgets.py`, so a Tailwind build that imports the package's source file, as [Installation](#installation) describes, finds them. A name daisyUI adds later is drawn the same way, and works once your stylesheet has its class.
 
 #### What the person sees
 
@@ -2901,6 +2977,8 @@ uv sync
 uv run pytest
 uv run pre-commit install
 ```
+
+The test that builds `mvp_forms/tailwind/index.css` with Tailwind installs Tailwind from npm into a temporary directory, so it needs Node and a network connection. It is skipped where `npm` is not installed.
 
 ### Changing the support window
 

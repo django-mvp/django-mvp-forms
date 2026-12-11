@@ -6,8 +6,15 @@ for django-mvp projects.
 Rendering and inputs only: no models, no views, no URLs, no migrations. Form
 views, inline formsets and form page templates belong to django-mvp. The pack's
 templates are plain Django templates and never use django-cotton or
-daisy-cotton. django-mvp depends on this package, so this package must not
-depend on django-mvp at runtime.
+daisy-cotton. The package may also ship django-cotton components under
+`mvp_forms/templates/cotton/` for projects that have django-cotton installed:
+Cotton is never a runtime dependency, and every feature stays usable without it
+through crispy-forms layout objects. The package may ship one stylesheet for its
+own interactive layout objects, only for what daisyUI's classes and Tailwind's
+documented utilities cannot express, with every colour from the daisyUI theme, its
+classes named `mvp-…`, and any class a project may style listed as public.
+django-mvp depends on this package, so this
+package must not depend on django-mvp at runtime.
 
 ## Stack and commands
 

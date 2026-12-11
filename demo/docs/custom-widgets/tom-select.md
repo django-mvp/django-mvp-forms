@@ -28,6 +28,7 @@ the swap, so it looks and works as it does on a page loaded in full.
 | `placeholder` | Both | Text shown while nothing is chosen. |
 | `clear_button` | Both | `True` adds a button that clears the control. |
 | `remove_button` | `TomSelectMultiple` | `True` adds a button to each chosen value. |
+| `open_list` | Both | `True` keeps the list under the box, `"fill"` makes it fill its container. |
 | `max_items` | `TomSelectMultiple` | The most values that can be chosen. |
 | `counted` | `TomSelectMultiple` | `True` shows a count in place of the chosen values. |
 | `none_text` | `TomSelectMultiple` | What a counted control shows while nothing is chosen. |
@@ -59,22 +60,20 @@ removes the value chosen last, as it does in any Tom Select control.
 
 For a long list that people browse as much as they search, such as choosing an
 organisation, the options can sit under the search box and stay there. Picking
-one leaves the list where it is. This is Tom Select's own
-[remote data example](https://tom-select.js.org/examples/remote/), and the
-widget needs no option for it. It takes two things on the page.
+one leaves the list where it is. Pass `open_list=True` to either widget. This is
+Tom Select's own
+[remote data example](https://tom-select.js.org/examples/remote/), and the page
+needs no code for it.
 
-1. Mark the select with an attribute of your own, through `attrs`. The example
-   uses `data-open-list`. The widget passes it through and reads nothing from it.
-2. Listen for `mvp-forms:tomselect`, which the select sends once its control has
-   started, carrying the Tom Select instance in `event.detail.tomselect`. For a
-   marked select, move the instance's `dropdown` to sit directly after its
-   `wrapper`, and wrap its `close()` so the list is drawn again and shown each
-   time it would be hidden.
-
-A few lines of CSS take the list out of its floating position and draw it as an
-input is drawn: the input's border, corners and shadow, the error colour on a
-field in error, and no arrow on the box. The same CSS gives the list a height of
+The list is drawn as an input is drawn: the input's border, corners and shadow,
+the error colour on a field in error, and no arrow on the box. It has a height of
 its own, so it keeps its size when a search finds nothing.
+
+```{live-example} /examples/tom-select-open-list/
+:title: A list that stays open
+
+../../examples/custom_widgets/tom_select_open_list.py
+```
 
 ### The height of the list
 
@@ -83,18 +82,10 @@ a class or a `style` on the form or on any element around the field, not on the
 select, since the list sits beside the select and not inside it. Without it the
 list is `14rem` high.
 
-For a list that takes the room there is, mark the select `data-open-list="fill"`
-and give the element around the form a height, from a class, a style or the
-page's layout. The form fills that element and the list fills what the other
-fields leave, never less than `--open-list-height`, which then defaults to
-`8rem`.
-
-```{live-example} /examples/tom-select-open-list/
-:title: A list that stays open
-
-../../examples/custom_widgets/tom_select_open_list.py
-../../templates/demo/examples/tom_select_open_list.html
-```
+For a list that takes the room there is, pass `open_list="fill"` and give the
+element around the form a height, from a class, a style or the page's layout. The
+form fills that element and the list fills what the other fields leave, never
+less than `--open-list-height`, which then defaults to `8rem`.
 
 The same list in a container of a fixed height, filling it:
 
@@ -105,14 +96,8 @@ The same list in a container of a fixed height, filling it:
 ../../templates/demo/examples/tom_select_open_list_fill.html
 ```
 
-Tom Select's own version names a `dropdownParent` and a `no_close` plugin when
-it starts the control. The widget starts the control itself and passes it only
-`placeholder`, `maxItems` and the plugins it names, so the same is reached
-through the instance. Wrap `close()` rather than replacing it with a function
-that does nothing: closing is also when Tom Select empties the search after a
-pick and lets go of the box's focus. Draw the list at first with
-`refreshOptions(false)` rather than `open()`, which moves focus into the box as
-the page loads.
+A select marked `data-open-list` through `attrs`, bare or with `fill`, is drawn
+the same way. The widget writes that attribute for `open_list`.
 
 ## In a row of filters
 
@@ -122,19 +107,9 @@ and then "2 selected", so a row of them can still be told apart once something i
 chosen. A Tom Select control, a counted one and a stock select are all drawn this
 way. A text input has no frame to show it in, so give it a placeholder.
 
-```{live-example} /examples/filter-toolbar/
-:title: Filters above a list of sites
-
-../../examples/custom_widgets/filter_toolbar.py
-```
-
-The same row with a value chosen in every filter:
-
-```{live-example} /examples/filter-toolbar-chosen/
-:title: Filters with values chosen
-
-../../examples/custom_widgets/filter_toolbar.py
-```
-
 Pressing the label opens the control. A screen reader hears the field's label
 as the control's name, chosen or not.
+
+To put a Tom Select filter in a toolbar, use the
+[toolbar dropdown](../crispy-forms/layout-objects/toolbar-dropdown.md), which
+keeps a row of filters compact.

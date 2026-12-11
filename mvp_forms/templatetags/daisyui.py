@@ -7,6 +7,9 @@ from collections.abc import Callable
 from html import unescape
 from typing import Any, cast
 
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Layout
+from crispy_forms.utils import TEMPLATE_PACK
 from django import forms, template
 from django.forms.boundfield import BoundField
 from django.forms.formsets import BaseFormSet
@@ -30,7 +33,7 @@ from mvp_forms.choices import (
     write_size,
 )
 from mvp_forms.deprecation import host_template, retiring_layout_object
-from mvp_forms.layout import InvalidMember, Join
+from mvp_forms.layout import InvalidMember, Join, ToolbarDropdown
 from mvp_forms.widgets import (
     TOM_SELECT_STYLESHEET,
     ChoiceLayout,
@@ -1668,6 +1671,61 @@ def daisyui_layout_object(context: Context, layout_object: Any) -> SafeString:
                 context.get("form"), context, template_pack=context["template_pack"]
             )
         )
+
+
+@register.simple_tag(takes_context=True)
+def daisyui_toolbar_dropdown(
+    context: Context,
+    field: Any = None,
+    fields: Any = None,
+    label: str = "",
+    size: str = "",
+    align: str = "start",
+    css_id: str = "",
+) -> SafeString:
+    """Draw bound fields as a toolbar dropdown, in a template with no layout.
+
+    Used by the ``toolbar-dropdown`` component. The dropdown is drawn through the
+    layout machinery, which django-crispy-forms needs to draw a field, and its
+    fields have the template pack's defaults because the component's context holds
+    none of the page's crispy variables.
+
+    Args:
+        context: The template context.
+        field: One bound field.
+        fields: A list or tuple of bound fields of one form, in place of ``field``.
+        label: The button's text and the panel's name. The first field's label
+            when empty.
+        size: The button's size. The form's when empty.
+        align: ``"start"`` or ``"end"``.
+        css_id: The panel's id. Built from the first field when empty.
+
+    Returns:
+        The markup of the dropdown.
+
+    Raises:
+        ValueError: There is no bound field, a value is not a bound field, the
+            fields belong to more than one form, or ``align`` is neither
+            ``"start"`` nor ``"end"``.
+        InvalidChoice: The size is not one daisyUI has for a button.
+    """
+    held = [field] if field not in (None, "") else list(fields or ())
+    needs = "<c-toolbar-dropdown> needs field or fields: bound fields of one form"
+    if not held or not all(isinstance(each, BoundField) for each in held):
+        raise ValueError(f"{needs}, such as form.status")
+    if len({id(each.form) for each in held}) > 1:
+        raise ValueError(f"{needs}, but it was given fields of more than one form")
+    form = held[0].form
+    dropdown = ToolbarDropdown(
+        *[each.name for each in held],
+        label=label or None,
+        size=size or None,
+        align=align or "start",
+        css_id=css_id or None,
+    )
+    helper = FormHelper()
+    helper.layout = Layout(dropdown)
+    return SafeString(helper.render_layout(form, context, TEMPLATE_PACK))
 
 
 class FormsetTable:

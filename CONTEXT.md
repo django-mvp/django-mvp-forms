@@ -39,7 +39,9 @@ A third-party Django package whose widgets the pack undertakes to draw well in a
 daisyUI form. Its templates, if the pack has any, are listed in the template
 list's second table. A supported package whose controls are built by script gets
 at most one stylesheet, which the pack links after each such control it draws, and
-never shares it with another package. The stylesheet for Tom Select controls also
+never shares it with another package. The package's own interactive layout
+objects and components may have one stylesheet of the package's own, whose classes
+are named `mvp-…`. The stylesheet for Tom Select controls also
 arrives with the media of the package's own Tom Select widgets, which bring Tom
 Select with them. django-tomselect is the first, django-countries the second and
 django-controlled-vocabularies the third. A supported package is never a required dependency. An extra may name the
@@ -428,12 +430,29 @@ _Avoid_: counter, character count, remaining text.
 The most characters a field takes, which is its `max_length` and nothing else.
 _Avoid_: maximum, cap, maxlength (that is the attribute that carries the limit).
 
+**Toolbar dropdown**:
+One filter in a row of filters, drawn as a button that opens a panel holding one
+or more of the form's fields. Distinct from a Tom Select control's dropdown, which
+is the list of options of one control. Drawn by the `ToolbarDropdown` layout
+object, or by the `<c-toolbar-dropdown>` component where there is no layout.
+_Avoid_: filter button, popover.
+
+**Panel**:
+What a toolbar dropdown's button opens: the fields, then Clear and Apply. A sheet
+across the foot of the screen on a phone.
+_Avoid_: popup, menu.
+
+**Set filter**:
+A toolbar dropdown holding at least one field drawn with a value that is not empty.
+_Avoid_: active filter, selected filter.
+
 ## Terms deliberately not used
 
 **Component**:
-In django-mvp this means a django-cotton component placed with a `<c-...>` tag.
-This package ships none, and its templates must not use any, so calling a
-widget or a layout object a component implies a dependency that is ruled out.
+A django-cotton component placed with a `<c-...>` tag. The package may ship them
+under `mvp_forms/templates/cotton/`, for projects that have django-cotton
+installed, but never as the only way to use a feature. A widget or a layout
+object is not a component, and the pack's own templates use none.
 
 **Form view**:
 A real thing, but django-mvp's. An issue here that needs this word is probably

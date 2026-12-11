@@ -161,7 +161,10 @@ warning before it is removed, and the CHANGELOG says what replaces it.
 
 The public API includes the markup contract: the template pack's name, the
 template paths a host project can override, and the names of the fields and
-widgets. Class names inside the rendered markup are not part of it.
+widgets. Class names inside the rendered markup are not part of it, except a
+class of the package's own stylesheet (Article XIV) that a project may style.
+Each such class is listed as public, in the README, and follows the same
+deprecation rule.
 
 ### Article XII — Scope
 
@@ -173,11 +176,18 @@ of a supported package, which the host project routes itself.
 Form views, inline formset handling and form page templates are django-mvp's.
 A change that needs one of them belongs there, however small.
 
-### Article XIII — Plain templates, no dependency on django-mvp
+### Article XIII — Plain templates, optional Cotton components, no dependency on django-mvp
 
-Every template this package distributes is a plain Django template. None may
-use django-cotton or daisy-cotton, whether by tag, by include or by template
+The crispy-forms template pack's own templates are plain Django templates. None
+may use django-cotton or daisy-cotton, whether by tag, by include or by template
 inheritance, so the pack works in any daisyUI project.
+
+The package may also ship django-cotton components, under
+`mvp_forms/templates/cotton/`, for projects that have django-cotton installed.
+django-cotton never becomes a runtime dependency and no module of the package
+imports it. Every feature stays usable without Cotton, through crispy-forms
+layout objects. Not every feature needs a component, and a component needs no
+twin that works without Cotton.
 
 django-mvp depends on this package for its form rendering. This package
 therefore never depends on django-mvp at runtime and never imports from it.
@@ -191,6 +201,14 @@ utilities as documented. The pack's own templates need no stylesheet and
 define no classes of their own. Where daisyUI has a component for the job, the
 pack uses it rather than assembling a look-alike from utilities.
 
+The package may ship one stylesheet for its own interactive layout objects and
+components, only for what daisyUI's component classes and Tailwind's documented
+utilities cannot express: anchor positioning, a width query, `::backdrop`. It
+takes every colour from the daisyUI theme. The pack links it after the first
+control it styles on a page, and on no page without one. The classes it defines
+are named for the package, each beginning `mvp-`. Where daisyUI has a component
+for the job, the pack still uses it, and the stylesheet never restyles one.
+
 A supported third-party package may build its controls in the browser, under
 class names of its own, where no template of the pack's can reach them. For
 such a package, and for no other reason, this package may ship one
@@ -198,6 +216,9 @@ stylesheet. It styles that package's controls and nothing else and takes every
 colour from the daisyUI theme. The pack links it after each such control it
 draws, and on no page without one. Each supported package has a stylesheet of
 its own. There is never one stylesheet for several packages.
+
+The package also names a Tailwind source file for a project's build, which lists
+classes and adds no rules of its own.
 
 The stylesheet shipped for django-tomselect styles the controls Tom Select
 builds. The package's own Tom Select widgets build the same controls and are
@@ -246,4 +267,4 @@ Read at planning and at review; applies to every change.
 
 ---
 
-**Version**: 2.6.0 | **Ratified**: 2026-10-03 | **Last Amended**: 2026-12-03
+**Version**: 2.8.0 | **Ratified**: 2026-10-03 | **Last Amended**: 2026-12-10

@@ -1,0 +1,15 @@
+/*
+ * The rules a toolbar dropdown needs that no daisyUI class or utility carries:
+ * placing a popover against its button and turning it into a sheet on a phone.
+ * Every colour is a theme variable.
+ */
+@media (width >= 40rem) {
+  .mvp-toolbar-dropdown-panel { inset: auto; width: 20rem; max-height: 70vh; margin-top: .25rem; border-radius: var(--radius-box);
+    position-area: bottom span-right; position-try-fallbacks: flip-inline, flip-block; }
+  .mvp-toolbar-dropdown-end { position-area: bottom span-left; }
+}
+@media not (width >= 40rem) {
+  .mvp-toolbar-dropdown-panel { --mvp-toolbar-dropdown-list-room: min(18rem, 60dvh); inset: auto 0 0 0; width: auto; max-width: none; max-height: 85dvh;
+    border-radius: var(--radius-box) var(--radius-box) 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .mvp-toolbar-dropdown-panel::backdrop { background: color-mix(in oklab, var(--color-neutral) 40%, transparent); }
+}

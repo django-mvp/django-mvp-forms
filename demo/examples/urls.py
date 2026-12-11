@@ -26,10 +26,6 @@ from demo.examples.custom_widgets.choice_widgets import SmallForm as SmallChoice
 from demo.examples.custom_widgets.choice_widgets import StatesForm as ChoiceStatesForm
 from demo.examples.custom_widgets.counted_select import FieldworkForm
 from demo.examples.custom_widgets.dynamic_mask import PhoneForm as DynamicPhoneForm
-from demo.examples.custom_widgets.filter_toolbar import (
-    ChosenSiteFiltersForm,
-    SiteFiltersForm,
-)
 from demo.examples.custom_widgets.image_input import (
     HorizontalForm,
     MasksForm,
@@ -91,6 +87,10 @@ from demo.examples.layout_objects.modal import AddressForm as ModalForm
 from demo.examples.layout_objects.multi_widget_field import EventForm
 from demo.examples.layout_objects.rows_columns import DetailsForm
 from demo.examples.layout_objects.tabs import ProfileForm
+from demo.examples.layout_objects.toolbar_dropdown import (
+    SiteComponentForm,
+    SiteToolbarForm,
+)
 from demo.examples.modifiers.attached_text import PriceForm
 from demo.examples.modifiers.colour import ColouredForm
 from demo.examples.modifiers.field_with_buttons import SearchForm
@@ -125,6 +125,7 @@ from demo.examples.views import (
     ExampleView,
     FormsetExampleView,
     StoredFilesExampleView,
+    ToolbarListExampleView,
 )
 
 MASKED = "demo/examples/masked_form.html"
@@ -348,12 +349,34 @@ urlpatterns = [
         ExampleView.as_view(form_class=FieldworkForm, template_name=TOM_SELECT),
     ),
     path(
-        "filter-toolbar/",
-        ExampleView.as_view(form_class=SiteFiltersForm, template_name=TOM_SELECT),
+        "toolbar-dropdown/",
+        ToolbarListExampleView.as_view(form_class=SiteToolbarForm),
     ),
     path(
-        "filter-toolbar-chosen/",
-        ExampleView.as_view(form_class=ChosenSiteFiltersForm, template_name=TOM_SELECT),
+        "toolbar-dropdown-component/",
+        ToolbarListExampleView.as_view(
+            form_class=SiteComponentForm,
+            template_name="demo/examples/toolbar_component.html",
+        ),
+    ),
+    path(
+        "toolbar-dropdown-chosen/",
+        ToolbarListExampleView.as_view(
+            form_class=SiteToolbarForm,
+            preset={
+                "category": ["boreholes", "wells"],
+                "country": "DE",
+                "status": "published",
+                "measured_after": "2022-01-01",
+            },
+        ),
+    ),
+    path(
+        "toolbar-dropdown-error/",
+        ToolbarListExampleView.as_view(
+            form_class=SiteToolbarForm,
+            preset={"measured_after": "2025-01-01", "measured_before": "2024-01-01"},
+        ),
     ),
     path("range-input/", ExampleView.as_view(form_class=SearchRangesForm)),
     path("range-input-small/", ExampleView.as_view(form_class=SmallRangesForm)),

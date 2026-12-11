@@ -642,11 +642,21 @@ html:root [id$="_sr_status"].visually-hidden {
 }
 
 /* Where the control is used. An open dropdown has to leave a box that would
-   otherwise scroll it: daisyUI's modal box and the scroller around a table. */
+   otherwise scroll it: daisyUI's modal box, the body of a toolbar dropdown's
+   panel and the scroller around a table. */
 
 .modal-box:has(.ts-wrapper.dropdown-active),
+.mvp-toolbar-dropdown-body:has(.ts-wrapper.dropdown-active),
 .overflow-x-auto:has(.ts-wrapper.dropdown-active) {
   overflow: visible;
+}
+
+/* A toolbar dropdown's panel may be a sheet across the foot of the screen, and
+   a list that floats under its control would then hang below the screen. The
+   panel states the room a list needs, as --mvp-toolbar-dropdown-list-room, and
+   the body keeps it while a list is open, so the sheet grows to hold the list. */
+.mvp-toolbar-dropdown-body:has(.ts-wrapper.dropdown-active:not(select[data-open-list] + *)) {
+  padding-bottom: var(--mvp-toolbar-dropdown-list-room, 0);
 }
 
 /* In a sheet's body the list is laid out as the sheet's other rows are: it
@@ -669,4 +679,66 @@ html:root .ts-dropdown:is([data-mvp-sheet-body] *) .no-more-results,
 html:root .ts-dropdown:is([data-mvp-sheet-body] *) .loading-more-results,
 html:root .ts-dropdown:is([data-mvp-sheet-body] *) .optgroup-header {
   border-radius: 0;
+}
+
+/* A list that stays open: the widgets' open_list option marks the select with
+   data-open-list, and the script moves the list under the box. */
+/* The list is drawn in the flow of the page, directly under the box, as an
+   input is drawn: the input's border, corners and inset shadow, and no
+   shadow beneath it. */
+html:root select[data-open-list] ~ .ts-dropdown {
+  --input-color: color-mix(in oklab, var(--color-base-content) 20%, transparent);
+  position: static;
+  inset: auto;
+  width: auto;
+  margin: 0.5rem 0 0;
+  border: var(--border) solid var(--input-color);
+  border-radius: var(--radius-field);
+  box-shadow:
+    0 1px color-mix(in oklab, var(--input-color) calc(var(--depth) * 10%), transparent) inset,
+    0 -1px oklch(100% 0 0 / calc(var(--depth) * 0.1)) inset;
+}
+/* The list has a height of its own, so it keeps its size when a search finds
+   nothing. --open-list-height sets it: any length, set by a class or a style on
+   the form or any element around the field, as the list is not inside the
+   select. */
+html:root select[data-open-list] ~ .ts-dropdown {
+  height: var(--open-list-height, 14rem);
+}
+html:root select[data-open-list] ~ .ts-dropdown .ts-dropdown-content {
+  height: 100%;
+  max-height: none;
+}
+/* data-open-list="fill" takes the height there is instead: the form fills
+   its container, and the list fills what the other fields leave. The
+   container needs a height, from a class, a style or the page's layout.
+   --open-list-height is then the least the list is drawn at. */
+html:root form:has(> .fieldset > select[data-open-list="fill"]) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+html:root .fieldset:has(> select[data-open-list="fill"]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+html:root select[data-open-list="fill"] ~ .ts-dropdown {
+  flex: 1 1 0;
+  height: auto;
+  min-height: var(--open-list-height, 8rem);
+}
+/* A field in error frames its list in the error colour, as it frames its box. */
+html:root select[data-open-list].select-error ~ .ts-dropdown {
+  --input-color: var(--color-error);
+}
+/* The list never opens or closes, so the box has no arrow. */
+html:root select[data-open-list] + .ts-wrapper {
+  background-image: none;
+}
+/* An option is marked for the keyboard only while the box has focus. */
+html:root select[data-open-list] + .ts-wrapper:not(.focus) ~ .ts-dropdown .active:not(.selected) {
+  background: transparent;
+  color: inherit;
 }
