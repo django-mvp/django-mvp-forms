@@ -33,7 +33,7 @@ from mvp_forms.choices import (
     write_size,
 )
 from mvp_forms.deprecation import host_template, retiring_layout_object
-from mvp_forms.layout import InvalidMember, Join, ToolbarDropdown
+from mvp_forms.layout import InvalidMember, Join, ToolbarDropdown, ToolbarInline
 from mvp_forms.widgets import (
     TOM_SELECT_STYLESHEET,
     ChoiceLayout,
@@ -86,6 +86,8 @@ class FieldInput:
             named by an ``aria-label``.
         show_errors: Whether the form draws errors. Without them the input has
             no error modifier and no description naming the error element.
+        show_help: Whether the field's help text is drawn. Without it the input
+            has no description naming the help text.
         choices: The form's statement of size, colour, variant and label, if any.
         placed: The ``Choice`` of a layout around the field, if any. It wins
             over the form's statement for this field, and the field's entry in
@@ -209,8 +211,10 @@ class FieldInput:
         disabled: bool = False,
         unlabelled: bool = False,
         member: bool = False,
+        show_help: bool = True,
     ) -> None:
         self.field = field
+        self.show_help = show_help
         self.choices = choices or FormChoices()
         self.own = self.own_choice(self.choices, placed)
         # A hidden field is drawn as it is, so nothing stated reaches it.
@@ -1053,7 +1057,21 @@ class FieldInput:
             attrs["aria-label"] = self.label_text
         if self.hides_error_element and self.description:
             attrs["aria-describedby"] = self.description
+        if self.hides_help and self.error_description:
+            attrs["aria-describedby"] = self.error_description
         return attrs
+
+    @property
+    def hides_help(self) -> bool:
+        """Whether the field has help text that this render does not draw."""
+        return not self.show_help and bool(self.field.help_text)
+
+    @property
+    def error_description(self) -> str:
+        """The id of the error element, or an empty string when none is drawn."""
+        if self.show_errors and self.field.errors and self.field.auto_id:
+            return f"{self.field.auto_id}_error"
+        return ""
 
     @property
     def label_text(self) -> str:
@@ -1142,7 +1160,7 @@ class FieldInput:
     @property
     def description(self) -> str:
         """The id of the help text, or an empty string when none is drawn."""
-        if self.field.help_text and self.field.auto_id:
+        if self.show_help and self.field.help_text and self.field.auto_id:
             return f"{self.field.auto_id}_helptext"
         return ""
 
@@ -1153,8 +1171,8 @@ class FieldInput:
         Names the help text, then the error element, for whichever is drawn.
         """
         ids = [self.description] if self.description else []
-        if self.show_errors and self.field.errors and self.field.auto_id:
-            ids.append(f"{self.field.auto_id}_error")
+        if self.error_description:
+            ids.append(self.error_description)
         return " ".join(ids)
 
     @property
@@ -1178,7 +1196,11 @@ class FieldInput:
         Returns:
             The widget's markup.
         """
-        if (self.hides_error_element and not self.description) or self.is_select_rating:
+        if (
+            (self.hides_error_element and not self.description)
+            or (self.hides_help and not self.error_description)
+            or self.is_select_rating
+        ):
             widget = self.widget
             attrs = self.field.build_widget_attrs(self.attrs, widget)
             attrs.pop("aria-describedby", None)
@@ -1422,7 +1444,8 @@ def daisyui_field(context: Context, field: BoundField, **decoration: Any) -> Fie
             switches. Each is off only when it equals False, as the
             templates read it, and on when absent. It is also read for the
             form's statement of choices and for the choice of a layout around
-            the field.
+            the field. Inside a ``ToolbarInline`` the field is drawn unlabelled
+            and with no help text.
         field: The bound field whose widget is drawn.
         **decoration: The keyword-only arguments of ``FieldInput``, passed on.
 
@@ -1447,6 +1470,9 @@ def daisyui_field(context: Context, field: BoundField, **decoration: Any) -> Fie
     if retiring is not None:
         retiring_layout_object(retiring)
     placed = context.get(Choice.context_name)
+    in_row = context.get(ToolbarInline.context_name) is True
+    if in_row:
+        decoration["unlabelled"] = True
     return FieldInput(
         field,
         show_labels=context.get("form_show_labels") != False,  # noqa: E712
@@ -1454,6 +1480,7 @@ def daisyui_field(context: Context, field: BoundField, **decoration: Any) -> Fie
         choices=FormChoices.lookup(context, field.form),
         placed=placed if isinstance(placed, Choice) else None,
         wrapper_class=context.get("wrapper_class") or "",
+        show_help=not in_row,
         **decoration,
     )
 
@@ -1709,12 +1736,7 @@ def daisyui_toolbar_dropdown(
             ``"start"`` nor ``"end"``.
         InvalidChoice: The size is not one daisyUI has for a button.
     """
-    held = [field] if field not in (None, "") else list(fields or ())
-    needs = "<c-toolbar-dropdown> needs field or fields: bound fields of one form"
-    if not held or not all(isinstance(each, BoundField) for each in held):
-        raise ValueError(f"{needs}, such as form.status")
-    if len({id(each.form) for each in held}) > 1:
-        raise ValueError(f"{needs}, but it was given fields of more than one form")
+    held = component_fields("toolbar-dropdown", field, fields)
     form = held[0].form
     dropdown = ToolbarDropdown(
         *[each.name for each in held],
@@ -1725,6 +1747,68 @@ def daisyui_toolbar_dropdown(
     )
     helper = FormHelper()
     helper.layout = Layout(dropdown)
+    return SafeString(helper.render_layout(form, context, TEMPLATE_PACK))
+
+
+def component_fields(component: str, field: Any, fields: Any) -> list[BoundField]:
+    """Return the bound fields a toolbar component was given, all of one form.
+
+    Args:
+        component: The component's name, without ``c-``, for the error.
+        field: One bound field, or empty.
+        fields: A list or tuple of bound fields, used when ``field`` is empty.
+
+    Returns:
+        The bound fields, in order.
+
+    Raises:
+        ValueError: There is no bound field, a value is not a bound field, or
+            the fields belong to more than one form.
+    """
+    held = [field] if field not in (None, "") else list(fields or ())
+    needs = f"<c-{component}> needs field or fields: bound fields of one form"
+    if not held or not all(isinstance(each, BoundField) for each in held):
+        raise ValueError(f"{needs}, such as form.status")
+    if len({id(each.form) for each in held}) > 1:
+        raise ValueError(f"{needs}, but it was given fields of more than one form")
+    return held
+
+
+@register.simple_tag(takes_context=True)
+def daisyui_toolbar_inline(
+    context: Context,
+    field: Any = None,
+    fields: Any = None,
+    size: str = "",
+    css_id: str = "",
+) -> SafeString:
+    """Draw bound fields in a toolbar row, in a template with no layout.
+
+    Used by the ``toolbar-inline`` component, and drawn through the layout
+    machinery as ``daisyui_toolbar_dropdown`` is.
+
+    Args:
+        context: The template context.
+        field: One bound field.
+        fields: A list or tuple of bound fields of one form, in place of ``field``.
+        size: The fields' size. The form's when empty.
+        css_id: The id of the element around the fields. None when empty.
+
+    Returns:
+        The markup of the row.
+
+    Raises:
+        ValueError: There is no bound field, a value is not a bound field, or the
+            fields belong to more than one form.
+        InvalidChoice: The size is not one daisyUI has.
+    """
+    held = component_fields("toolbar-inline", field, fields)
+    form = held[0].form
+    row = ToolbarInline(
+        *[each.name for each in held], size=size or None, css_id=css_id or None
+    )
+    helper = FormHelper()
+    helper.layout = Layout(row)
     return SafeString(helper.render_layout(form, context, TEMPLATE_PACK))
 
 

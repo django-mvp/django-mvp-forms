@@ -1,0 +1,8 @@
+{% comment %}
+  Fields drawn in a toolbar row itself. The frames lose their padding so each
+  control lines up with the row's buttons, and a field in error shows its
+  message under the control.
+{% endcomment %}
+<div{% if id %} id="{{ id }}"{% endif %} class="mvp-toolbar-inline flex flex-wrap items-start gap-2 [&>.fieldset]:p-0 [&>.fieldset]:shrink-0{% if css_class %} {{ css_class }}{% endif %}"{{ attrs }}>
+  {{ fields }}
+</div>

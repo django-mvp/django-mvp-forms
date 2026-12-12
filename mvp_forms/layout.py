@@ -65,6 +65,8 @@ __all__ = [
     "Tab",
     "TabHolder",
     "ToolbarDropdown",
+    "ToolbarInline",
+    "ToolbarItem",
     "UneditableField",
 ]
 
@@ -677,7 +679,40 @@ def values_chosen(bound_field: Any) -> int:
     return int(value not in (None, ""))
 
 
-class ToolbarDropdown(LayoutObject):
+class ToolbarItem(LayoutObject):
+    """A layout object that places the fields it holds in a toolbar row.
+
+    ``ToolbarDropdown`` and ``ToolbarInline`` are the two. A page that draws a
+    form's toolbar and its other fields in different places reads the layout
+    once: the fields held by a ``ToolbarItem`` go in the toolbar, and every other
+    field goes elsewhere.
+
+    .. code-block:: python
+
+        toolbar = set()
+        for item in form.helper.layout:
+            if isinstance(item, ToolbarItem):
+                toolbar.update(item.held_names(form))
+    """
+
+    def held_names(self, form: Any) -> list[str]:
+        """Name the form's fields this holds, at any depth.
+
+        Args:
+            form: The form being drawn.
+
+        Returns:
+            The names of the fields it holds that the form has, in order.
+        """
+        names = []
+        for pointer in self.get_field_names():
+            name = pointer.name if hasattr(pointer, "name") else pointer[1]
+            if name in form.fields:
+                names.append(name)
+        return names
+
+
+class ToolbarDropdown(ToolbarItem):
     """One or more fields behind a button, for a row of filters above a list.
 
     Closed, it is a button named by the field's label, the same size as the other
@@ -743,22 +778,6 @@ class ToolbarDropdown(LayoutObject):
         self.css_class = css_class
         self.template = template or self.template
         self.flat_attrs = flatatt(kwargs)
-
-    def held_names(self, form: Any) -> list[str]:
-        """Name the form's fields this holds, at any depth.
-
-        Args:
-            form: The form being drawn.
-
-        Returns:
-            The names of the fields it holds that the form has, in order.
-        """
-        names = []
-        for pointer in self.get_field_names():
-            name = pointer.name if hasattr(pointer, "name") else pointer[1]
-            if name in form.fields:
-                names.append(name)
-        return names
 
     def button_size(self, context: Context, form: Any) -> str:
         """Return the class of the button's size.
@@ -853,5 +872,93 @@ class ToolbarDropdown(LayoutObject):
                 "stylesheet": (
                     static(self.stylesheet) if self.links_stylesheet(context) else ""
                 ),
+            },
+        )
+
+
+class ToolbarInline(ToolbarItem):
+    """One or more fields drawn in a toolbar row itself, beside its buttons.
+
+    For a filter a person sets without opening anything, such as an on/off
+    toggle. The fields are drawn in order, each as the pack draws it anywhere
+    else, except that a field's label is not shown above it: the label names the
+    control for assistive technology and, on a text input with no placeholder,
+    is its placeholder. A checkbox or a toggle keeps its label beside it. Help
+    text is never drawn. A field in error is drawn in error, with its message.
+
+    With no size stated, the fields take the size of a ``Choice`` around it, or
+    else of the form, as a ``ToolbarDropdown`` button beside them does, so the
+    row is one height.
+
+    Args:
+        *fields: The fields, or layout objects holding them.
+        size: The fields' size, as a ``Choice`` states it.
+        css_id: The id of the element around the fields.
+        css_class: Classes of your own on the element around the fields.
+        template: A template of your own to draw it with.
+        **kwargs: Attributes of the element around the fields.
+
+    Raises:
+        ValueError: It holds no field.
+        InvalidChoice: The size is not one daisyUI has.
+    """
+
+    template = "%s/layout/toolbar_inline.html"
+    context_name = "daisyui_toolbar_inline"
+
+    def __init__(
+        self,
+        *fields: Any,
+        size: str | None = None,
+        css_id: str | None = None,
+        css_class: str | None = None,
+        template: str | None = None,
+        **kwargs: Any,
+    ) -> None:
+        if not fields:
+            raise ValueError("A ToolbarInline holds at least one field")
+        allowed = Modifiers.names("size", Modifiers.button)
+        if size is not None and size not in allowed:
+            raise InvalidChoice("size", size, allowed)
+        self.fields = list(fields)
+        self.size = size
+        self.css_id = css_id
+        self.css_class = css_class
+        self.template = template or self.template
+        self.flat_attrs = flatatt(kwargs)
+
+    def render(
+        self,
+        form: Any,
+        context: Context,
+        template_pack: str = TEMPLATE_PACK,
+        **kwargs: Any,
+    ) -> SafeString:
+        """Draw the fields in a row, with no label above them and no help text.
+
+        Args:
+            form: The form being drawn.
+            context: The template context.
+            template_pack: The template pack drawing the layout.
+            **kwargs: Passed to the fields it holds.
+
+        Returns:
+            The markup, empty when the form has none of the fields it holds.
+        """
+        with Choice.placed_in(context, {self.context_name: True}):
+            if self.size is None:
+                drawn = self.get_rendered_fields(form, context, template_pack, **kwargs)
+            else:
+                sized = Choice(*self.fields, size=self.size)
+                drawn = sized.render(form, context, template_pack, **kwargs)
+        if not self.held_names(form):
+            return SafeString("")
+        return render_to_string(
+            self.get_template_name(template_pack),
+            {
+                "id": self.css_id,
+                "css_class": self.css_class,
+                "attrs": self.flat_attrs,
+                "fields": drawn,
             },
         )

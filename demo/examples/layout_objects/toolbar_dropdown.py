@@ -164,4 +164,6 @@ def filter_sites(form):
         sites = [s for s in sites if s["measured"] >= data["measured_after"]]
     if data["measured_before"]:
         sites = [s for s in sites if s["measured"] <= data["measured_before"]]
+    if data.get("deep_only"):
+        sites = [s for s in sites if s["depth"] > 2000]
     return sorted(sites, key=lambda site: site["name"])
