@@ -527,6 +527,11 @@ class ToolbarForm(forms.Form):
         self.helper.layout = Layout(*layout)
 
 
+class ToolbarInlineForm(ToolbarForm):
+    name = forms.CharField(required=False, help_text="Part of the site's name")
+    depth = forms.IntegerField(required=False, max_value=100, help_text="In metres")
+
+
 class StructureWideErrorForm(StructureForm):
     def clean(self):
         raise ValidationError("It failed as a whole", code="whole")

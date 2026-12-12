@@ -1,0 +1,8 @@
+{# @description Fields drawn in a toolbar row itself, beside its buttons: no label above each field, which stays its accessible name, and no help text. Draws what the ToolbarInline layout object draws, for bound fields in a template with no layout. #}
+{# @prop field:text | description:"One bound field, such as form.featured. Pass it with a colon: :field=\"form.featured\"." #}
+{# @prop fields:text | description:"A list or tuple of bound fields of one form, in place of field. Pass it with a colon." #}
+{# @prop size:select['xs','sm','md','lg','xl'] | description:"The fields' size. The form's size when left out." #}
+{# @prop id:text | description:"The id of the element around the fields." #}
+{% load daisyui %}
+<c-vars field="" fields="" size="" id="" />
+{% daisyui_toolbar_inline field=field fields=fields size=size css_id=id %}

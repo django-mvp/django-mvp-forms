@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ToolbarInline` in `mvp_forms.layout`: one or more fields drawn in a toolbar row itself, beside its `ToolbarDropdown` buttons, for a filter a person sets without opening anything, such as a toggle. Each field is drawn as anywhere else, sized like the buttons beside it, with no label above it, its label kept as its accessible name, and no help text. A field in error still shows its message.
+- `ToolbarItem` in `mvp_forms.layout`, the base class of `ToolbarDropdown` and `ToolbarInline`. Its `held_names(form)` names the form's fields the object holds, so a page can tell which fields a layout puts in the toolbar and which it leaves for elsewhere.
+- The `<c-toolbar-inline>` component for projects with django-cotton installed: it draws bound fields as `ToolbarInline` does, in a template with no `Layout`, and takes `field` or `fields`, `size` and `id`.
+
 ## [v0.11.5] - 2026-12-11
 
 ### Added

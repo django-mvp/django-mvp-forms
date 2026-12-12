@@ -91,6 +91,7 @@ from demo.examples.layout_objects.toolbar_dropdown import (
     SiteComponentForm,
     SiteToolbarForm,
 )
+from demo.examples.layout_objects.toolbar_inline import SiteInlineForm
 from demo.examples.modifiers.attached_text import PriceForm
 from demo.examples.modifiers.colour import ColouredForm
 from demo.examples.modifiers.field_with_buttons import SearchForm
@@ -376,6 +377,23 @@ urlpatterns = [
         ToolbarListExampleView.as_view(
             form_class=SiteToolbarForm,
             preset={"measured_after": "2025-01-01", "measured_before": "2024-01-01"},
+        ),
+    ),
+    path(
+        "toolbar-inline/",
+        ToolbarListExampleView.as_view(form_class=SiteInlineForm),
+    ),
+    path(
+        "toolbar-inline-chosen/",
+        ToolbarListExampleView.as_view(
+            form_class=SiteInlineForm,
+            preset={"status": "published", "deep_only": "on", "country": "DE"},
+        ),
+    ),
+    path(
+        "toolbar-inline-error/",
+        ToolbarListExampleView.as_view(
+            form_class=SiteInlineForm, preset={"status": "archived"}
         ),
     ),
     path("range-input/", ExampleView.as_view(form_class=SearchRangesForm)),

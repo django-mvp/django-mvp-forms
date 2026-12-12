@@ -1,0 +1,7 @@
+{% comment %}
+  Fields drawn in a toolbar row itself. A field in error shows its message under
+  the control.
+{% endcomment %}
+<div{% if id %} id="{{ id }}"{% endif %} class="mvp-toolbar-inline flex flex-wrap items-center gap-2{% if css_class %} {{ css_class }}{% endif %}"{{ attrs }}>
+  {{ fields }}
+</div>

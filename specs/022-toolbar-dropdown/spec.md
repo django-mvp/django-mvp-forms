@@ -12,7 +12,7 @@ to their inputs, so forms work with assistive technology)
 
 **Roadmap**: none. No roadmap item covers a layout object of the package's own.
 
-**Issue**: #292
+**Issue**: #292, and #312 for US-4
 
 **Depends on**: #299, the change to Article XIII that lets the package ship django-cotton
 components under `mvp_forms/templates/cotton/` for projects that have django-cotton. US-2's
@@ -164,6 +164,49 @@ markup with what `ToolbarDropdown` draws for the same fields.
 
 ---
 
+### User Story 4 - A developer puts filter fields in the toolbar row itself with `ToolbarInline` (Priority: P2)
+
+A developer whose filter row has a filter a person sets without opening anything, such as an on/off
+toggle or a short select, wraps those fields in a `ToolbarInline` beside the row's
+`ToolbarDropdown` buttons. The fields are drawn in the row, in order, each as the pack draws it
+anywhere else and the same height as the buttons beside them, with no label above it and no help
+text. In a project that has django-cotton, `<c-toolbar-inline>` draws the same from a template. A
+page that draws a form's toolbar and its other fields in different places reads the layout once to
+tell which fields the toolbar holds: both objects are a `ToolbarItem`, and each names the fields it
+holds with `held_names(form)`.
+
+**Why this priority**: A toggle behind a dropdown button takes two presses where one would do, and
+without a way to mark a field as drawn in the row, a page placing a form's fields cannot tell it
+from a field meant for elsewhere. A row of dropdowns alone still works without it.
+
+**Independent Test**: Define a filter form whose `Layout` holds a `ToolbarDropdown` and a
+`ToolbarInline` wrapping a select and a toggle, draw it bound with valid and refused values, and
+read the markup. Read the fields each object holds back with `held_names`, and compare the
+markup `<c-toolbar-inline>` draws for the same fields.
+
+**Acceptance Scenarios**:
+
+1. **Given** a `ToolbarInline` holding several fields, or a layout object holding them, **When** the
+   form is drawn, **Then** the fields are drawn in one row in the order given, each as the pack draws
+   it anywhere else.
+2. **Given** a field in a `ToolbarInline`, **When** it is drawn, **Then** no label is drawn above it,
+   its label stays the control's accessible name, a text input with no placeholder shows its label as
+   one, a checkbox or a toggle keeps its label beside it, and its help text is not drawn.
+3. **Given** a field in a `ToolbarInline` whose value the form refused, **When** it is drawn,
+   **Then** the field is marked as in error and shows its message, tied to it.
+4. **Given** no size stated on the `ToolbarInline`, **When** it is drawn beside a `ToolbarDropdown`
+   in the same `Choice` or form, **Then** the fields take the size the dropdown's button takes, and
+   **Given** a size stated, **Then** the fields take it, and a size daisyUI does not have raises an
+   error naming it.
+5. **Given** a layout holding a `ToolbarDropdown`, a `ToolbarInline` and other fields, **When** a page
+   asks each `ToolbarItem` in it for `held_names(form)`, **Then** it gets the names of the form's
+   fields that object holds, at any depth and in order, and every other field is left for elsewhere.
+6. **Given** one or more bound fields of one form, **When** a template draws `<c-toolbar-inline>` for
+   them, **Then** the markup is the same as a `ToolbarInline` holding those fields draws, and given no
+   bound field, or fields of two forms, an error is raised that says what the component needs.
+
+---
+
 ### User Story 3 - A person filters a list through the toolbar's dropdown buttons (Priority: P1)
 
 A person looking at a list opens a filter by pressing its button. A panel opens holding the filter's
@@ -234,9 +277,15 @@ width, and filter the list through each panel.
   panel still opens and closes, and the behaviour it loses is named in the README.
 - A Tom Select control inside a panel that is not set to keep its list open. It works as it does
   anywhere else, with its list floating over the panel.
+- A `ToolbarInline` holding none of the form's fields draws nothing, as a `ToolbarDropdown` does
+  (FR-025).
+- A field in a `ToolbarInline` that states a wrapper class of its own keeps it, so a developer can let
+  one field grow to fill the row (FR-027).
 
 ### Out of scope
 
+- Placing django-mvp's list filters in the toolbar or the filter panel by reading `held_names`. That
+  change is django-mvp's (https://github.com/django-mvp/django-mvp/issues/869).
 - Drawing django-mvp's list filters through the dropdown. django-mvp's list toolbar uses this
   package's `<c-toolbar-dropdown>` and adds no component of its own; that change is django-mvp's
   (https://github.com/django-mvp/django-mvp/issues/858).
@@ -335,6 +384,30 @@ width, and filter the list through each panel.
   before.
 - **FR-024**: `CONTEXT.md` MUST gain the terms under Key Entities.
 
+#### Fields in the row itself
+
+- **FR-025**: The package MUST provide `ToolbarInline` in `mvp_forms.layout`, a layout object holding
+  one or more fields, or layout objects holding them, drawn in one row in order. Holding no field
+  MUST raise an error when it is constructed, and holding none of the form's fields MUST draw
+  nothing.
+- **FR-026**: A field in a `ToolbarInline` MUST be drawn with no label above it, its label kept as the
+  control's accessible name and shown as the placeholder of a text input that has none, a checkbox
+  or toggle keeping its label beside it, and no help text. A field in error MUST be drawn in error
+  with its message, and its description MUST name the error alone.
+- **FR-027**: The fields' size MUST be the size the `ToolbarInline` states, and otherwise the size of
+  a `Choice` around it or of the form, as a `ToolbarDropdown` button takes it. A field's frame MUST
+  lose its padding, so the row is one height, unless the field states a wrapper class of its own.
+- **FR-028**: A `ToolbarInline` MUST take an id, classes and other attributes for the element around
+  the fields, and a template of the developer's own.
+- **FR-029**: `ToolbarDropdown` and `ToolbarInline` MUST share a base class, `ToolbarItem`, whose
+  `held_names(form)` names the form's fields the object holds, at any depth, in order.
+- **FR-030**: The package MUST ship `<c-toolbar-inline>`, drawing what `ToolbarInline` draws for one
+  bound field or a list of bound fields of one form, with a size and an id, under the same rules as
+  `<c-toolbar-dropdown>` (FR-017, FR-018).
+- **FR-031**: The demo MUST gain a documentation page for `ToolbarInline` in its Layout objects
+  section, with examples of the row with nothing chosen, with values chosen and with a field in
+  error.
+
 ### Requirement coverage
 
 | Story | Requirements |
@@ -342,6 +415,7 @@ width, and filter the list through each panel.
 | US-1 | FR-001 to FR-007, FR-009, FR-019, FR-021 to FR-024 |
 | US-2 | FR-017, FR-018 |
 | US-3 | FR-008, FR-010 to FR-016, FR-020 |
+| US-4 | FR-025 to FR-031 |
 
 ### Key Entities
 
@@ -352,6 +426,10 @@ width, and filter the list through each panel.
   across the foot of the screen on a phone.
 - **Set filter**: A toolbar dropdown holding at least one field drawn with a value that is not
   empty.
+- **Toolbar row field**: A field drawn in the toolbar row itself by a `ToolbarInline`, beside the
+  dropdown buttons, with no label above it and no help text.
+- **Toolbar item**: A layout object that places the fields it holds in the toolbar:
+  `ToolbarDropdown` or `ToolbarInline`.
 
 ## Success Criteria *(mandatory)*
 
@@ -369,3 +447,6 @@ width, and filter the list through each panel.
 - **SC-005**: The component and the layout object draw the same markup for the same fields.
 - **SC-006**: Every form in the suite and the demo that does not use a toolbar dropdown is drawn
   with the same markup as before, and the package installs with no new dependency.
+- **SC-007**: On the demo's `ToolbarInline` examples, the fields in the row are the same height as
+  the dropdown buttons beside them, and a page tells the toolbar's fields from the rest by reading
+  the layout once.
