@@ -45,7 +45,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 import mvp_forms
 from mvp_forms.choices import Choice, FormChoices, Modifiers
 from mvp_forms.layout import Fieldset as PanelFieldset
-from mvp_forms.layout import FormText, Join, ToolbarDropdown
+from mvp_forms.layout import FormText, Join, ToolbarDropdown, ToolbarInline
 from tests.forms import (
     ButtonedForm,
     CheckboxForm,
@@ -81,6 +81,7 @@ from tests.forms import (
     StructureForm,
     TextInputsForm,
     ToolbarForm,
+    ToolbarInlineForm,
     UncoveredWidgetsForm,
     UneditableFieldsForm,
     UnlabelledSelectsForm,
@@ -113,6 +114,9 @@ HELPER_CLASSES = {LABEL_CLASS, FIELD_CLASS, FORM_CLASS}
 MINE = frozenset({"mine"})
 # The class django-countries writes on the flag its widget draws.
 FLAG = frozenset({"country-select-flag"})
+# The class marking a toolbar row of fields, which the package writes for a page to
+# find the row by.
+TOOLBAR_INLINE = frozenset({"mvp-toolbar-inline"})
 # The classes the toolbar dropdown's own stylesheet styles, and the one a project may
 # style (ADR on the toolbar dropdown's classes).
 TOOLBAR_DROPDOWN = frozenset(
@@ -729,6 +733,15 @@ STATES = [
         ),
         TOOLBAR_DROPDOWN,
         id="toolbar dropdowns, one set and one in error",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: ToolbarInlineForm(
+            {"name": "probe", "depth": "500"},
+            layout=[ToolbarInline("status", "name", "depth", "verified")],
+        ),
+        TOOLBAR_INLINE,
+        id="fields in the toolbar row, one in error",
     ),
     pytest.param("{{ form|crispy }}", TextInputsForm, NOTHING, id="unbound"),
     pytest.param(
