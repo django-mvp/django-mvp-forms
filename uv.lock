@@ -698,7 +698,7 @@ dependencies = [
 
 [[package]]
 name = "django-mvp-forms"
-version = "0.11.5"
+version = "0.12.0"
 source = { editable = "." }
 dependencies = [
     { name = "django" },
