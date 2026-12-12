@@ -945,7 +945,10 @@ class ToolbarInline(ToolbarItem):
         Returns:
             The markup, empty when the form has none of the fields it holds.
         """
-        with Choice.placed_in(context, {self.context_name: True}):
+        # A field's frame loses its padding, so its control lines up with the
+        # row's buttons. A Field stating a wrapper class of its own keeps it.
+        row = {self.context_name: True, "wrapper_class": "p-0"}
+        with Choice.placed_in(context, row):
             if self.size is None:
                 drawn = self.get_rendered_fields(form, context, template_pack, **kwargs)
             else:
