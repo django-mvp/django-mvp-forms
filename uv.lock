@@ -676,7 +676,7 @@ wheels = [
 [[package]]
 name = "django-mvp"
 version = "0.50.0"
-source = { registry = "https://pypi.org/simple" }
+source = { git = "https://github.com/django-mvp/django-mvp.git?branch=main#5d032d5e46373b0561fd04cd4a0dad74c4666ddb" }
 dependencies = [
     { name = "coloraide" },
     { name = "css-inline" },
@@ -694,10 +694,6 @@ dependencies = [
     { name = "mergedeep" },
     { name = "modelsearch" },
     { name = "tinycss2" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/a5/68/850fdd598475331fae2bd691e45f84f66ae22553848a876a19a10c7ded68/django_mvp-0.50.0.tar.gz", hash = "sha256:6f7a438e14a65edb25fce3449189d09d9bc5c5ae07b455c32233012cd8e6d14e", size = 423476, upload-time = "2026-12-11T12:38:10.944Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/6c/9b/a735f930c926e173b6bbc188b3b4c415ea47d9a313811808f3faff9e45ca/django_mvp-0.50.0-py3-none-any.whl", hash = "sha256:f00840fa946c27691cfe9829038014d7c97616e23170850c9bfec5c3426157d1", size = 505299, upload-time = "2026-12-11T12:38:09.279Z" },
 ]
 
 [[package]]
@@ -749,7 +745,7 @@ provides-extras = ["timezone", "countries", "tomselect"]
 dev = [
     { name = "django-controlled-vocabularies", specifier = ">=0.4.0" },
     { name = "django-countries", specifier = ">=9.1.0" },
-    { name = "django-mvp", specifier = ">=0.45.4" },
+    { name = "django-mvp", git = "https://github.com/django-mvp/django-mvp.git?branch=main" },
     { name = "django-mvp-sphinx", specifier = ">=0.12.0" },
     { name = "django-pint", specifier = ">=1.0.4" },
     { name = "django-timezone-field", specifier = ">=7.2.2" },
