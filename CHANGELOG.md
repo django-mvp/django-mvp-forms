@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.12.0] - 2026-12-12
+
 ### Added
 
 - `ToolbarInline` in `mvp_forms.layout`: one or more fields drawn in a toolbar row itself, beside its `ToolbarDropdown` buttons, for a filter a person sets without opening anything, such as a toggle. Each field is drawn as anywhere else, sized like the buttons beside it, with no label above it, its label kept as its accessible name, and no help text. A field in error still shows its message.
