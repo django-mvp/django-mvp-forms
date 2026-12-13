@@ -446,6 +446,18 @@ _Avoid_: popup, menu.
 A toolbar dropdown holding at least one field drawn with a value that is not empty.
 _Avoid_: active filter, selected filter.
 
+**Toolbar row field**:
+A field drawn in the toolbar row itself, beside the toolbar dropdowns, with no
+label above it and no help text. Drawn by the `ToolbarInline` layout object, or
+by the `<c-toolbar-inline>` component where there is no layout.
+_Avoid_: inline filter, quick filter.
+
+**Toolbar item**:
+A layout object that places the fields it holds in the toolbar: a
+`ToolbarDropdown` or a `ToolbarInline`. Both are a `ToolbarItem`, and
+`held_names(form)` names the form's fields each one holds.
+_Avoid_: toolbar control, toolbar widget.
+
 ## Terms deliberately not used
 
 **Component**:

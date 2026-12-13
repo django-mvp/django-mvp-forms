@@ -1,4 +1,4 @@
-{% if field.help_text %}
+{% if field.help_text and not daisyui_toolbar_inline %}
   <p{% if field.auto_id %} id="{{ field.auto_id }}_helptext"{% endif %} class="label text-base-content text-wrap">{{ field.help_text }}</p>
 {% endif %}
 {% if field.errors and form_show_errors != False %}
