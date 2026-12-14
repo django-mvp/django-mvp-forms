@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The demo project and tests run on django-mvp 0.51, and the documentation is built with django-mvp-sphinx 0.13.3.
+
 ## [v0.12.0] - 2026-12-12
 
 ### Added
