@@ -99,6 +99,20 @@
         control.open();
       });
     }
+    // daisyUI pads the wrapper, and Tom Select listens for a press on the
+    // control inside it alone. A press on the padding itself opens or closes the
+    // control, as a press on the control does. A press on the control, a chosen
+    // value or a button is left to Tom Select.
+    control.wrapper.addEventListener("mousedown", function (event) {
+      if (event.target !== control.wrapper || control.isDisabled) return;
+      event.preventDefault();
+      if (control.isOpen) {
+        control.close();
+      } else {
+        control.focus();
+        control.open();
+      }
+    });
     if ("openList" in select.dataset) keepOpen(control);
     select.dispatchEvent(
       new CustomEvent(EVENT, { bubbles: true, detail: { tomselect: control } }),

@@ -965,6 +965,39 @@ class TestTheEvent:
         assert page.evaluate(items) == ["a"]
 
 
+class TestAPressOnThePaddingOfTheBox:
+    # daisyUI pads the wrapper of a control, which holds no handler of its own.
+    PADDING = ".ts-wrapper { padding: 8px 28px 8px 12px; }"
+
+    @pytest.mark.parametrize("name", ["single", "fruit"])
+    @pytest.mark.parametrize("edge", ["left", "right", "top"])
+    def test_it_opens_the_control(self, choices_page, name, edge):
+        page = choices_page()
+        page.add_style_tag(content=self.PADDING)
+        wrapper = page.locator(f"#id_{name} + .ts-wrapper")
+        box = wrapper.bounding_box()
+        x, y = {
+            "left": (5, box["height"] / 2),
+            "right": (box["width"] - 5, box["height"] / 2),
+            "top": (box["width"] / 2, 3),
+        }[edge]
+
+        wrapper.click(position={"x": x, "y": y})
+
+        expect(wrapper).to_have_class(re.compile(r"\bdropdown-active\b"))
+
+    def test_a_second_press_closes_it(self, choices_page):
+        page = choices_page()
+        page.add_style_tag(content=self.PADDING)
+        wrapper = page.locator("#id_single + .ts-wrapper")
+        edge = {"x": wrapper.bounding_box()["width"] - 5, "y": 10}
+        wrapper.click(position=edge)
+
+        wrapper.click(position=edge)
+
+        expect(wrapper).not_to_have_class(re.compile(r"\bdropdown-active\b"))
+
+
 class TestAControlWithNoLabelAboveIt:
     @pytest.mark.parametrize("name", ["single", "counted"])
     def test_pressing_the_label_in_its_frame_opens_it(self, choices_page, name):
