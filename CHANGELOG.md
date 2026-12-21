@@ -22,11 +22,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- The demo project and tests run on django-mvp 0.51, and the documentation is built with django-mvp-sphinx 0.13.3.
-- The development and documentation environment uses django-mvp to 2eb8959, django-controlled-vocabularies to 0.4.2, django-mvp-sphinx to 0.13.6, daisy-cotton to 0.4.0, django-easy-icons to 0.7.0, django-object-preferences to 0.3.2 and sphinx-daisyui to 0.6.0
-
 ## [v0.12.0] - 2026-12-12
 
 ### Added
