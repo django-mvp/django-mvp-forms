@@ -1,5 +1,7 @@
-"""A row of filters above a list: some behind dropdown buttons, and a select and
-a toggle drawn in the row itself.
+"""A row of filters above a list.
+
+Some filters sit behind dropdown buttons, and a select and a toggle are drawn in
+the row itself.
 """
 
 from crispy_forms.layout import Div, Field, Layout, Submit

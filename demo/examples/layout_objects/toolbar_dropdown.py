@@ -1,5 +1,6 @@
-"""A row of filters above a list, every filter behind a dropdown button of the same
-size.
+"""A row of filters above a list.
+
+Every filter sits behind a dropdown button of the same size.
 """
 
 import datetime
@@ -139,7 +140,7 @@ SITES = [
 
 
 def filter_sites(form):
-    """The sites a bound, valid form lets through, in name order."""
+    """Return the sites a bound, valid form lets through, in name order."""
     sites = SITES
     if not form.is_bound or not form.is_valid():
         return sorted(sites, key=lambda site: site["name"])

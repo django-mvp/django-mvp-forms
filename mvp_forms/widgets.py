@@ -1858,7 +1858,7 @@ class CharactersLeft:
         return context
 
     def value_from_datadict(self, data, files, name):
-        """Return the submitted text with every line break as ``\\n``.
+        r"""Return the submitted text with every line break as ``\n``.
 
         The browser counts a line break as one character, so the field has to
         count it as one too, or a text the line says fits is refused.

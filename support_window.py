@@ -1207,7 +1207,7 @@ def final_releases(payload: Any, source: str) -> dict[str, str]:
 
 
 def class_names(stylesheet: str) -> set[str]:
-    """List the class selectors of a stylesheet with CSS escapes undone.
+    r"""List the class selectors of a stylesheet with CSS escapes undone.
 
     Only the selector in front of each ``{`` is read, so a dot in a number, a
     string or an address in a declaration is never taken for a class, and the
@@ -1217,8 +1217,8 @@ def class_names(stylesheet: str) -> set[str]:
         stylesheet: The text of the stylesheet.
 
     Returns:
-        The class names, such as ``md:flex-row`` for ``.md\\:flex-row`` and
-        ``2xl:btn`` for ``.\\32 xl\\:btn``.
+        The class names, such as ``md:flex-row`` for ``.md\:flex-row`` and
+        ``2xl:btn`` for ``.\32 xl\:btn``.
     """
     text = LITERAL.sub("", COMMENT.sub("", stylesheet))
     names = set()
