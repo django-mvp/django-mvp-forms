@@ -1,6 +1,6 @@
 # ADR 0038 — The support window is declared once, and a version leaves by a published rule
 
-**Status:** accepted
+**Status:** superseded by [ADR 0080](0080-tested-versions-are-stated-and-no-support-is-promised.md)
 
 ## Decision
 

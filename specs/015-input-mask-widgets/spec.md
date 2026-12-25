@@ -473,8 +473,8 @@ change an option on the instance it carries.
 ## Assumptions
 
 - The widgets are written for IMask 7, the current major version. The README names it. IMask is
-  not added to the package's stated support window, because nothing the package installs depends
-  on it.
+  not added to the versions the README states are tested, because nothing the package installs
+  depends on it.
 - A form drawn with `{% crispy %}` brings its media with it. For any other form the host project
   renders the form's media in its page template, or loads the script by its static path, which
   the README gives.

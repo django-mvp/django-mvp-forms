@@ -132,11 +132,11 @@ Rating, range, floating labels and joined inputs can be placed from a layout, wi
 
 Each form state stays legible under every theme daisyUI ships, light and dark, with nothing for the host project to adjust per theme.
 
-### R9 — A stated support window
+### R9 — Stated tested versions
 
 *delivered in [#89](https://github.com/django-mvp/django-mvp-forms/issues/89) · advances G7*
 
-The package states which versions of Django, django-crispy-forms and daisyUI it supports, tests against all of them, and says how soon a new release of each is picked up.
+The package states which versions of Django, django-crispy-forms and daisyUI it is tested with, and the suite runs on each of them. It promises no support for a release it does not name.
 
 ## Aspirational goals
 

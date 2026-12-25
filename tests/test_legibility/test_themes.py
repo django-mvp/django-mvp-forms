@@ -2,13 +2,13 @@ from pathlib import Path
 
 import pytest
 
-from support_window import DECLARATION, Window
+from tests.daisyui_classes import reader as daisyui_lists
 from tests.legibility.colours import Colour
 from tests.legibility.themes import Themes
 
 DATA = Path(__file__).parent.parent / "data"
 THEMES_CSS = (DATA / "daisyui-themes.css").read_text()
-NEWEST = Window.read(DECLARATION).daisyui_newest
+NEWEST = daisyui_lists.newest()
 CLASSES_TXT = (DATA / f"daisyui-classes-{NEWEST}.txt").read_text()
 
 COLOURS = {

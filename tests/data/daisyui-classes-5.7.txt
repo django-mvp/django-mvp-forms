@@ -1,6 +1,6 @@
 # Every class selector in daisyUI 5.7.47's CDN stylesheet, one per line.
 # Source: https://cdn.jsdelivr.net/npm/daisyui@5.7.47/daisyui.css
-# Written by: uv run python support_window.py classes 5.7
+# Written by: uv run python -m tests.daisyui_classes 5.7
 2xl:alert
 2xl:alert-dash
 2xl:alert-error

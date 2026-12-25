@@ -410,5 +410,4 @@ story shows its own behaviour on the django-tomselect page and documents its own
 - The developer loads django-tomselect's own scripts as its documentation says. Whether
   `tomselect.css` is loaded beside django-tomselect's stylesheet or in its place is decided when
   the build is planned, and the README states exactly what to load.
-- Which django-tomselect releases are supported is stated in the README and is not part of the
-  support window of FS-013, whose periods apply to Django, django-crispy-forms and daisyUI.
+- Which django-tomselect releases are tested is stated in the README.

@@ -20,7 +20,7 @@ Read against `main` at `2f0044e` on 2026-11-22.
 - **daisyUI draws radio inputs as joined buttons.** daisyUI's join page documents
   `<input class="join-item btn" type="radio" aria-label="…">` inside a `join`. `join`,
   `join-item`, `btn`, `card` and `card-border` are all in `tests/data/daisyui-classes-5.0.txt`,
-  the oldest release in the support window. Holds (FR-003).
+  the oldest daisyUI release whose class list the suite keeps. Holds (FR-003).
 - **A widget names a script in its media.** `MaskInput.Media` names `mvp_forms/imask.js` and
   `PartialDateInput.Media` names `mvp_forms/partial-date.js`, and `{% crispy %}` writes the form's
   media. Holds (FR-017).
