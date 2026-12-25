@@ -84,7 +84,7 @@ dev = [
 ]
 
 [tool.uv.sources]
-mvp-shared = { git = "https://github.com/django-mvp/shared.git", tag = "v0.7.0" }
+mvp-shared = { git = "https://github.com/django-mvp/shared.git", tag = "v0.8.0" }
 # django-mvp depends on this package and caps it below its next minor version.
 # Taking it from main, rather than PyPI, lets main allow a new minor version
 # before it is released, so this package can lock itself at that version.
