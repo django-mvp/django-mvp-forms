@@ -388,6 +388,16 @@ class TestCardExtras:
         assert label.find("svg") is None
 
     @pytest.mark.parametrize("widget_class", CARDS)
+    def test_a_card_with_an_empty_label_draws_no_name_line(self, drawn, widget_class):
+        soup = drawn(
+            widget_class(descriptions={"a": "About alpha", "b": "About beta"}),
+            choices=[("a", ""), ("b", "Beta")],
+        )
+
+        assert self.label_of(soup, "a").select(".font-semibold") == []
+        assert len(self.label_of(soup, "b").select(".font-semibold")) == 1
+
+    @pytest.mark.parametrize("widget_class", CARDS)
     def test_a_description_with_an_angle_bracket_is_escaped(self, drawn, widget_class):
         soup = drawn(
             widget_class(descriptions={"a": "<b>bold</b> & more"}),

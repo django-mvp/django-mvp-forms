@@ -129,7 +129,8 @@ a page that loads daisyUI and nothing from this package but the form's media, su
 4. **Given** a field using `CardSelect` or `CardSelectMultiple` with a description, an icon and a
    short line for some choices, **When** its form is drawn, **Then** every choice is one input
    inside a card that holds its label and the extras given for that choice, and a choice given
-   none is drawn with its label alone.
+   none is drawn with its label alone. A choice whose label is empty draws no name line, so its
+   description stands alone in the card.
 5. **Given** a card widget given a number of cards across, **When** its form is drawn on a wide
    screen, **Then** at most that many cards sit side by side, and on a narrow screen one does.
    A number other than 1, 2 or 3 raises an error when the widget is made.
