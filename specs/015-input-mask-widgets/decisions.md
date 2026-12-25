@@ -108,7 +108,7 @@ Recommended to the maintainer, who did not object.
 
 **ADR:** none — a thing not built, which the README's list of what is not supported records.
 
-## D8. IMask is not added to the support window
+## D8. IMask is not added to the declared versions
 
 **Chosen:** the README names the major version of IMask the widgets are written for. The support
 window of FS-013 is unchanged.

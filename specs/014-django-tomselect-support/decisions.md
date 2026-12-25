@@ -61,7 +61,7 @@ specifying something nobody has asked for.
 
 **ADR:** none. Nothing is decided here beyond leaving the pack as it is.
 
-## D5. The supported django-tomselect releases sit outside the support window
+## D5. The supported django-tomselect releases sit outside the declared Django and daisyUI versions
 
 **What was ambiguous:** FS-013 declares the versions of Django, django-crispy-forms and daisyUI
 the package supports and promises a period for each new release. Nothing said whether a supported

@@ -32,7 +32,7 @@ release is picked up, and lists no release as unsupported.
 [ADR 0038](0038-the-support-window-is-declared-once.md) promised that a new release would be
 supported, or named as unsupported, within thirty days. Keeping that promise needed a check of the
 package index and npm every week, and no schedule ran it: the workflow that would have is still an
-open request. daisyUI 5.8 was published, passed the thirty days without a mention, and the
+open request. daisyUI 5.8 was published and went unnoticed past the thirty days, so the
 README's promise was broken without anything failing. A promise that depends on a person
 remembering to look is one the package cannot keep.
 
@@ -57,7 +57,7 @@ upstream release into an install failure until this package published.
 - Adding or dropping a version is a change to the matrix, the classifiers, the README sentence
   and, for daisyUI, a class list.
 - The comment in `.github/workflows/tests.yml` that points at the declaration file is stale and
-  needs a maintainer's edit, which the bot cannot push.
+  needs a one-line edit.
 
 ## Revisit if
 
