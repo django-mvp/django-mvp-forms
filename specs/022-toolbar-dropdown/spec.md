@@ -251,7 +251,9 @@ width, and filter the list through each panel.
 
 ---
 
-### User Story 5 - A developer sends the form as soon as a dropdown's single choice is made (Priority: P2)
+### User Story 5 - A developer sends the form as soon as a dropdown's single choice is made (Priority: P2) — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp-forms/pull/329
 
 Issue: https://github.com/django-mvp/django-mvp-forms/issues/322
 
