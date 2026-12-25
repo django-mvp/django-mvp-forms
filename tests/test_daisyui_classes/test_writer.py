@@ -1,6 +1,8 @@
 """The class names of a stylesheet are read, and a list is written for a version."""
 
 import json
+import runpy
+import sys
 
 import pytest
 
@@ -74,3 +76,32 @@ class TestWriteClassList:
 
         assert read == []
         assert list(tmp_path.iterdir()) == []
+
+    def test_a_stylesheet_that_cannot_be_encoded_leaves_the_existing_list_as_it_was(
+        self, tmp_path
+    ):
+        path = tmp_path / "daisyui-classes-5.3.txt"
+        path.write_text("btn\n")
+        registry = json.dumps({"versions": {"5.3.0": {}}})
+        sheets = {
+            "https://registry.npmjs.org/daisyui": registry,
+            "https://cdn.jsdelivr.net/npm/daisyui@5.3.0/daisyui.css": r".\d800 x {}",
+        }
+
+        with pytest.raises(UnicodeEncodeError):
+            write_class_list("5.3", read=sheets.__getitem__, directory=tmp_path)
+
+        assert path.read_text() == "btn\n"
+
+
+class TestCommand:
+    def test_running_it_without_a_version_prints_a_usage_line_and_exits_with_2(
+        self, monkeypatch, capsys
+    ):
+        monkeypatch.setattr(sys, "argv", ["tests.daisyui_classes"])
+
+        with pytest.raises(SystemExit) as raised:
+            runpy.run_module("tests.daisyui_classes", run_name="__main__")
+
+        assert raised.value.code == 2
+        assert "usage" in capsys.readouterr().err.lower()

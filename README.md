@@ -2977,6 +2977,8 @@ The test that builds `mvp_forms/tailwind/index.css` with Tailwind installs Tailw
 
 The suite checks every class the pack writes against the class lists in `tests/data/daisyui-classes-<version>.txt`, one for each daisyUI minor version it tests, and runs each comparison once for every list. To add or refresh one, run `uv run python -m tests.daisyui_classes 5.8`. It finds the newest patch release of that minor version, reads the stylesheet daisyUI publishes for it and writes the list, and it uses the network. When the newest list changes, also replace `tests/data/daisyui-themes.css` with the `themes.css` of the same patch release, which the legibility check reads.
 
+### The demo project
+
 `demo/` is a Django project on django-mvp's application shell, for looking at
 this package in a browser while working on it. Its pages are written in Markdown
 under `demo/docs/` and served by django-mvp-sphinx, so the pages are built before
