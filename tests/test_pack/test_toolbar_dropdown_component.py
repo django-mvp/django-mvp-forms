@@ -80,7 +80,6 @@ class TestMarkup:
             layout_dropdown(draw, "status", size="sm", align="end", css_id="narrow")
         )
 
-
     def test_apply_on_change_draws_what_the_layout_object_draws(self, parse, draw):
         form = ToolbarForm()
         soup = drawn_component(
