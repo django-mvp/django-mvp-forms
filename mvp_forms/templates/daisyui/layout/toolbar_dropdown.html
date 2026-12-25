@@ -7,6 +7,10 @@
   With a value chosen the button carries toolbar-dropdown-chosen, which the
   pack never styles, so a project can style a set filter its own way.
 
+  With apply_on_change, choosing a value in a single-choice field (a select, a
+  Tom Select holding one value, a radio) closes the panel and sends the form
+  once. Other fields keep Apply.
+
   On a phone the panel is a sheet across the foot of the screen. From sm up it
   hangs under its button.
 {% endcomment %}
@@ -40,7 +44,8 @@
        aria-label="{{ label }}"
        class="mvp-toolbar-dropdown-panel{% if align == 'end' %} mvp-toolbar-dropdown-end{% endif %} fixed m-0 flex-col overflow-visible open:flex bg-base-100 text-base-content shadow-xl border border-base-300 p-0"
        style="position-anchor: --{{ id }}"
-       onbeforetoggle="var f=this.closest('form');if(!f)return;var n=Array.from(this.querySelectorAll('[name]'),function(e){return e.name;});var d=new URLSearchParams(Array.from(new FormData(f)).filter(function(e){return n.includes(e[0]);})).toString();if(event.newState==='open'){this.dataset.sent='';this.mvpOpened=d;}else{var o=this.mvpOpened;this.mvpOpened=undefined;if(o!==undefined&&!this.dataset.sent&&d!==o){f.requestSubmit();}}">
+       {% if apply_on_change %}onchange="var t=event.target;if(t.type!=='radio'&&!(t.tagName==='SELECT'&&!t.multiple))return;this.dataset.sent='1';this.hidePopover();var f=this.closest('form');if(f)f.requestSubmit();"
+       {% endif %}onbeforetoggle="var f=this.closest('form');if(!f)return;var n=Array.from(this.querySelectorAll('[name]'),function(e){return e.name;});var d=new URLSearchParams(Array.from(new FormData(f)).filter(function(e){return n.includes(e[0]);})).toString();if(event.newState==='open'){this.dataset.sent='';this.mvpOpened=d;}else{var o=this.mvpOpened;this.mvpOpened=undefined;if(o!==undefined&&!this.dataset.sent&&d!==o){f.requestSubmit();}}">
     <span class="hidden max-sm:block mx-auto mt-2 h-1.5 w-10 rounded-[999px] bg-base-300 flex-none" aria-hidden="true"></span>
     {% if several %}
       <h2 id="{{ id }}-title" class="font-semibold text-[.875rem] px-4 pt-3">{{ label }}</h2>

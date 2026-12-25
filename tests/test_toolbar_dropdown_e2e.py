@@ -131,6 +131,90 @@ class TestApply:
         assert sent[0]["kind"] == ["mine"]
 
 
+class TestApplyOnChange:
+    def test_choosing_in_a_select_sends_once_and_closes_the_panel(
+        self, toolbar, sent, submits
+    ):
+        page = toolbar()
+        open_panel(page, "quick_kind")
+        with page.expect_navigation():
+            panel(page, "quick_kind").locator("select").select_option("mine")
+        quiet(page)
+        assert len(sent) == 1
+        assert len(submits) == 1
+        assert sent[0]["quick_kind"] == ["mine"]
+        expect(panel(page, "quick_kind")).to_be_hidden()
+
+    def test_choosing_a_radio_sends_once(self, toolbar, sent, submits):
+        page = toolbar()
+        open_panel(page, "quick_state")
+        with page.expect_navigation():
+            panel(page, "quick_state").get_by_label("Live").check()
+        quiet(page)
+        assert len(sent) == 1
+        assert len(submits) == 1
+        assert sent[0]["quick_state"] == ["live"]
+
+    def test_choosing_in_a_single_tom_select_sends_once(self, toolbar, sent, submits):
+        page = toolbar()
+        open_panel(page, "quick_place")
+        panel(page, "quick_place").locator(".ts-control").click()
+        with page.expect_navigation():
+            page.locator("#quick_place-dropdown .ts-dropdown .option").first.click()
+        quiet(page)
+        assert len(sent) == 1
+        assert len(submits) == 1
+        assert sent[0]["quick_place"]
+
+    def test_clearing_a_single_tom_select_sends_once(self, toolbar, sent, submits):
+        page = toolbar(bound="1", quick_place="c001")
+        select = page.locator("#quick_place-dropdown select")
+        assert select.evaluate("(el) => el.tomselect.items.length") == 1
+        open_panel(page, "quick_place")
+        with page.expect_navigation():
+            panel(page, "quick_place").locator(".clear-button").dispatch_event("click")
+        quiet(page)
+        assert len(sent) == 1
+        assert len(submits) == 1
+        assert "quick_place" not in sent[0]
+
+    def test_a_multiple_tom_select_keeps_apply(self, toolbar, sent, submits):
+        page = toolbar()
+        open_panel(page, "quick_tags")
+        page.locator("#quick_tags-dropdown select").evaluate(
+            "(el) => el.tomselect.addItem(el.tomselect.options"
+            "[Object.keys(el.tomselect.options)[0]].value)"
+        )
+        quiet(page)
+        assert sent == []
+        assert submits == []
+        expect(panel(page, "quick_tags")).to_be_visible()
+        with page.expect_navigation():
+            press(page, "quick_tags", "Apply")
+        assert len(sent) == 1
+        assert sent[0]["quick_tags"]
+
+    def test_a_text_box_keeps_apply(self, toolbar, sent, submits):
+        page = toolbar()
+        open_panel(page, "quick_depth")
+        field = panel(page, "quick_depth").locator("input[name=quick_depth]")
+        field.fill("40")
+        field.blur()
+        quiet(page)
+        assert sent == []
+        assert submits == []
+        expect(panel(page, "quick_depth")).to_be_visible()
+        with page.expect_navigation():
+            press(page, "quick_depth", "Apply")
+        assert sent[0]["quick_depth"] == ["40"]
+
+    def test_a_dropdown_not_asked_to_waits_for_apply(self, toolbar, sent):
+        page = toolbar()
+        open_panel(page, "kind").locator("select").select_option("mine")
+        quiet(page)
+        assert sent == []
+
+
 class TestClosing:
     def test_escape_after_a_change_sends_once(self, toolbar, sent, submits):
         page = toolbar()

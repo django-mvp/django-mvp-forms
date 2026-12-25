@@ -42,6 +42,37 @@ a shared address work as they did.
 ../../../examples/layout_objects/toolbar_dropdown.py
 ```
 
+## Applying as soon as a value is chosen
+
+A dropdown that holds one choice makes a person press **Apply** for nothing:
+choosing the value is the whole decision. Give it `apply_on_change=True` and
+choosing sends the form and closes the panel.
+
+```python
+Layout(
+    ToolbarDropdown("country", apply_on_change=True),
+    ToolbarDropdown("status", apply_on_change=True),
+    ToolbarDropdown("category"),
+)
+```
+
+It applies to a select, a Tom Select holding one value and a radio group, and
+clearing that Tom Select with its clear button sends the form too. A text box,
+a range and a multiple-choice Tom Select keep **Apply**, because each keystroke
+or pick would reload the list. It is meant for a dropdown holding one
+single-choice field: in a panel with several fields, choosing in a single-choice
+one sends the form with the others as they stand. Left out, the option is off and
+the dropdown works as above.
+
+In the example, the country and the status apply as they are chosen and the
+category keeps **Apply**.
+
+```{live-example} /examples/toolbar-dropdown-apply-on-change/
+:title: Filters that apply as soon as a value is chosen
+
+../../../examples/layout_objects/toolbar_dropdown.py
+```
+
 ## In a template with no layout
 
 A page that draws its fields by hand has no `Layout` to hold a `ToolbarDropdown`.
@@ -57,8 +88,9 @@ dropdown for bound fields:
 ```
 
 It takes `field`, one bound field, or `fields`, a list or tuple of bound fields
-of one form, each passed with a colon. It also takes `label`, `size`, `align`
-and `id`, which mean what `label`, `size`, `align` and `css_id` mean above. It
+of one form, each passed with a colon. It also takes `label`, `size`, `align`, `apply_on_change` and `id`, which mean
+what `label`, `size`, `align`, `apply_on_change` and `css_id` mean above. Pass
+`apply_on_change` with a colon: `:apply_on_change="True"`. It
 raises an error that says what it needs when it is given no bound field,
 something that is not a bound field, or fields of more than one form. The
 component adds no form of its own, so the fields still belong to the `<form>`
@@ -108,5 +140,7 @@ an error carries `aria-invalid="true"`.
 - `size`: `"xs"`, `"sm"`, `"lg"` or `"xl"`, to match the buttons beside it.
 - `align="end"`: open the panel from the button's end edge, for a button at
   the end of a row.
+- `apply_on_change=True`: send the form and close the panel as soon as a
+  single-choice field in it changes. Off by default.
 - `css_id`, `css_class` and any other keyword: the panel's id, and classes
   and attributes of the element around it.

@@ -1,5 +1,6 @@
-"""A row of filters above a list, every filter behind a dropdown button of the same
-size.
+"""A row of filters above a list.
+
+Every filter sits behind a dropdown button of the same size.
 """
 
 import datetime
@@ -100,6 +101,20 @@ class SiteComponentForm(SiteToolbarForm):
     """The same filters, drawn by the template with ``<c-toolbar-dropdown>``."""
 
 
+class SiteApplyOnChangeForm(SiteToolbarForm):
+    """The same filters, where a single choice is sent as soon as it is made."""
+
+    def __init__(self, *args, **kwargs):
+        """Draw the country and the status with ``apply_on_change``."""
+        super().__init__(*args, **kwargs)
+        self.helper.layout = Layout(
+            ToolbarDropdown("country", apply_on_change=True),
+            ToolbarDropdown("status", apply_on_change=True),
+            ToolbarDropdown("category"),
+            ToolbarDropdown("depth"),
+        )
+
+
 def site_row(name, category, country, status, depth, measured):
     """Return one site of the list as a row."""
     return {
@@ -139,7 +154,7 @@ SITES = [
 
 
 def filter_sites(form):
-    """The sites a bound, valid form lets through, in name order."""
+    """Return the sites a bound, valid form lets through, in name order."""
     sites = SITES
     if not form.is_bound or not form.is_valid():
         return sorted(sites, key=lambda site: site["name"])

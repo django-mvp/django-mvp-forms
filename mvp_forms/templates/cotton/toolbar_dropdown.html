@@ -4,7 +4,8 @@
 {# @prop label:text | description:"The button's text and the panel's name. The first field's label when left out." #}
 {# @prop size:select['xs','sm','md','lg','xl'] | description:"The button's size. The form's size when left out." #}
 {# @prop align:select['start','end'] | default:"start" | description:"The edge of the button the panel opens from." #}
+{# @prop apply_on_change:boolean | default:false | description:"Send the form and close the panel as soon as a single-choice field in it changes. Pass it with a colon: :apply_on_change=\"True\"." #}
 {# @prop id:text | description:"The panel's id. Built from the first field's name when left out." #}
 {% load daisyui %}
-<c-vars field="" fields="" label="" size="" align="start" id="" />
-{% daisyui_toolbar_dropdown field=field fields=fields label=label size=size align=align css_id=id %}
+<c-vars field="" fields="" label="" size="" align="start" apply_on_change="" id="" />
+{% daisyui_toolbar_dropdown field=field fields=fields label=label size=size align=align apply_on_change=apply_on_change css_id=id %}

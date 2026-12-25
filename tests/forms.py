@@ -2002,6 +2002,23 @@ class ToolbarPageForm(forms.Form):
     depth_to = forms.IntegerField(required=False)
     keep = forms.CharField(widget=forms.HiddenInput, initial="3", required=False)
     search = forms.CharField(required=False)
+    quick_kind = forms.ChoiceField(
+        choices=[("", "Any"), ("well", "Well"), ("mine", "Mine")], required=False
+    )
+    quick_state = forms.ChoiceField(
+        choices=[("", "Any"), ("draft", "Draft"), ("live", "Live")],
+        widget=forms.RadioSelect,
+        required=False,
+    )
+    quick_place = forms.ChoiceField(
+        choices=[("", ""), *CITIES],
+        widget=TomSelect(clear_button=True),
+        required=False,
+    )
+    quick_tags = forms.MultipleChoiceField(
+        choices=FRUIT, widget=TomSelectMultiple, required=False
+    )
+    quick_depth = forms.IntegerField(required=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -2018,4 +2035,9 @@ class ToolbarPageForm(forms.Form):
             ToolbarDropdown(
                 "depth_from", "depth_to", "keep", label="Depth", align="end"
             ),
+            ToolbarDropdown("quick_kind", apply_on_change=True),
+            ToolbarDropdown("quick_state", apply_on_change=True),
+            ToolbarDropdown("quick_place", apply_on_change=True),
+            ToolbarDropdown("quick_tags", apply_on_change=True),
+            ToolbarDropdown("quick_depth", apply_on_change=True),
         )

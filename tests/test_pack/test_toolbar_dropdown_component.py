@@ -80,6 +80,28 @@ class TestMarkup:
             layout_dropdown(draw, "status", size="sm", align="end", css_id="narrow")
         )
 
+    def test_apply_on_change_draws_what_the_layout_object_draws(self, parse, draw):
+        form = ToolbarForm()
+        soup = drawn_component(
+            parse,
+            '<c-toolbar-dropdown :field="form.status" :apply_on_change="True" />',
+            form=form,
+        )
+
+        assert str(dropdown_element(soup)) == str(
+            layout_dropdown(draw, "status", apply_on_change=True)
+        )
+
+    def test_the_component_does_not_apply_on_change_unless_asked(self, parse):
+        soup = drawn_component(
+            parse,
+            '<c-toolbar-dropdown :field="form.status" />',
+            form=ToolbarForm(),
+        )
+
+        (panel,) = soup.find_all(attrs={"popover": True})
+        assert not panel.has_attr("onchange")
+
 
 class TestRefusals:
     def test_a_size_daisyui_does_not_have_raises_naming_it(self, parse):

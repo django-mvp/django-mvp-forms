@@ -1,5 +1,8 @@
-"""What the pack is moving away from: templates it has moved, layout objects it
-will stop drawing, and the warnings that say so."""
+"""What the pack is moving away from.
+
+Templates it has moved, layout objects it will stop drawing, and the warnings
+that say so.
+"""
 
 import warnings
 from collections.abc import Callable

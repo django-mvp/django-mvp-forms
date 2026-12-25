@@ -84,7 +84,7 @@ dev = [
 ]
 
 [tool.uv.sources]
-mvp-shared = { git = "https://github.com/django-mvp/shared.git", tag = "v0.7.0" }
+mvp-shared = { git = "https://github.com/django-mvp/shared.git", tag = "v0.8.0" }
 # django-mvp depends on this package and caps it below its next minor version.
 # Taking it from main, rather than PyPI, lets main allow a new minor version
 # before it is released, so this package can lock itself at that version.
@@ -141,7 +141,7 @@ extension = "html"
 [tool.ruff]
 extend = "ruff-base.toml"
 
-[tool.ruff.lint.per-file-ignores]
+[tool.ruff.lint.extend-per-file-ignores]
 "tests/*" = ["S101", "S105", "S106", "B017", "A001", "RUF059"]
 # The demo project is a demonstration target, never deployed: its settings
 # carry a literal SECRET_KEY on purpose.

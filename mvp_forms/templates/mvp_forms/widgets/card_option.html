@@ -7,7 +7,7 @@
   {% endif %}
   <div class="min-w-0 grow">
     {% if option.meta %}<div class="text-xs font-medium uppercase tracking-wide text-base-content/90 group-has-checked:text-base-content">{{ option.meta }}</div>{% endif %}
-    <div class="font-semibold">{{ option.label }}</div>
+    {% if option.label %}<div class="font-semibold">{{ option.label }}</div>{% endif %}
     {% if option.description %}<div class="text-sm text-base-content/90 group-has-checked:text-base-content">{{ option.description }}</div>{% endif %}
   </div>
   {% if option.icon and widget.mark == "start" %}

@@ -1708,6 +1708,7 @@ def daisyui_toolbar_dropdown(
     label: str = "",
     size: str = "",
     align: str = "start",
+    apply_on_change: bool = False,
     css_id: str = "",
 ) -> SafeString:
     """Draw bound fields as a toolbar dropdown, in a template with no layout.
@@ -1725,6 +1726,8 @@ def daisyui_toolbar_dropdown(
             when empty.
         size: The button's size. The form's when empty.
         align: ``"start"`` or ``"end"``.
+        apply_on_change: Send the form as soon as a single-choice field in the
+            panel changes.
         css_id: The panel's id. Built from the first field when empty.
 
     Returns:
@@ -1743,6 +1746,7 @@ def daisyui_toolbar_dropdown(
         label=label or None,
         size=size or None,
         align=align or "start",
+        apply_on_change=bool(apply_on_change),
         css_id=css_id or None,
     )
     helper = FormHelper()
