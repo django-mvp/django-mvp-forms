@@ -3,6 +3,7 @@
 import copy
 import os
 from contextlib import contextmanager
+from importlib import metadata
 from pathlib import Path
 
 import pytest
@@ -16,7 +17,7 @@ from django.template import Context, Template
 from django.test import override_settings
 
 import mvp_forms
-from support_window import ASKED, DECLARATION, Window, class_list, installed_versions
+from tests.daisyui_classes import reader as daisyui_lists
 from tests.forms import (
     GroupFormSet,
     LineFormSet,
@@ -29,19 +30,9 @@ from tests.template_surface import TemplateSurface
 
 def pytest_report_header():
     """Name the Django and django-crispy-forms this run is on."""
-    return [f"{name} {version}" for name, version in installed_versions().items()]
-
-
-def pytest_sessionstart():
-    """Stop a run that is on a version other than the one it was asked for."""
-    asked = {name: os.environ[key] for name, key in ASKED.items() if key in os.environ}
-    disagreements = Window.read(DECLARATION).installed_disagreements(
-        installed_versions(), asked
-    )
-    unmet = [d for d in disagreements if d.package in asked]
-    if unmet:
-        found = ", ".join(f"{d.package} {d.version}" for d in unmet)
-        raise pytest.UsageError(f"This run was asked for other versions: {found}")
+    return [
+        f"{name} {metadata.version(name)}" for name in ("django", "django-crispy-forms")
+    ]
 
 
 @pytest.fixture
@@ -117,9 +108,9 @@ def inline_formset(db):
     return lambda data=None: PermissionFormSet(data, instance=owner)
 
 
-@pytest.fixture(scope="session", params=Window.read(DECLARATION).daisyui, ids=str)
+@pytest.fixture(scope="session", params=daisyui_lists.versions(), ids=str)
 def daisyui_classes(request):
-    return class_list(request.param)
+    return daisyui_lists.class_list(request.param)
 
 
 def clear_crispy_template_caches():

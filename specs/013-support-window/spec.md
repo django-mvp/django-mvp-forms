@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-03
 
-**Status**: Draft
+**Status**: Retired. The support window this specification describes was removed; see [ADR 0080](../../docs/adr/0080-tested-versions-are-stated-and-no-support-is-promised.md).
 
 **Serves**: G7 (the package keeps pace with current Django, django-crispy-forms and daisyUI
 releases)
