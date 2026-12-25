@@ -107,6 +107,22 @@ class TestWhatItDraws:
         assert stylesheet_links(soup) == []
 
 
+class TestApplyOnChange:
+    def test_a_panel_listens_for_a_choice_only_when_asked_to(self, draw):
+        soup, _ = draw_form(
+            draw,
+            ToolbarDropdown("status", apply_on_change=True),
+            ToolbarDropdown("category"),
+        )
+
+        listening, plain = panels(soup)
+        assert listening.has_attr("onchange")
+        assert not plain.has_attr("onchange")
+
+    def test_it_is_off_by_default(self):
+        assert ToolbarDropdown("status").apply_on_change is False
+
+
 class TestItsSize:
     def test_the_size_it_states_is_the_buttons(self, draw):
         soup, _ = draw_form(draw, ToolbarDropdown("status", size="sm"))

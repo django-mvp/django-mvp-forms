@@ -88,6 +88,7 @@ from demo.examples.layout_objects.multi_widget_field import EventForm
 from demo.examples.layout_objects.rows_columns import DetailsForm
 from demo.examples.layout_objects.tabs import ProfileForm
 from demo.examples.layout_objects.toolbar_dropdown import (
+    SiteApplyOnChangeForm,
     SiteComponentForm,
     SiteToolbarForm,
 )
@@ -359,6 +360,10 @@ urlpatterns = [
             form_class=SiteComponentForm,
             template_name="demo/examples/toolbar_component.html",
         ),
+    ),
+    path(
+        "toolbar-dropdown-apply-on-change/",
+        ToolbarListExampleView.as_view(form_class=SiteApplyOnChangeForm),
     ),
     path(
         "toolbar-dropdown-chosen/",

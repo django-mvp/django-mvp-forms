@@ -735,6 +735,12 @@ class ToolbarDropdown(ToolbarItem):
             ``Choice`` around the dropdown, or else of the form, when left out.
         align: ``"start"`` opens the panel from the button's start edge, and
             ``"end"`` from its end edge, for a button at the end of a row.
+        apply_on_change: Send the form and close the panel as soon as a
+            single-choice field in it changes: a select, a Tom Select holding
+            one value, or a radio group, including clearing that Tom Select. A
+            text box, a range and a multiple-choice field keep Apply, since each
+            keystroke or pick would reload the list. For a panel holding one
+            single-choice field.
         css_id: The panel's id. Built from the form's prefix and the first
             field's name when left out.
         css_class: Classes of your own on the element around the dropdown.
@@ -758,6 +764,7 @@ class ToolbarDropdown(ToolbarItem):
         label: str | None = None,
         size: str | None = None,
         align: str = "start",
+        apply_on_change: bool = False,
         css_id: str | None = None,
         css_class: str | None = None,
         template: str | None = None,
@@ -774,6 +781,7 @@ class ToolbarDropdown(ToolbarItem):
         self.label = label
         self.size = size
         self.align = align
+        self.apply_on_change = apply_on_change
         self.css_id = css_id
         self.css_class = css_class
         self.template = template or self.template
@@ -866,6 +874,7 @@ class ToolbarDropdown(ToolbarItem):
                 "several": len(bound) > 1,
                 "size": self.button_size(context, form),
                 "align": self.align,
+                "apply_on_change": self.apply_on_change,
                 "css_class": self.css_class,
                 "attrs": self.flat_attrs,
                 "fields": drawn,

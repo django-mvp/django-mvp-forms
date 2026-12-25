@@ -251,6 +251,39 @@ width, and filter the list through each panel.
 
 ---
 
+### User Story 5 - A developer sends the form as soon as a dropdown's single choice is made (Priority: P2)
+
+Issue: https://github.com/django-mvp/django-mvp-forms/issues/322
+
+A developer whose dropdown holds one choice, such as a country picked from a select, a status
+picked from radio buttons or one item from a Tom Select, gives it `apply_on_change=True`, or passes
+the same to `<c-toolbar-dropdown>`. A person who chooses the value sees the list update and the
+panel close, with no press of Apply.
+
+**Why this priority**: For one choice, choosing is the whole decision, and Apply is a step too many.
+The dropdown works without it.
+
+**Independent Test**: Draw a filter form whose `Layout` holds dropdowns with `apply_on_change=True`
+around a select, a radio group, a single-value Tom Select and a multiple-choice Tom Select, and
+read the markup. In a browser, choose in each and count what the form sends.
+
+**Acceptance Scenarios**:
+
+1. **Given** a dropdown with `apply_on_change=True` holding a select, a single-value Tom Select or
+   a radio group, **When** the person chooses a value, **Then** the form is sent once, the panel
+   closes, and the list shows the result.
+2. **Given** the same dropdown holding a single-value Tom Select with a value chosen, **When** the
+   person clears it with the control's clear button, **Then** the form is sent once.
+3. **Given** a dropdown with `apply_on_change=True` holding a multiple-choice Tom Select, a text
+   box or a range, **When** the person changes a value in it, **Then** nothing is sent until they
+   press Apply or close the panel, as for any dropdown.
+4. **Given** a dropdown with no `apply_on_change`, or with it set to false, **When** the form is
+   drawn, **Then** it is drawn and behaves as it did before.
+5. **Given** `<c-toolbar-dropdown>` given `apply_on_change`, **When** the template is drawn,
+   **Then** the markup is the same as a `ToolbarDropdown` with it draws for the same fields.
+
+---
+
 ### Edge Cases
 
 - A field the form does not have is named in a `ToolbarDropdown`. It is treated as django-crispy-forms
@@ -407,6 +440,12 @@ width, and filter the list through each panel.
 - **FR-031**: The demo MUST gain a documentation page for `ToolbarInline` in its Layout objects
   section, with examples of the row with nothing chosen, with values chosen and with a field in
   error.
+- **FR-032**: A `ToolbarDropdown` MUST take `apply_on_change`, off by default. When it is on,
+  choosing a value in a single-choice field in the panel, which is a select, a Tom Select holding
+  one value or a radio group, MUST send the form once and close the panel, and clearing a Tom
+  Select holding one value with its clear button MUST send the form. A multiple-choice field, a
+  text box and a range MUST keep Apply. `<c-toolbar-dropdown>` MUST take the same option, and the
+  toolbar dropdown's documentation page MUST show it in a live example.
 
 ### Requirement coverage
 
@@ -416,6 +455,7 @@ width, and filter the list through each panel.
 | US-2 | FR-017, FR-018 |
 | US-3 | FR-008, FR-010 to FR-016, FR-020 |
 | US-4 | FR-025 to FR-031 |
+| US-5 | FR-032 |
 
 ### Key Entities
 
