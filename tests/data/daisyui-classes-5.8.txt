@@ -1,6 +1,6 @@
-# Every class selector in daisyUI 5.7.47's CDN stylesheet, one per line.
-# Source: https://cdn.jsdelivr.net/npm/daisyui@5.7.47/daisyui.css
-# Written by: uv run python -m tests.daisyui_classes 5.7
+# Every class selector in daisyUI 5.8.3's CDN stylesheet, one per line.
+# Source: https://cdn.jsdelivr.net/npm/daisyui@5.8.3/daisyui.css
+# Written by: uv run python -m tests.daisyui_classes 5.8
 2xl:alert
 2xl:alert-dash
 2xl:alert-error
@@ -1260,10 +1260,6 @@ kbd-md
 kbd-sm
 kbd-xl
 kbd-xs
-l1
-l2
-l3
-l4
 label
 lg:alert
 lg:alert-dash

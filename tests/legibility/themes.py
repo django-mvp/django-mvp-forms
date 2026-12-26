@@ -126,7 +126,7 @@ class Themes:
             text: A stylesheet with daisyUI's banner, or the header of the class list.
 
         Returns:
-            The version, such as `5.7.47`.
+            The version, such as `5.8.3`.
 
         Raises:
             ValueError: The text names no version.
