@@ -136,7 +136,7 @@ class Reader:
         supplied: The classes the developer supplied, which are passed over.
     """
 
-    # What each daisyUI class the pack writes paints, from daisyUI 5.7.47.
+    # What each daisyUI class the pack writes paints, from daisyUI 5.8.3.
     paints: ClassVar[dict[str, Paint]] = {
         "fieldset-legend": Paint(ink=InkRule("set", "base-content", own=False)),
         "label": Paint(ink=InkRule("fade", 0.6, own=True)),
