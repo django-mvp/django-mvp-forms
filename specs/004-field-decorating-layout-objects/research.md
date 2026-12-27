@@ -1,13 +1,21 @@
-# Research: layout objects that decorate a field
+# FS-004 research
 
-Read against `origin/main` at `23b5933` (FS-001, FS-002, FS-003 and FS-005 merged), with
+Built from:
+
+- https://github.com/django-mvp/django-mvp-forms/blob/be3648a894b0c061cc93084e26eb5108e6dfbcb7/specs/004-field-decorating-layout-objects/research.md (the opening, R1, R4 to R8 and R10; R1 and R10 are also FS-011's; R2, R3 and R9 are FS-011's)
+
+Each section below keeps its own R-numbers, D-numbers and FR, US and SC numbers, which refer to the old 004 files linked above. A D-number in research.md refers to the decisions section of the same topic in [decisions.md](decisions.md). The old specification is named by its number: 004 (the layout objects that decorate a field). Its sections on attached text and the field with buttons (research R2, R3 and R9; decisions D2, D4, D6, D8, D13, D14 and D21, and the clarifications on escaping attached text, on the buttons of a field with buttons and on `input_size`) are in FS-011 (joined fields, and text or buttons attached to one field), where those layout objects are now deprecated. Its sections about the demo project alone (decisions D10 and D17) are in FS-028 (the demo project and its documentation pages). Within these sections FS-001, FS-002, FS-003 and FS-005 name the specifications that are now FS-001 (the template pack: the field frame), FS-002 (Django's own fields drawn as daisyUI), FS-003 (arranging a form, its buttons included) and FS-005 (tabs, accordion, modal and alert). Numbers such as #5, #8 and #21 are this repository's issues and pull requests.
+
+## What django-crispy-forms asks the pack for
+
+From 004. Read against `origin/main` at `23b5933` (FS-001, FS-002, FS-003 and FS-005 merged), with
 django-crispy-forms 2.7 and Django 6.1.1 as `uv sync` resolves them. Paths under
 `crispy_forms/` and `django/` are in the project's virtualenv. The daisyUI rules quoted are from
 the 5.7.47 CDN stylesheet, the version `tests/data/daisyui-classes.txt` was listed from.
 
 The specification has no planning notes and no sketch, so there is nothing of either to answer.
 
-## R1. What django-crispy-forms asks the pack for
+### R1. What django-crispy-forms asks the pack for
 
 Each of the nine is a class in django-crispy-forms that names a template under the pack and
 renders it through `render_field` (`crispy_forms/utils.py:29`), which puts `field` (the bound
@@ -39,63 +47,17 @@ class name lands on the widget. daisyUI does not define it.
 `input_size` and `active` are passed to the template and nothing more. A template that does not
 read them satisfies FR-027.
 
-## R2. Attached text: daisyUI's label inside an input
+### R10. What needs no new dependency, script or stylesheet
 
-daisyUI 5 attaches text to an input by putting the `input` class on a wrapping `<label>` and the
-text in a `<span class="label">` beside a bare `<input>`. The same works for `select`. The rules
-are `.input input{appearance:none;background-color:#0000;border:none;width:100%;…}`,
-`.select select{…border-style:none…}` and `.label:is(.input>*,.select>*){…&:first-child{border-inline-end:…}&:last-child{border-inline-start:…}}`.
+Nothing does. Classes used and not yet in a pack template: `join`, `join-item` and `label` inside
+an `input`, all in `tests/data/daisyui-classes.txt`. No Tailwind utility is added: `flex`,
+`flex-wrap`, `gap-4` and `w-full` are already listed in `LAYOUT_UTILITIES`.
 
-That fixes three things:
+## Inline groups
 
-- The component class, the width and the error modifier go on the wrapper, and the inner input
-  carries none of them. `daisyui/field_body.html` draws the input through `FieldInput.render`,
-  which today always adds the class, so `FieldInput` needs a way to draw the input bare.
-  A class of `False` in the attributes passed to `as_widget` drops the attribute altogether
-  (`django/forms/templates/django/forms/widgets/attrs.html`).
-- A wrapping `<label>` names the input, together with the field's own `<label for>`. The
-  prepended or appended text becomes part of the input's accessible name, which is what FR-004
-  asks for, with no extra id and without competing with the `aria-describedby` Django writes.
-- Only `input` and `select` have this markup. A textarea, a checkbox, a radio group, a file input
-  and a multi-widget field do not, so on those the field is drawn as it would be undecorated
-  (FR-025).
+From 004.
 
-**Rejected:** tying the text to the input with `aria-describedby` and an id per attachment. Django
-writes `aria-describedby` itself for help text and errors and steps aside as soon as the widget
-or the caller supplies one (`django/forms/boundfield.py`, `build_widget_attrs`), so the pack would
-have to rebuild the whole list for every state.
-
-**Rejected:** daisyUI's `join` with a separate element for the text. It is the markup for joining
-controls, the text would need a border and padding of its own from utilities, and the README
-says stock daisyUI markup wins.
-
-## R3. Field with buttons: daisyUI's join
-
-`join` is daisyUI's way to attach controls. In 5.7.47 the container sets the corner variables on
-its direct children (`.join{…@scope(&){…& :where(:scope>:first-child){--join-ss:var(--radius-field);…}`)
-and `input`, `select` and `btn` read them
-(`border-start-start-radius:var(--join-ss,var(--radius-field))`). So a button inside a `join`
-is squared off on its joined side with no class added to it. What `join-item` adds for a button
-is the one-pixel overlap that hides the doubled border: the corners it sets are the ones the
-button already reads.
-
-django-crispy-forms draws the buttons before the template runs and hands them over as one string
-(`bootstrap.py:462-476`), so the template cannot add a class to them. It does not need to: the
-pack puts `join-item` on the input, which it does draw, and leaves the buttons exactly as FS-003
-draws them (FR-012). A developer who wants the doubled border gone writes
-`css_class="join-item"` on the button.
-
-**Rejected:** drawing each button a second time from a copy carrying `join-item`. A button's
-`render` runs its content through the template engine and stores the result back on the object
-(`bootstrap.py:559`, `layout.py:253`), so a second render would evaluate already-rendered text as
-a template. That is a way for text a person typed to be run as template code.
-
-`FieldWithButtons` is a `Div`, so `css_id`, `css_class` and its extra attributes belong to the
-group: `div.css_id`, `div.css_class` and `div.flat_attrs` go on the `join` element (FR-024).
-When its first item is a `Field`, that object's attributes are already on the widget (R1), which
-is FR-013.
-
-## R4. Inline groups
+### R4. Inline groups
 
 FS-002 draws a radio group and a checkbox group from `daisyui/widgets/group.html`, chosen by
 `FieldInput.templates` and drawn through a copy of the widget (ADR 0012). The options sit in a
@@ -112,7 +74,11 @@ same code, so FR-010 and FR-011 hold by construction and are tested against the 
 A field with no choices, or with a widget that is not a radio or checkbox group, has no group
 template and is drawn as it would be undecorated.
 
-## R5. `wrapper_class` and what the frame reads
+## `wrapper_class` and the frame
+
+From 004.
+
+### R5. `wrapper_class` and what the frame reads
 
 FR-024 requires `wrapper_class` to do what django-crispy-forms documents: put a class on the
 element around the field. Eight of the nine take it, all but `FieldWithButtons`, and
@@ -136,7 +102,39 @@ do is add a class to every field's frame. This amends ADR 0006 and gets an ADR o
 A side effect is that `wrapper_class` on a plain `Field` now works too, which is what
 django-crispy-forms documents.
 
-## R6. Multi-widget fields
+## The uneditable field
+
+From 004.
+
+### R7. Uneditable field
+
+ADR 0013 draws the disabled state from the `disabled` attribute and adds no class. `as_widget`
+merges the attributes it is given over the widget's for one render, and a group copies them to
+every option, so passing `disabled` there draws any input, select, checkbox, radio group or file
+input disabled, with its value, without touching the form field. The form field is not disabled,
+so the browser leaves the value out and Django validates what is left, which is FR-016's warning.
+
+`uneditable-input` (R1) is dropped when the input's classes are built.
+
+## The inline field
+
+From 004.
+
+### R8. Inline field
+
+`FieldInput` already draws an input with no visible label and names it by `aria-label`
+(`requires_aria_label`), for a helper with `form_show_labels = False`. An inline field is that,
+for one field, plus a placeholder taken from the label when the widget has none. A single
+checkbox keeps its label (FR-020), and a group keeps the name FS-002 gives a group with labels
+off. Help text and errors are the frame's, unchanged (FR-019).
+
+A placeholder means something on an `input` and a `textarea` only. Other widgets get none.
+
+## Multi-widget fields
+
+From 004.
+
+### R6. Multi-widget fields
 
 `forms.MultiWidget.use_fieldset` is true, so the frame already draws a `SplitDateTimeField` as a
 fieldset with a legend, one help text and one error element. What is missing is the parts:
@@ -159,35 +157,3 @@ keeps it.
 `SplitHiddenDateTimeWidget` is hidden and never reaches this code. A part that
 `MultiWidgetField` was told to make hidden (`type: hidden`) is replaced by a hidden widget on the
 form's own widget (`utils.py:81-82`). It has no component and needs no name, so it gets neither.
-
-## R7. Uneditable field
-
-ADR 0013 draws the disabled state from the `disabled` attribute and adds no class. `as_widget`
-merges the attributes it is given over the widget's for one render, and a group copies them to
-every option, so passing `disabled` there draws any input, select, checkbox, radio group or file
-input disabled, with its value, without touching the form field. The form field is not disabled,
-so the browser leaves the value out and Django validates what is left, which is FR-016's warning.
-
-`uneditable-input` (R1) is dropped when the input's classes are built.
-
-## R8. Inline field
-
-`FieldInput` already draws an input with no visible label and names it by `aria-label`
-(`requires_aria_label`), for a helper with `form_show_labels = False`. An inline field is that,
-for one field, plus a placeholder taken from the label when the widget has none. A single
-checkbox keeps its label (FR-020), and a group keeps the name FS-002 gives a group with labels
-off. Help text and errors are the frame's, unchanged (FR-019).
-
-A placeholder means something on an `input` and a `textarea` only. Other widgets get none.
-
-## R9. Text the developer writes is drawn as markup
-
-Decision D4 in `decisions.md`. The two texts are drawn with `|safe`. Everything else in these
-templates is escaped by the template layer. The README says the text is markup and must be
-escaped first when it is built from anything a person typed (FR-008).
-
-## R10. What needs no new dependency, script or stylesheet
-
-Nothing does. Classes used and not yet in a pack template: `join`, `join-item` and `label` inside
-an `input`, all in `tests/data/daisyui-classes.txt`. No Tailwind utility is added: `flex`,
-`flex-wrap`, `gap-4` and `w-full` are already listed in `LAYOUT_UTILITIES`.

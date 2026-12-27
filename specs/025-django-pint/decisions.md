@@ -1,0 +1,15 @@
+# FS-025 decisions
+
+Built from: no old specification. This specification is new, written from the code at the source commit `be3648a894b0c061cc93084e26eb5108e6dfbcb7`; it copies no old text.
+
+The support was added without a specification of its own (https://github.com/django-mvp/django-mvp-forms/issues/131): the joining of a multi-widget's parts was shown first on a django-pint demo page ("Sketch: join the number and unit of a multi-widget, with a django-pint demo page", 6f5635c, 2026-10-19), then tested on a quantity field ("Test that a django-pint quantity is drawn as one join", d2ac643, 2026-10-21) and documented ("Document the joined parts of a multi-widget", 1bb93a8, 2026-10-21). The reasoning is recorded in [ADR 0063](../../docs/adr/0063-the-parts-of-a-multi-widget-are-joined.md), whose decisions are summarised in [spec.md](spec.md); the joining rule itself is FS-002's. This file records where the code and the records around it differ.
+
+## Where the code differs
+
+Checked against the code at the source commit.
+
+- **The suite runs on django-pint 1.1.0, not the 1.0.4 the README names** (the README's "django-pint": "The support is tested against django-pint 1.0.4, which the development dependencies name as the least release"). `pyproject.toml` names `django-pint>=1.0.4`, but `uv.lock` has installed 1.1.0 since "chore(deps): bump the python-dependencies group with 4 updates" (516cd2f, 2026-11-09), and no test run installs 1.0.4.
+- **A disabled quantity field may now be sent** (the demo's django-pint page: "A disabled quantity field cannot be sent. Django cleans a disabled field from its initial value, and django-pint's field cannot clean a quantity it was given as one, so the form fails with 'Enter a number.'"). The page was written when `uv.lock` held 1.0.4 (6f5635c). In 1.1.0, `QuantityFormFieldMixin.clean` (`quantityfield/fields.py`) takes the magnitude of a value that is already a quantity, under the comment "A disabled field is cleaned with its initial value (issue #141)", so the demo's `DisabledForm` should now be valid. No test sends a disabled quantity field either way.
+- **Two of the three fields are not tested** (the README and the demo page name `QuantityFormField`, `IntegerQuantityFormField` and `DecimalQuantityFormField`). `QuantityForm` in `tests/forms.py` holds a `QuantityFormField` alone; the demo's `QuantitiesForm` draws the other two.
+- **Colour and variant are not tested on a quantity field** (the README: "The size, the colour and the variant stated for the form or for the field reach both parts"). `tests/test_pack/test_pint.py` states a size for the form; nothing states a colour, a variant or a size for the field alone.
+- **No test keeps django-pint out of the package's imports** (the README: "no module of the package imports it"). No module imports it today: `git grep -E 'quantityfield|pint' -- 'mvp_forms/*.py'` finds nothing. But `FORBIDDEN_MODULES` in `tests/test_pack/test_independence.py` names `mvp`, `django_cotton`, `daisy_cotton`, `django_tomselect` and `django_countries`, and not `quantityfield` or `pint`.
