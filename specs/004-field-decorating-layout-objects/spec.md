@@ -1,454 +1,166 @@
-# Feature Specification: Layout objects that decorate a field
-
-**Feature Branch**: `004-field-decorating-layout-objects`
-
-**Created**: 2026-10-03
-
-**Status**: Draft
-
-**Serves**: G2 (every layout object django-crispy-forms ships can be used, including prepended or appended text), G3 (labels, help text and errors are tied to their inputs the way current Django expects, so forms work with assistive technology)
-
-**Roadmap**: R2
-
-**Issue**: #8
-
-**Input**: A layout should be able to change how a single field is presented: checkboxes and
-radios in a line, a field with buttons attached, text prepended or appended to an input, an
-uneditable field, an inline field and a multi-widget field.
-
-## Summary
-
-django-crispy-forms ships nine layout objects that take one field and change how it is presented,
-without changing what the field is: `PrependedText`, `AppendedText`, `PrependedAppendedText`,
-`InlineCheckboxes`, `InlineRadios`, `FieldWithButtons`, `UneditableField`, `InlineField` and
-`MultiWidgetField`. A developer who has selected the template pack, named `daisyui`, places any of them in a form's
-`Layout`, imported from django-crispy-forms as its documentation describes, and the pack draws the
-field that way as daisyUI markup. The field keeps its label, required marker, help text and
-errors, still tied to its input, and the form submits the same data it would without the layout
-object.
-
-`PrependedText`, `AppendedText`, `PrependedAppendedText` and `FieldWithButtons` are deprecated
-(#224): a joined group of one field, from FS-011, draws the same thing, and the pack draws these
-four with a deprecation warning for one minor version before it stops. The other five are
-imported from `mvp_forms.layout`, which passes them through unchanged.
-
-This feature draws those nine and nothing else. The inputs themselves come from FS-001 (#5) and
-FS-002 (#6). The buttons attached to a field come from FS-003 (#7). Size, colour and variant
-choices are FS-007 (#11).
-
-## Clarifications
-
-### Session 2026-10-03
-
-- Q: Does an uneditable field send its value when the form is submitted? → A: No. django-crispy-forms
-  documents `UneditableField` as drawing a disabled field, and a browser leaves a disabled input
-  out of the submission. The pack matches that. A form that needs the value kept declares the field
-  disabled in the form class, which is Django's own mechanism. See FR-015 and FR-016.
-- Q: Is the text given to `PrependedText` and `AppendedText` escaped? → A: No. It is written by the
-  developer in the layout, and django-crispy-forms documents that it may be markup, an icon for
-  example. The pack draws it as given. Everything that comes from the form or from a person
-  using it is escaped as usual. See FR-007 and FR-008.
-- Q: An inline field has no visible label. Does it still show its errors? → A: Yes. The label is
-  the only thing an inline field gives up, and it stays available to assistive technology. Errors
-  and help text are drawn and tied to the input as for any other field. See FR-018 and FR-019.
-- Q: Which feature draws the buttons in a field with buttons? → A: FS-003 (#7). This feature
-  attaches whatever button layout objects the pack draws and does not define any. That makes #7 a
-  dependency alongside #6. See FR-012.
-- Q: `PrependedText` and `FieldWithButtons` accept an `input_size` argument holding another pack's
-  class name. What does it do here? → A: Nothing is promised. The field is drawn and no error is
-  raised. Choosing a size is FS-007 (#11). See FR-027.
-
-## User Scenarios & Testing *(mandatory)*
-
-### User Story 1 - Text prepended or appended to an input (Priority: P1)
-
-A developer has an amount field and wants the currency shown in front of it, or a weight field
-with the unit after it, or a username with a domain on the end. They wrap the field's name in
-`PrependedText`, `AppendedText` or `PrependedAppendedText` in the layout. The pack draws the text
-attached to the input as one unit, using daisyUI's own way of attaching things to an input.
-
-This story is deprecated (#224). A joined group of one field (FS-011) attaches text with `HTML`,
-and these three layout objects are drawn with a deprecation warning until the next minor version.
-
-**Why this priority**: GOALS.md names prepended and appended text in G2, and it is the most used
-of the nine. It also establishes how something is attached to an input, which User Story 3 reuses.
-
-**Independent Test**: Build a form with one text field, wrap it in each of the three layout
-objects in turn, render it with the pack, and check that the text is drawn attached to the input,
-that the label, help text and errors are still tied to the input, and that the submitted data is
-unchanged.
-
-**Acceptance Scenarios**:
-
-1. **Given** a layout that wraps a text field in `PrependedText` with some text, **When** the form
-   is rendered, **Then** the text is drawn before the input inside one attached group, and the
-   field's label and help text are drawn once for the group.
-2. **Given** a layout that wraps a text field in `AppendedText`, **When** the form is rendered,
-   **Then** the text is drawn after the input inside one attached group.
-3. **Given** a layout that wraps a field in `PrependedAppendedText` with both texts, **When** the
-   form is rendered, **Then** both are drawn, one on each side of the input, in the same group.
-4. **Given** `PrependedAppendedText` with only one of the two texts set, **When** the form is
-   rendered, **Then** only that one is drawn and no empty attachment appears on the other side.
-5. **Given** a bound form whose wrapped field failed validation, **When** the form is rendered,
-   **Then** the field's errors are drawn for the group and tied to the input, and the input is
-   marked invalid, exactly as the same field would be without the layout object.
-6. **Given** a wrapped field, **When** the form is rendered, **Then** the prepended or appended
-   text is tied to the input so that assistive technology announces it with the field.
-7. **Given** a wrapped field whose widget is a select, **When** the form is rendered, **Then** the
-   text is drawn attached to the select in the same way.
-8. **Given** a form whose field is wrapped, **When** it is submitted with a value, **Then** the
-   form receives the same data it would receive with the field unwrapped.
-9. **Given** the demo project, **When** its Attached text and buttons page in the Modifiers group
-   is opened, **Then** it has live examples of each of the three layout objects on a field that is
-   valid and on a field that has an error.
-
----
-
-### User Story 2 - Checkboxes and radios in a line (Priority: P1)
-
-A developer has a short choice field, a yes/no/unsure radio or three or four checkboxes, and does
-not want it to take a row per option. They wrap the field's name in `InlineRadios` or
-`InlineCheckboxes`. The pack draws the same options FS-002 would draw stacked, arranged along a
-line instead, wrapping onto further lines when there is not enough room.
-
-**Why this priority**: Short choice groups are in most real forms, and a stacked group of three
-radios is the thing a developer most often wants to change about a plain form.
-
-**Independent Test**: Build a form with a radio field and a multiple-choice checkbox field, wrap
-each in its inline layout object, render with the pack, and check that every option is present
-with its own label, that the group's label, help text and errors are intact, that the group is
-drawn in the pack's inline arrangement and not the stacked one, and that submitting returns the
-same data.
-
-**Acceptance Scenarios**:
-
-1. **Given** a layout that wraps a radio field in `InlineRadios`, **When** the form is rendered,
-   **Then** every choice is drawn as a radio with its own label, in the pack's inline arrangement.
-2. **Given** a layout that wraps a multiple-choice checkbox field in `InlineCheckboxes`, **When**
-   the form is rendered, **Then** every choice is drawn as a checkbox with its own label, in the
-   pack's inline arrangement.
-3. **Given** an inline group, **When** the form is rendered, **Then** the group keeps the group
-   label, required marker and help text that FS-002 gives the stacked group, and assistive
-   technology announces the options as one named group.
-4. **Given** a bound form whose inline group failed validation, **When** the form is rendered,
-   **Then** the errors are drawn for the group and tied to it, as they are for the stacked group.
-5. **Given** a form with initial or submitted values for an inline group, **When** the form is
-   rendered, **Then** exactly those options are drawn selected.
-6. **Given** an inline group, **When** the form is submitted, **Then** the form receives the same
-   data it would receive from the stacked group.
-7. **Given** a field whose choices are disabled in the form, **When** it is drawn inline, **Then**
-   the options are drawn disabled as FS-002 draws them.
-8. **Given** the demo project, **When** its Inline choices page in the Special fields group is
-   opened, **Then** it has live examples of both layout objects, each on a valid field and on a
-   field that has an error.
-
----
-
-### User Story 3 - A field with buttons attached (Priority: P2)
-
-A developer wants a search box with its button joined to it, or a code field with an "apply"
-button on the end. They put the field and one or more button layout objects in `FieldWithButtons`.
-The pack draws the input and the buttons as one attached group.
-
-This story is deprecated (#224). A joined group of one field (FS-011) holds the field and its
-buttons, and `FieldWithButtons` is drawn with a deprecation warning until the next minor version.
-
-**Why this priority**: Common, but it needs the buttons FS-003 delivers, so it cannot land before
-them.
-
-**Independent Test**: Build a form with one text field, place it in `FieldWithButtons` with one
-button and then with two, render with the pack, and check that the input and every button are
-drawn in one attached group, in the order given, with the field's label, help text and errors
-intact.
-
-**Acceptance Scenarios**:
-
-1. **Given** a layout with `FieldWithButtons` holding a field name and one button, **When** the
-   form is rendered, **Then** the input and the button are drawn in one attached group, and the
-   field's label and help text are drawn once for the group.
-2. **Given** `FieldWithButtons` holding a field and several buttons, **When** the form is
-   rendered, **Then** every button is drawn, in the order given, after the input.
-3. **Given** `FieldWithButtons` whose first item is a `Field` layout object carrying attributes,
-   **When** the form is rendered, **Then** those attributes reach the input.
-4. **Given** a bound form whose field failed validation, **When** the form is rendered, **Then**
-   the errors are drawn for the group and tied to the input, and the input is marked invalid.
-5. **Given** a submit button attached to a field, **When** it is pressed, **Then** the form is
-   submitted with the button's name and value in the data, as it would be for the same button
-   placed anywhere else in the layout.
-6. **Given** the demo project, **When** its Attached text and buttons page in the Modifiers group
-   is opened, **Then** it has live examples of a field with one button and a field with several,
-   valid and with an error.
-
----
-
-### User Story 4 - An uneditable field (Priority: P2)
-
-A developer wants a form to show a value the person filling it in is not allowed to change: an
-account number on a profile form, a reference on an edit page. They wrap the field's name in
-`UneditableField`. The pack draws the field with its current value, disabled.
-
-**Why this priority**: Needed in most edit forms sooner or later, and small, but less common than
-the first two.
-
-**Independent Test**: Build a form with an initial value on one field, wrap that field in
-`UneditableField`, render with the pack, and check that the value is shown, that the input is
-disabled, and that the label and help text are intact.
-
-**Acceptance Scenarios**:
-
-1. **Given** a layout that wraps a field in `UneditableField` and a form with a value for it,
-   **When** the form is rendered, **Then** the field's current value is shown and the input is
-   disabled, drawn with the disabled state FS-001 and FS-002 give that input.
-2. **Given** an uneditable field, **When** the form is rendered, **Then** its label and help text
-   are drawn and tied to the input as for any other field.
-3. **Given** an uneditable field with no value, **When** the form is rendered, **Then** the field
-   is drawn empty and disabled, without error.
-4. **Given** an uneditable field whose form field is declared disabled in the form class, **When**
-   the form is submitted, **Then** the form keeps the field's initial value, which is Django's
-   behaviour for a disabled field.
-5. **Given** an uneditable field whose value contains markup characters, **When** the form is
-   rendered, **Then** the value is escaped.
-6. **Given** the demo project, **When** its State page in the Modifiers group is opened, **Then**
-   it has a live example of an uneditable field beside an editable one.
-
----
-
-### User Story 5 - An inline field (Priority: P3)
-
-A developer is building a compact form, a filter bar or a one-line sign-up, where a label above
-each input takes too much room. They wrap each field's name in `InlineField`. The pack draws the
-input without a visible label, offers the label as the input's placeholder, and keeps the label
-available to assistive technology.
-
-**Why this priority**: Used in fewer forms than the others, and a developer can get by without it
-by writing the placeholder themselves.
-
-**Independent Test**: Build a form with a text field and a single checkbox, wrap both in
-`InlineField`, render with the pack, and check that the text input has no visible label but has an
-accessible name and a placeholder taken from the label, that the checkbox keeps its label beside
-it, and that errors are still drawn.
-
-**Acceptance Scenarios**:
-
-1. **Given** a layout that wraps a text field in `InlineField`, **When** the form is rendered,
-   **Then** the input is drawn with no visible label, and its accessible name is the field's label.
-2. **Given** an inline field whose widget sets no placeholder, **When** the form is rendered,
-   **Then** the field's label is offered as the input's placeholder.
-3. **Given** an inline field whose widget already sets a placeholder, **When** the form is
-   rendered, **Then** the widget's placeholder is kept.
-4. **Given** a single checkbox wrapped in `InlineField`, **When** the form is rendered, **Then**
-   the checkbox keeps its label beside it, because a checkbox with no visible label says nothing.
-5. **Given** a bound form whose inline field failed validation, **When** the form is rendered,
-   **Then** the errors are drawn and tied to the input, and the input is marked invalid.
-6. **Given** an inline field with help text, **When** the form is rendered, **Then** the help
-   text is tied to the input so assistive technology announces it.
-7. **Given** the demo project, **When** its Inline field page in the Modifiers group is opened,
-   **Then** it has a live example of a short form made of inline fields, valid and with an error.
-
----
-
-### User Story 6 - Attributes for each part of a multi-widget field (Priority: P3)
-
-A developer has a field drawn by several widgets at once, a split date and time for example, and
-wants to give each part its own attributes: a placeholder on the first, a different one on the
-second. They wrap the field's name in `MultiWidgetField` and pass the attributes, either one set
-for every part or one set per part.
-
-**Why this priority**: Multi-widget fields are the least common of the six, and a field of this
-kind already draws without this layout object.
-
-**Independent Test**: Build a form with a split date-and-time field, wrap it in `MultiWidgetField`
-with a different attribute for each part, render with the pack, and check that each part carries
-its own attribute, that the field has one label, one help text and one set of errors, and that
-submitting returns the same data.
-
-**Acceptance Scenarios**:
-
-1. **Given** `MultiWidgetField` with a sequence of attribute sets, one per part, **When** the form
-   is rendered, **Then** each part carries the attributes given for its position.
-2. **Given** `MultiWidgetField` with a single attribute set, **When** the form is rendered,
-   **Then** every part carries those attributes.
-3. **Given** a multi-widget field, **When** the form is rendered, **Then** each part is drawn as
-   the pack's input for its kind, and the field has one label, one help text and one set of
-   errors, which assistive technology announces for the parts as a group.
-4. **Given** fewer attribute sets than the field has parts, **When** the form is rendered,
-   **Then** the remaining parts are drawn without extra attributes and no error is raised.
-5. **Given** a multi-widget field, **When** the form is submitted, **Then** the form receives the
-   same data it would receive without the layout object.
-6. **Given** the demo project, **When** its Multi-widget field page in the Layout objects group is
-   opened, **Then** it has a live example of a multi-widget field with different attributes on
-   each part, valid and with an error.
-
----
-
-### Edge Cases
-
-- A layout object is given a field whose widget it does not suit: prepended text on a checkbox, a
-  radio group or a file input, `InlineRadios` on a field with no choices, `MultiWidgetField` on a
-  field with one widget. The field is still drawn and still usable. It is never dropped from the
-  form without a word. What the decoration looks like in that case is not promised.
-- A layout object names a field the form does not have. django-crispy-forms decides what happens,
-  according to its `FAIL_SILENTLY` setting, and the pack changes nothing about that.
-- Prepended or appended text is an empty string or `None`. No empty attachment is drawn.
-- The developer builds prepended or appended text from something a person typed. The pack draws
-  that text as markup, so this is unsafe. The documentation says so and says to escape it first.
-- `FieldWithButtons` holds a field and no buttons. The field is drawn as a group with nothing
-  attached, without error.
-- An inline group has many options or long labels. The options wrap onto further lines. None is
-  cut off or pushed out of the form.
-- An uneditable field wraps a field that is required and not declared disabled in the form class.
-  The browser does not send the value, so validation fails for a missing value. This is the
-  documented behaviour of a disabled input and the documentation says how to avoid it.
-- A decorated field is hidden (its widget is a hidden input). It is drawn as a hidden input with
-  no decoration.
-- The same field is drawn under any theme. The decoration takes its colours from the host
-  project's theme and sets none of its own.
-- The form is drawn with the crispy filter, not the crispy tag. django-crispy-forms draws a
-  helper's layout only through the tag, so the filter draws the fields without their layout
-  objects, as it does for every layout object. The pack changes nothing about that.
-
-## Requirements *(mandatory)*
-
-### Functional Requirements
-
-Prepended and appended text (User Story 1)
-
-- **FR-001**: The pack MUST draw `PrependedText`, `AppendedText` and `PrependedAppendedText`, each
-  with its text and the field's input in one attached group, built from daisyUI's own means of
-  attaching things to an input.
-- **FR-002**: The pack MUST draw only the texts that are set. An unset or empty text MUST leave no
-  empty attachment.
-- **FR-003**: The pack MUST draw prepended and appended text on text-like inputs and on selects.
-- **FR-004**: The prepended or appended text MUST be tied to the input so that assistive
-  technology announces it with the field.
-- **FR-005**: The label, required marker, help text and errors MUST be drawn once for the group
-  and tied to the input.
-- **FR-006**: The input's name, value and submitted data MUST be the same as for the unwrapped
-  field.
-- **FR-007**: The pack MUST draw prepended and appended text as the developer gave it, markup
-  included, as django-crispy-forms documents.
-- **FR-008**: The documentation for these layout objects MUST state that the text is drawn as
-  markup and must not be built from untrusted input without escaping.
-
-Inline checkboxes and radios (User Story 2)
-
-- **FR-009**: The pack MUST draw `InlineRadios` and `InlineCheckboxes` with every choice of the
-  field as the radio or checkbox FS-002 draws, each with its own label, in an inline arrangement
-  that is distinct from the stacked group and that wraps when the options do not fit on one line.
-- **FR-010**: An inline group MUST keep the group label, required marker, help text, errors,
-  grouping for assistive technology and disabled state that FS-002 gives the stacked group.
-- **FR-011**: An inline group MUST show the same options selected, and submit the same data, as
-  the stacked group for the same form.
-
-Field with buttons (User Story 3)
-
-- **FR-012**: The pack MUST draw `FieldWithButtons` with the field's input and every button given
-  to it in one attached group, in the order given. The buttons are the button layout objects
-  FS-003 draws, and this feature defines none of its own.
-- **FR-013**: When the first item of `FieldWithButtons` is a `Field` layout object, its attributes
-  MUST reach the input.
-- **FR-014**: The label, required marker, help text and errors of a field with buttons MUST be
-  drawn once for the group and tied to the input.
-
-Uneditable field (User Story 4)
-
-- **FR-015**: The pack MUST draw `UneditableField` with the field's current value shown and the
-  input disabled, using the disabled state FS-001 and FS-002 give that input. The label and help
-  text MUST be drawn and tied to the input as usual.
-- **FR-016**: The documentation for `UneditableField` MUST state that the browser does not submit
-  the value, and that a form which needs the value kept declares the field disabled in the form
-  class.
-
-Inline field (User Story 5)
-
-- **FR-017**: The pack MUST draw `InlineField` with no visible label for the input, and with the
-  field's label as the input's accessible name.
-- **FR-018**: An inline field whose widget sets no placeholder MUST offer the field's label as the
-  placeholder. A placeholder set on the widget MUST be kept.
-- **FR-019**: An inline field MUST draw its errors, tie its errors and help text to the input, and
-  mark the input invalid when the field has errors.
-- **FR-020**: A single checkbox wrapped in `InlineField` MUST keep its label visible beside it.
-
-Multi-widget field (User Story 6)
-
-- **FR-021**: The pack MUST draw `MultiWidgetField` so that a sequence of attribute sets is
-  applied one per part, in order, and a single attribute set is applied to every part. Parts
-  beyond the end of the sequence are drawn without extra attributes.
-- **FR-022**: Each part of a multi-widget field MUST be drawn as the pack's input for its kind.
-  The field MUST have one label, one help text and one set of errors, announced by assistive
-  technology for the parts as a group.
-
-All nine layout objects (every user story)
-
-- **FR-023**: A layout MUST use these layout objects as django-crispy-forms ships and documents
-  them, imported from django-crispy-forms. The pack supplies how they are drawn and MUST NOT
-  require a class of its own in their place.
-- **FR-024**: The arguments django-crispy-forms documents for each layout object (`css_class`,
-  `wrapper_class`, `css_id` where it applies, `template`, and extra HTML attributes) MUST have the
-  effect it documents.
-- **FR-025**: A layout object given a field whose widget it does not suit MUST still draw a
-  usable field and MUST NOT drop it from the form.
-- **FR-026**: Everything drawn from the form or from submitted data (labels, choice labels, help
-  text, errors, values) MUST be escaped by the template layer. The only text drawn as markup is
-  the developer's own, under FR-007.
-- **FR-027**: An `input_size` argument MUST be accepted without error. This feature gives it no
-  meaning.
-- **FR-028**: The templates for these layout objects MUST be plain Django templates that use
-  neither django-cotton nor daisy-cotton, MUST use only daisyUI's standard classes and modifiers,
-  and MUST add no stylesheet, script or runtime dependency.
-- **FR-029**: Any text the pack itself adds for these layout objects MUST be translatable.
-- **FR-030**: The demo project MUST have live examples of each of the six kinds of decoration in
-  this specification, showing every layout object of that kind on a valid field and, where the
-  layout object can show an error, on a field with an error. They sit on the Inline choices page
-  (Special fields), the Attached text and buttons, State and Inline field pages (Modifiers), and
-  the Multi-widget field page (Layout objects).
-- **FR-031**: The README's public surface MUST list the nine layout objects, with where to import
-  each from and what the pack draws for it. The CHANGELOG MUST record them.
-
-### Key Entities
-
-- **Layout object**: one of the nine django-crispy-forms classes named in the summary. It wraps
-  one field (and, for `FieldWithButtons`, some buttons) and says how that field is presented.
-- **Field**: the Django form field being decorated. Its validation, cleaning and widget are
-  unchanged by the layout object.
-- **Attached group**: the input together with the text or buttons joined to it, drawn as one unit
-  with one label, one help text and one set of errors.
-
-## Success Criteria *(mandatory)*
-
-### Measurable Outcomes
-
-- **SC-001**: All nine layout objects django-crispy-forms ships for decorating a single field can
-  be placed in a layout and drawn by the pack. None is left without a template.
-- **SC-002**: A layout written from django-crispy-forms' own documentation for any of the nine
-  draws with the pack with no change to the layout code.
-- **SC-003**: In every one of the nine, in valid and invalid states, every input has an accessible
-  name, and every help text and error is tied to the input or group it belongs to.
-- **SC-004**: For every one of the nine except `UneditableField`, a form submits the same data
-  with the layout object as without it.
-- **SC-005**: The forms in this feature's demo examples draw correctly on a page that loads
-  daisyUI's full CDN build, with no build step in the host project.
-- **SC-006**: A developer can find each of the nine in the README's public surface and see each
-  one drawn in the demo project.
-
-## Assumptions
-
-- FS-001 (#5) delivers how a field's label, required marker, help text and errors are drawn and
-  tied to its input, and the text-like inputs. This feature reuses that and does not redefine it.
-- FS-002 (#6) delivers radios, checkboxes, checkbox and radio groups, selects, and the disabled
-  and read-only states. Inline groups and the uneditable field are drawn from those.
-- FS-003 (#7) delivers the button layout objects. `FieldWithButtons` needs at least one of them,
-  so this feature depends on #7 as well as #6. `StrictButton` is one of the buttons FS-003 draws.
-- How a multi-widget field draws when no layout object is involved belongs to FS-001 and FS-002.
-  This feature adds only the per-part attributes of `MultiWidgetField`.
-- Size, colour and variant for inputs, attached text and buttons are FS-007 (#11). Everything
-  here is drawn at daisyUI's defaults. Whether attached text and buttons follow the field's size
-  is raised in #15.
-- Laying out a whole form in one line is the job of the structural layout objects in FS-003.
-  `InlineField` only changes how one field is presented.
-- A general way to join arbitrary inputs together, and floating labels, are roadmap item R7.
-- Class names another pack understands, passed in `css_class` or `input_size`, carry no meaning
-  here. Keeping layouts written for another pack working is not a goal of this package.
-- A host project that builds its own Tailwind stylesheet arranges for the pack's classes to be
-  included. That is outside this feature.
-- django-crispy-forms 2.7 or later, the version this package already requires, ships all nine.
+# FS-004: Layout objects that decorate one field
+
+**Serves**: G2 (Every layout object django-crispy-forms ships can be used, including tabs, accordion, modal, alert and prepended or appended text), G3 (Labels, help text and errors are tied to their inputs the way current Django expects, so forms work with assistive technology)
+
+A developer who writes a `Layout` for a form can change how one field is presented without changing what the field is. They wrap the field's name in one of five layout objects django-crispy-forms ships: `InlineRadios` or `InlineCheckboxes` to lay a short group of choices along a line, `UneditableField` to show a value that cannot be changed, `InlineField` to draw a field with no visible label in a compact form, and `MultiWidgetField` to give each part of a multi-widget field attributes of its own. The pack draws each one as daisyUI markup in the field's usual frame: the field keeps its label (or, for an inline field, a name assistive technology reads), its required marker, help text and errors, still tied to its input, and the form posts and cleans to the same data it would without the layout object, except that a browser leaves an uneditable field's disabled input out. A person filling in the form finds a group of choices that wraps when it runs out of room and is announced as one group, and an inline field whose label is its placeholder and its name. The field frame is FS-001's and the fields are FS-002's. Text or buttons attached to one field, once django-crispy-forms' `PrependedText`, `AppendedText`, `PrependedAppendedText` and `FieldWithButtons`, are now a joined group of one field (FS-011).
+
+## User stories
+
+### US-1 — A developer lays a short group of choices along a line — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp-forms/pull/368
+
+A survey form draws its yes, no and unsure radios side by side with `InlineRadios("answer")`, and three extras as `InlineCheckboxes("extras")`.
+
+**Acceptance scenarios**
+
+1. **Given** a radio field wrapped in `InlineRadios`, or a multiple-choice checkbox field wrapped in `InlineCheckboxes`, **When** the form is drawn, **Then** every choice is a radio or checkbox input sharing the field's name, inside a `<label>` of its own tied to it by `for`, and the options sit in one `<div class="flex flex-wrap gap-4">` drawn by `daisyui/widgets/inline_group.html`, where the same field without the layout object is drawn one option under another.
+2. **Given** an inline group, **When** the form is drawn, **Then** it has the frame a group has without the layout object: one `<fieldset>` with one `<legend>`, the required marker on a required field, the help text drawn once, and the fieldset described by the help text and the error.
+3. **Given** a bound form whose inline group failed validation, **When** the form is drawn, **Then** one error element is drawn and describes the fieldset, as for the group drawn one option under another, and a valid group carries no error modifier and no error element.
+4. **Given** initial or submitted values for an inline group, **When** the form is drawn, **Then** exactly those options are checked, and the form cleans to the same data as the group drawn without the layout object.
+5. **Given** an option the widget disables, a disabled field, choices with named groups, or markup in an option label or a group name, **When** the group is drawn inline, **Then** the option is disabled, every option of the disabled field is disabled, each named group sits under its name, and the markup is escaped, as FS-002 draws them.
+6. **Given** a widget that names a template or an option template of its own, **When** it is drawn inline, **Then** it is drawn by its own template.
+7. **Given** a field with no choices, or a field that is not a group such as a text field, wrapped in an inline layout object, **When** the form is drawn, **Then** the first is drawn with its frame and no option, and the second as it is drawn without the layout object.
+8. **Given** an inline layout object given `css_class` or another attribute, `wrapper_class` or `template=`, **When** the form is drawn, **Then** the class and the attribute are on every option, the wrapper class is on the frame's outer element and on that field's frame alone, and the developer's template draws the field.
+
+### US-2 — A person answers a group of choices laid along a line — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp-forms/pull/368
+
+**Acceptance scenarios**
+
+1. **Given** an inline group with many options or long labels, **When** a person reads the form on a narrow page, **Then** the options wrap onto further lines, and none is cut off or pushed out of the form.
+2. **Given** an inline group, **When** a person using assistive technology reaches it, **Then** its options are announced as one group named by the field's label, with its help text and any error.
+
+### US-3 — A developer shows a value the person filling in the form cannot change — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp-forms/pull/368
+
+A profile form shows the account number it was given with `UneditableField("account")`, beside fields the person can edit.
+
+**Acceptance scenarios**
+
+1. **Given** a field wrapped in `UneditableField` and a form with a value for it, **When** the form is drawn, **Then** the input shows the value, carries the `disabled` attribute and keeps its component class, and its label and help text are drawn and tied to it as for any other field.
+2. **Given** an uneditable select, single checkbox, textarea, or radio or checkbox group, **When** the form is drawn, **Then** the select shows its value and is disabled, the checkbox stays checked and is disabled, the textarea shows its value and is disabled, and every option of the group is disabled.
+3. **Given** an uneditable field with no value, **When** the form is drawn, **Then** it is drawn empty and disabled, and nothing raises.
+4. **Given** an uneditable field whose value holds markup, **When** the form is drawn, **Then** the value is escaped.
+5. **Given** a field that is required and not declared disabled in the form class, wrapped in `UneditableField`, **When** the form is submitted from its drawn inputs, **Then** the browser leaves the disabled input out and the field fails with Django's `required` code; **Given** a field declared `disabled=True` in the form class, **When** the form is submitted with another value, **Then** the form keeps the initial value.
+6. **Given** a form drawn with `UneditableField`, **When** it has been drawn, **Then** the form field and its widget are not disabled, and the same field drawn without the layout object is editable.
+7. **Given** an uneditable field, **When** the form is drawn, **Then** the class `uneditable-input` that django-crispy-forms writes for other template packs is not drawn, a class of the developer's own beside it is, a class of theirs named `active` on an input is still drawn, `wrapper_class` reaches the frame's outer element, and `template=` draws the developer's template.
+
+### US-4 — A developer draws a field with no visible label in a compact form — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp-forms/pull/368
+
+A search bar's query field is wrapped in `InlineField("query")`, so it is drawn with no label above it and its label as its placeholder.
+
+**Acceptance scenarios**
+
+1. **Given** a text field wrapped in `InlineField`, **When** the form is drawn, **Then** the frame holds no `<label>` for it, the input keeps its component class and carries an `aria-label` equal to the field's label, and a `placeholder` equal to it as well; a textarea gets the placeholder too.
+2. **Given** an inline field whose widget sets its own `placeholder` or `aria-label`, **When** the form is drawn, **Then** the widget's own is kept.
+3. **Given** an inline field whose label is marked safe, **When** the form is drawn, **Then** the label reaches the placeholder and the `aria-label` as plain text; **Given** one with no label, **When** the form is drawn, **Then** it has neither.
+4. **Given** a single checkbox wrapped in `InlineField`, **When** the form is drawn, **Then** it keeps its `<label>` with the checkbox inside it.
+5. **Given** an inline select or radio group, **When** the form is drawn, **Then** it gets no placeholder; the select is named by an `aria-label`, and the group by an `aria-label` on its fieldset, with no legend.
+6. **Given** a bound form whose inline field failed validation, **When** the form is drawn, **Then** the error element is drawn and describes the input, the input is `aria-invalid` and carries its error modifier, and there is still no label; a valid field has no error element.
+7. **Given** an inline field with help text, **When** the form is drawn, **Then** the help text is drawn and describes the input.
+8. **Given** an inline field beside a field that is not inline, **When** the form is drawn, **Then** the other field keeps its label, and the next field drawn keeps its label too.
+9. **Given** an inline field given `css_class` or another attribute, `wrapper_class` or `template=`, **When** the form is drawn, **Then** the class and the attribute are on the input, the wrapper class on the frame's outer element, and the developer's template draws the field.
+10. **Given** a form with inline fields, **When** it is drawn and submitted, **Then** each input has the name and value of the undecorated field, the form cleans to the same data, and the widget's own attributes are unchanged.
+
+### US-5 — A person fills in a compact form of inline fields — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp-forms/pull/368
+
+**Acceptance scenarios**
+
+1. **Given** an empty inline text field with no placeholder of the developer's own, **When** a person looks at it, **Then** it shows the field's label as its placeholder.
+2. **Given** an inline field, **When** a person using assistive technology reaches it, **Then** it is announced by the field's label, with its help text and any error.
+
+### US-6 — A developer gives each part of a multi-widget field its own attributes — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/django-mvp/django-mvp-forms/pull/368
+
+An event form's start is a `SplitDateTimeField`, and `MultiWidgetField("starts", attrs=({"placeholder": "2026-10-03"}, {"class": "mine"}))` gives the date part a placeholder and the time part a class.
+
+**Acceptance scenarios**
+
+1. **Given** `MultiWidgetField` with a sequence of attribute sets, **When** the form is drawn, **Then** each part carries the set for its position; with a single set, every part carries it; with fewer sets than parts, the remaining parts carry none and nothing raises.
+2. **Given** a part given `{"type": "hidden"}`, **When** the form is drawn, **Then** it is drawn as a hidden input with neither a class nor a name of the pack's.
+3. **Given** a multi-widget field, **When** the form is drawn, **Then** each part is drawn as the daisyUI component of its kind, `input` for the parts of a split date and time, with a class given to one part kept beside the pack's.
+4. **Given** a multi-widget field, **When** the form is drawn, **Then** its frame is one `<fieldset>` with one `<legend>`, one help text and one error element, described by them, and each part has an `aria-label`: Date and Time for a split date and time, the field's label for the parts of any other multi-widget, and one given through `MultiWidgetField` is kept.
+5. **Given** a field that fails validation, **When** the form is drawn, **Then** every part carries the error modifier and not the colour; a field that passes carries none.
+6. **Given** a size, colour or variant stated for the form, or a `Choice` around the layout object, **When** the form is drawn, **Then** it reaches every part, the `Choice` winning over the form's.
+7. **Given** a form drawn with `MultiWidgetField`, **When** it is drawn, twice or after a deep copy, **Then** the markup is the same each time, the form's widget and its parts carry nothing of the pack's, and the form cleans to the same data as without the layout object, before and after it is drawn.
+8. **Given** `MultiWidgetField` on a field with one widget, **When** the form is drawn, **Then** the field is drawn with the attributes; **Given** `wrapper_class` or `template=`, **When** the form is drawn, **Then** the wrapper class is on the frame and the developer's template draws the field.
+
+## Behaviour
+
+### How a layout object decorates a field
+
+- django-crispy-forms asks for a template under the pack for each of these layout objects. Each of the pack's is two lines: it calls `daisyui_field` with an option naming the decoration, `inline=True` (`layout/radioselect_inline.html`, `layout/checkboxselectmultiple_inline.html`), `disabled=True` (`layout/uneditable_input.html`) or `unlabelled=True` (`layout/inline_field.html`), then includes the one frame, `daisyui/frame.html` (ADR 0023). `MultiWidgetField` asks for no template of its own: it draws through `daisyui/field.html`.
+- django-crispy-forms writes `css_class` and other attributes given to a layout object onto the field's widget before the template runs, so they reach the input, or every option of a group. `wrapper_class` is read from the context by `daisyui_field` and written by the frame on its outer element after `fieldset`; it works on a plain `Field` too (ADR 0024). `template=` draws the developer's template in place of the pack's.
+- A layout object given a field it does not suit draws a usable field and never drops it: an inline layout object on a field that is not a group draws the field undecorated. A hidden field is drawn as its hidden input alone. A name the form lacks is left to django-crispy-forms and its `CRISPY_FAIL_SILENTLY` setting.
+- `{{ form|crispy }}` draws a form's fields one by one and never reads the helper's layout, so none of these layout objects is drawn through the filter; they are drawn by `{% crispy %}`.
+- Every class these templates write is daisyUI's, or one of the Tailwind utilities `flex`, `flex-wrap` and `gap-4` named in `LAYOUT_UTILITIES` in `tests/test_pack/test_independence.py`, so the forms draw on daisyUI's CDN install with no build step. The colours are the theme's.
+- `InlineRadios`, `InlineCheckboxes`, `UneditableField` and `InlineField` are imported from `mvp_forms.layout`, which passes them through unchanged from `crispy_forms.bootstrap`, so either import gives the same class (ADR 0065). `MultiWidgetField` is imported from `crispy_forms.layout`; `mvp_forms.layout` does not hold it.
+
+### Choices in a line
+
+- `FieldInput.inline_templates` draws a `RadioSelect` or a `CheckboxSelectMultiple` with `inline=True` through `daisyui/widgets/inline_group.html`, a `<div class="flex flex-wrap gap-4">`, in place of `daisyui/widgets/group.html`. Both include `daisyui/widgets/group_options.html`, so the options, their labels, their disabled state, named groups and escaping are the same as FS-002's group. The frame, the legend, the required marker, the help text and the errors are the group's own (FS-002), and an option is never widened.
+
+### The uneditable field
+
+- `UneditableField` passes `disabled` to the widget for that render only; the form field and its widget are not changed (ADR 0028, amending ADR 0013). The disabled look is daisyUI's, drawn from the attribute, and the input keeps its component class (`input`, `select`, `textarea`, `checkbox`). A group copies the attribute to every option.
+- django-crispy-forms writes `uneditable-input` on the widget's class. `FieldInput.own_names` drops that one name (`UNEDITABLE_CLASS`) from an input's own classes and keeps every other, so a developer's `active` or `error` on an input is still drawn; `uneditable-input` is also in `UPSTREAM_ONLY_CLASSES`.
+- The browser leaves a disabled input out of the submission. The README says that a form which needs the value kept declares the field disabled in the form class, which is Django's own mechanism.
+- A field drawn uneditable keeps its ordinary label when a floating label is stated for it (FS-010).
+
+### The inline field
+
+- `InlineField` sets `unlabelled`: the frame draws no label, the input is named by an `aria-label` holding the label as plain text (`FieldInput.requires_aria_label`, `FieldInput.label_text`), and an input or a textarea whose widget has no `placeholder` is given the label as one (`FieldInput.requires_placeholder`). A widget's own `placeholder` or `aria-label` is kept. A single checkbox keeps its label. A group is named by an `aria-label` on its fieldset, with no legend.
+- A select drawn with no label above it, an inline one included, shows its label as text inside its frame, because a select has no placeholder (FS-002, ADR 0061), and is named by an `aria-label` as well.
+- The help text and the error element are drawn and described by the input as in any frame, and a failing input is `aria-invalid` and carries its error modifier.
+- An inline field takes no floating label (FS-010).
+
+### The multi-widget field
+
+- A field whose widget is a `forms.MultiWidget` is drawn from a deep copy of the widget. On the copy each part is given its own class names, then the pack's component for its kind with the size, colour, variant and error modifier that apply to it, and an `aria-label` unless it has one or is hidden: `Date` and `Time`, translated, for a `forms.SplitDateTimeWidget`, and the field's label for any other multi-widget (`FieldInput.decorate_part`, ADR 0027). The form's own widget and its parts are never written to, so a form drawn twice gives the same markup.
+- This holds with or without `MultiWidgetField`. django-crispy-forms applies its attribute sets to the parts before the template runs, by `zip`, so a short sequence leaves the later parts alone. The frame is the `<fieldset>` a group is drawn in (FS-002).
+- The field itself resolves no size, colour or variant, because it has no component; each part resolves them for its own component, from the form and any `Choice` around the layout object (D22 in decisions.md).
+- A part of a `SplitDateTimeField` made hidden cannot be drawn: django-crispy-forms swaps in the field's hidden widget, itself a multi-widget, and validation fails inside Django. The README says to give the whole field `widget=forms.SplitHiddenDateTimeWidget` instead.
+- Which multi-widgets have their parts drawn as one daisyUI join is FS-002's (ADR 0063).
+
+### Where the demo shows it
+
+- The demo project shows these layout objects on its Inline choices page (Special fields), its State and Inline field pages (Modifiers) and its Multi-widget field page (Layout objects) (FS-028).
+
+## Decisions
+
+Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
+
+- **These are django-crispy-forms' own layout objects**, drawn by the pack; `mvp_forms.layout` passes four of them through unchanged so a form need not import from `crispy_forms.bootstrap`, and the package defines no class in their place (ADR 0065).
+- **A layout object decorates a field through an option on the tag that draws it**, and the frame stays one template, so the label, required marker, help text and errors are written once (ADR 0023).
+- **The frame takes `wrapper_class` from the context**, because django-crispy-forms offers no other route, and a class written inside an attribute and escaped can do no harm (ADR 0024).
+- **An uneditable field is drawn disabled and its value is not submitted**, as django-crispy-forms documents; read-only would mean nothing on a select, a checkbox or a radio, and only a field declared disabled in the form protects its value (ADR 0028).
+- **An inline field gives up its visible label and nothing else**: it is still named, its label becomes its placeholder, and its help text and errors are drawn, unlike other packs' templates.
+- **A layout object on a field it does not suit still draws the field**, and what the decoration looks like then is not promised.
+- **The parts of a multi-widget field are classed and named on a copy of the widget**, because a class passed to `as_widget` would replace each part's own class, which is what `MultiWidgetField` sets (ADR 0027).
+
+## Out of scope
+
+- The field frame (label, required marker, help text, errors, ARIA), the form element and `FormHelper` settings: FS-001. Django's own fields, groups of choices drawn one under another, disabled and read-only fields, a multi-widget field drawn without the layout object, the parts of a multi-widget drawn as one join, and a select's label shown in its frame: FS-002.
+- Buttons and the structural layout objects, laying out a whole form in one line included: FS-003.
+- Choosing a size, colour or variant from Python: FS-006. A floating label: FS-010.
+- Text or buttons attached to one field, `PrependedText`, `AppendedText`, `PrependedAppendedText` and `FieldWithButtons` (deprecated), and fields joined into one group: FS-011.
+- Fields drawn in a toolbar row with no label: FS-020. The legibility check: FS-026. Replacing one template: FS-027. The demo project and its pages: FS-028.
+- Class names another pack understands passed in `css_class`: they carry no meaning here (G10, rejected).
+
+## Code
+
+- `mvp_forms/layout.py` (`InlineRadios`, `InlineCheckboxes`, `UneditableField`, `InlineField` passed through in `__all__`)
+- `mvp_forms/templatetags/daisyui.py` (`daisyui_field`; `FieldInput` with `inline`, `disabled`, `unlabelled`, `wrapper_class`, `inline_templates`, `own_names`, `requires_placeholder`, `requires_aria_label`, `decorate_part`; `UNEDITABLE_CLASS`, `UPSTREAM_ONLY_CLASSES`)
+- Templates in `mvp_forms/templates/daisyui/`: `layout/radioselect_inline.html`, `layout/checkboxselectmultiple_inline.html`, `layout/uneditable_input.html`, `layout/inline_field.html`, `widgets/inline_group.html`, `widgets/group_options.html`, `frame.html`, `field_body.html`
+- Tests: `tests/test_pack/test_inline_groups.py`, `tests/test_pack/test_uneditable_field.py`, `tests/test_pack/test_inline_field.py`, `tests/test_pack/test_multi_widget.py`, `tests/test_pack/test_attached_text.py` (`TestWrapperClass`), `tests/test_pack/test_documented_examples.py` (`TestReadmeInlineChoices`, `TestReadmeUneditableField`, `TestReadmeInlineField`, `TestReadmeMultiWidgetField`), `tests/test_templatetags/test_daisyui.py` (`TestFieldInputMultiWidget`), `tests/test_pack/test_independence.py` (the states that draw these forms)
+- Demo: `demo/docs/crispy-forms/special-fields/inline-choices.md`, `demo/docs/crispy-forms/modifiers/state.md`, `demo/docs/crispy-forms/modifiers/inline-field.md`, `demo/docs/crispy-forms/layout-objects/multi-widget-field.md`; `demo/examples/special_fields/inline_choices.py`, `demo/examples/modifiers/uneditable_field.py`, `demo/examples/modifiers/inline_field.py`, `demo/examples/layout_objects/multi_widget_field.py`
+- README: "Layout objects that decorate a field", with "Choices in a line", "An uneditable field", "An inline field" and "A multi-widget field"
+- ADRs: `docs/adr/0023-a-layout-object-decorates-a-field-through-the-tag.md`, `0024-the-frame-takes-a-wrapper-class.md`, `0027-the-parts-of-a-multi-widget-field.md`, `0028-uneditable-field-writes-disabled.md`, `0065-a-join-of-one-field-replaces-attached-text-and-field-with-buttons.md` (the pass-through imports)
