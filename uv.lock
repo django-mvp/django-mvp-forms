@@ -452,15 +452,15 @@ wheels = [
 
 [[package]]
 name = "daisy-cotton"
-version = "0.4.0"
+version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "django-cotton" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b3/8a/d5b9f3a57e41823ed1c6e5d88b2693eb921a0270b1b64af6bc41f0f50d3b/daisy_cotton-0.4.0.tar.gz", hash = "sha256:84a8f9f1694b9faadebfde5c7b99069206881b06352770d33ac5a4bc0c45f9d2", size = 61206, upload-time = "2026-12-14T05:07:38.355Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/86/97/2dad875a4b892b7c66fcc707de74eb6517dc9d040040bfde114b434a64aa/daisy_cotton-0.4.1.tar.gz", hash = "sha256:ab0d0b09957539da2b56f9b4c705b3903a501079c715f36c150792b14fe5d384", size = 61208, upload-time = "2026-12-28T05:38:39.952Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6f/1d/08f5e01bfb06c8ec2c276195cf6a9bc6a36194730a921eb39486433b06a0/daisy_cotton-0.4.0-py3-none-any.whl", hash = "sha256:ca7a65626b00d81d044c04e7465b857264e72427e4246f2a0200a17fa17ce893", size = 103274, upload-time = "2026-12-14T05:07:36.946Z" },
+    { url = "https://files.pythonhosted.org/packages/25/90/945e30a1c974375c90d7e86990a014d27d0b610b825b88eab50fc03b6be9/daisy_cotton-0.4.1-py3-none-any.whl", hash = "sha256:6cabb59ae3fb1307cf2bf3bdd4ecaff738808ff33a255b29a380b7d477688653", size = 103275, upload-time = "2026-12-28T05:38:38.785Z" },
 ]
 
 [[package]]
