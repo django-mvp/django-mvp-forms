@@ -1,10 +1,10 @@
-# ADR 0062 — A range is one widget with three layouts, and no field
+# ADR 0062 — A range input is one widget with three layouts, and no field
 
 **Status:** accepted; amended by [ADR 0082](0082-the-widget-scripts-share-one-start-up-and-the-templates-write-no-inline-style.md): the proportions are Tailwind classes, not inline styles
 
 ## Decision
 
-`RangeInput`, `DateRangeInput` and `DateTimeRangeInput` are `MultiWidget`s of two inputs, drawn
+The range inputs, `RangeInput`, `DateRangeInput` and `DateTimeRangeInput`, are `MultiWidget`s of two inputs, drawn
 by `mvp_forms/widgets/range.html`. One widget per kind of input carries every layout as a
 setting: two frames side by side by default, `joined=True` for one daisyUI `join` in one row, and
 `compact=True` for both inputs in one frame with `separator` between them.

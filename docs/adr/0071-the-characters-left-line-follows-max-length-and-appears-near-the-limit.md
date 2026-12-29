@@ -1,5 +1,7 @@
 # ADR 0071 — The characters-left line follows `max_length` and is shown from the start
 
+*The file name still says the line appears near the limit, which an earlier decision held. It is shown from the start now.*
+
 **Status:** accepted
 
 ## Decision

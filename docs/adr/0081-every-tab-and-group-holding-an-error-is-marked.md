@@ -1,6 +1,6 @@
-# ADR 0059 — Every tab and accordion group holding an error is marked with a status dot and a hidden description
+# ADR 0081 — Every tab and accordion group holding an error is marked with a status dot and a hidden description
 
-**Status:** accepted
+**Status:** accepted. Numbered 0059 when it landed, beside the joined-group record of that number, and renumbered 0081.
 
 ## Decision
 

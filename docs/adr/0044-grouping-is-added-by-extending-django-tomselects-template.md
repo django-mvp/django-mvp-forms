@@ -1,6 +1,6 @@
 # ADR 0044 — Options are grouped by a template that extends django-tomselect's
 
-**Status:** accepted
+**Status:** accepted, extends [ADR 0029](0029-every-pack-template-is-public.md): one template is distributed outside `daisyui/`
 
 ## Decision
 

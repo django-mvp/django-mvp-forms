@@ -5,8 +5,9 @@
 ## Decision
 
 The filter `daisyui_classes` in `mvp_forms/templatetags/daisyui.py` removes the names in
-`UPSTREAM_ONLY_CLASSES` from a class string and removes repeats. The names are `btn-inverse`,
-`ctrlHolder`, `blockLabel` and `error`. The templates for `Submit`, `Reset`, `Button` and
+`UPSTREAM_ONLY_CLASSES`, in `mvp_forms/drawing.py`, from a class string and removes repeats. The
+names are the ones django-crispy-forms writes for other template packs, and that list is the one
+place they are written down. The templates for `Submit`, `Reset`, `Button` and
 `MultiField` pass django-crispy-forms' class strings through it.
 
 The buttons keep `btn`, and a `Submit` keeps `btn-primary`. django-crispy-forms writes both

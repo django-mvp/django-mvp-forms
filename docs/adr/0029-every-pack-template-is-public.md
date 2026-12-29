@@ -4,12 +4,12 @@
 
 ## Decision
 
-Every template under `mvp_forms/templates/daisyui/` is public API under Article XI. There are no
+Every template under `mvp_forms/templates/daisyui/` and `mvp_forms/templates/mvp_forms/` is public API under Article XI. The django-cotton components under `mvp_forms/templates/cotton/` are public too, and are documented with their component (ADR 0079) and not on the list. There are no
 private templates. For each one the pack promises three things: its path, what it is asked to
 draw, and the names it is handed.
 
 The README's section "Replacing one template" lists them in one table. A template the package
-distributes is on the list, and a feature that adds a template adds its row in the same pull
+distributes, but a Cotton component, is on the list, and a feature that adds a template adds its row in the same pull
 request.
 
 **What "handed" means.** The names the pack's own template reads from outside itself. A value
@@ -21,8 +21,8 @@ template reads is therefore public in the same sense as a path. Those classes ar
 of their modules for that reason, and no other member of the three is promised.
 
 **How a replacement is found.** By Django's template loading and nothing else. The pack has no
-setting, registry or hook for it. Templates outside `daisyui/widgets/` are found through
-`TEMPLATES`. Those under it are loaded by the form renderer (ADR 0012), which with Django's
+setting, registry or hook for it. Templates outside the `widgets/` folders are found through
+`TEMPLATES`. Those under `daisyui/widgets/` and `mvp_forms/widgets/` are loaded by the form renderer (ADR 0012), which with Django's
 default renderer looks only in installed apps. Every pack template that draws another names it
 by its listed path, in an `{% include %}` or in `FieldInput.templates`, so that a replacement of
 the inner one is used.

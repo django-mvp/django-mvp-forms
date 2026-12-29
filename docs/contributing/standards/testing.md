@@ -159,7 +159,31 @@ code to make a test pass.
 
 ## Project additions
 
-<!-- Rules that apply to this repository only. Leave empty when there are none. -->
+### Where the tests of this package live
+
+- **A test of a Python unit that needs no template** is in the module that mirrors it, in a
+  `Test<Unit>` class: the widgets' options and refusals, a field's cleaning, the modifiers' tables.
+- **A test that draws a form through the pack** and asserts on the HTML is a rendered test, and it
+  lives in `tests/test_pack/`, in the module for what is drawn (`test_tabs.py`, `test_formsets.py`),
+  whichever Python unit does the drawing. The package's work is what it draws, so these are most of
+  its tests, and `tests/test_pack/` is exempt from mirroring for that reason.
+- **A rule is tested where it is implemented.** The tables of `Modifiers` are tested once, as a
+  public closed table, and the rendered tests check that each rule reaches the page. A property of
+  `FieldInput` is tested through a rendered form, and directly only when no rendered form can
+  reach what it decides.
+- **A test of what a browser does** (a script, focus, a popover, a dialog) is in a module named
+  `test_<subject>_e2e.py` and marked `e2e`. A rule of server-rendered markup is not tested in a
+  browser.
+- **The demo project, the legibility checks of daisyUI's themes, the lists of daisyUI classes and
+  the package's smoke test** have no Python module of the package to mirror, and
+  `pyproject.toml` declares them exempt.
+
+### Words and layout are never tested
+
+The pack draws the markup of daisyUI, and the test of a class, a heading or a label's wording is a
+change detector (section 1). A rendered test finds an element by the id, role or name the form
+supplies, and asserts the attribute that carries the behaviour: `aria-invalid`, `for`, `name`,
+`checked`, `hidden`, `popover`.
 
 ---
 

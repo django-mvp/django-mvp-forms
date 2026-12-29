@@ -1,6 +1,6 @@
 # ADR 0053 — A supported package's widget keeps the layout its own package gives it
 
-**Status:** accepted
+**Status:** accepted; amended by [ADR 0073](0073-an-autocomplete-view-for-a-supported-package.md): the one module that draws a supported package's fields and views, `mvp_forms.countries`, imports it, and no other module does
 
 ## Decision
 

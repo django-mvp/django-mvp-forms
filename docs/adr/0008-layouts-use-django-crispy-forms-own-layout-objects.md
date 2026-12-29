@@ -1,6 +1,6 @@
 # ADR 0008 — Layouts use django-crispy-forms' own layout objects
 
-**Status:** accepted, amended by [ADR 0019](0019-a-choice-is-stated-on-the-helper-and-by-one-layout-object.md) and [ADR 0037](0037-fields-are-joined-by-a-layout-object-of-the-packs.md): the package defines two layout objects, `Choice` and `Join`
+**Status:** accepted, amended by [ADR 0082](0082-the-widget-scripts-share-one-start-up-and-the-templates-write-no-inline-style.md): `Tab`, `TabHolder`, `AccordionGroup`, `Accordion` and `Modal` are subclasses of django-crispy-forms' own that make up their ids from the form's prefix, and a project that imports the originals still works; and by [ADR 0019](0019-a-choice-is-stated-on-the-helper-and-by-one-layout-object.md) and [ADR 0037](0037-fields-are-joined-by-a-layout-object-of-the-packs.md): the package defines two layout objects, `Choice` and `Join`
 
 ## Decision
 

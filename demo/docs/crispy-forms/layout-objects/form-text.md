@@ -23,7 +23,7 @@ person can pass over, such as the small print. The text is
 rendered as a template against the page's context, so it can hold markup and
 read a value from the page. Markup in a context value is escaped.
 
-A fieldset's `description` is drawn the same way, with no size.
+A fieldset's `description` is drawn through the same template, with no size, but as plain text: markup in it is escaped and it is not read as a template, so it cannot read a value from the page.
 
 ```{live-example} /examples/form-text/
 :title: An introduction, a note between fields, and the small print

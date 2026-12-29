@@ -945,7 +945,7 @@ class ToolbarDropdown(ToolbarItem):
     outside it with no script. The first dropdown a page draws links the
     stylesheet that places the panel, and no other does.
 
-    A button with a value chosen carries ``toolbar-dropdown-chosen``, a class the
+    A button with a value chosen carries ``mvp-toolbar-dropdown-chosen``, a class the
     package draws nothing from, so a project can style a set filter its own way.
 
     Args:

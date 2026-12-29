@@ -138,6 +138,16 @@ Each form state stays legible under every theme daisyUI ships, light and dark, w
 
 The package states which versions of Django, django-crispy-forms and daisyUI it is tested with, and the suite runs on each of them. It promises no support for a release it does not name.
 
+## Before 1.0.0
+
+R1 to R9 are all delivered, which by the table above would be 1.0.0. The package stays at 0.x until what the delivered items do not cover is settled:
+
+- **django-mvp adopts the package.** django-mvp's own release still requires `django-mvp-forms<0.13`, so the two cannot be locked together: https://github.com/django-mvp/django-mvp-forms/issues/370.
+- **The deprecations of this line are carried out.** `mvp_forms.choices` is removed one minor version after it was renamed `modifiers`, and the decision on the deprecated Bootstrap decorators (https://github.com/django-mvp/django-mvp-forms/issues/336) is made.
+- **The questions that change what a person sees are answered**, so a 1.0 does not change them: the contrast of error text and of the characters-left line (https://github.com/django-mvp/django-mvp-forms/issues/316, https://github.com/django-mvp/django-mvp-forms/issues/337).
+
+1.0.0 is released when these are done, and not on a date.
+
 ## Aspirational goals
 
 Fields, widgets and support for third-party packages' widgets are added when a project needs one. They carry no roadmap items, so G11 and G12 have none here.

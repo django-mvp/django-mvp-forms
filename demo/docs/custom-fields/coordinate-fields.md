@@ -4,7 +4,8 @@
 clean it to a `Decimal`. Their input refuses what the field would refuse as it
 is typed: a value past 90 or 180, a decimal place too many, a second full stop
 or a letter. `PointField` is the two together, and cleans the pair to WKT text
-that a GeoDjango `PointField` takes.
+with its spatial reference in front, `SRID=4326;POINT(-0.1278 51.5074)`, longitude
+first, which a GeoDjango `PointField` takes.
 
 ```{live-example} /examples/coordinate-fields/
 :title: Defaults, a narrowed range and a point

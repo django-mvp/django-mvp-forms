@@ -250,6 +250,7 @@ class TestWhatIsSet:
         )
 
         button = opener(soup, panels(soup)[0])
+        assert "mvp-toolbar-dropdown-chosen" in button["class"]
         assert "toolbar-dropdown-chosen" in button["class"]
         assert "btn-active" in button["class"]
         assert button.parent.find(class_="status-primary") is not None
@@ -258,6 +259,7 @@ class TestWhatIsSet:
         soup, _ = draw_form(draw, ToolbarDropdown("status"), data=QueryDict("status="))
 
         button = opener(soup, panels(soup)[0])
+        assert "mvp-toolbar-dropdown-chosen" not in button["class"]
         assert "toolbar-dropdown-chosen" not in button["class"]
         assert "btn-active" not in button["class"]
         assert button.parent.find(class_="indicator-item") is None
@@ -319,6 +321,7 @@ class TestWhatIsInError:
         soup, _ = self.draw_in_error(draw, ToolbarDropdown("depth", "status"))
 
         button = opener(soup, panels(soup)[0])
+        assert "mvp-toolbar-dropdown-chosen" not in button["class"]
         assert "toolbar-dropdown-chosen" not in button["class"]
         assert "btn-active" not in button["class"]
         assert button.parent.find(class_="status-primary") is None

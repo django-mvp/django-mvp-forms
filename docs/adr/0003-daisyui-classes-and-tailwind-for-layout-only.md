@@ -1,6 +1,6 @@
 # ADR 0003 — daisyUI classes for every component, Tailwind utilities for layout only
 
-**Status:** accepted, extended by [ADR 0042](0042-one-optional-stylesheet-for-each-supported-package.md): a supported package's controls may have a stylesheet of their own. Article XIV of the constitution also allows one stylesheet for the package's own interactive layout objects and components
+**Status:** accepted, extended by [ADR 0066](0066-a-fieldset-is-a-panel-that-can-collapse.md), [ADR 0067](0067-form-text-is-sized-and-shaded-with-tailwind-utilities.md) and [ADR 0070](0070-choice-layouts-are-widgets-whose-size-and-colour-the-pack-resolves-into-their-context.md): the layout utilities are the ones the class test names, which are more than columns; and by [ADR 0042](0042-one-optional-stylesheet-for-each-supported-package.md): a supported package's controls may have a stylesheet of their own. Article XIV of the constitution also allows one stylesheet for the package's own interactive layout objects and components
 
 ## Decision
 
@@ -10,8 +10,8 @@ no component for the job, such as putting columns side by side. The pack's templ
 and define no class of their own.
 
 A test compares every class the pack writes with the class names in daisyUI's published CDN
-stylesheet, kept in `tests/data/daisyui-classes-5.0.txt` and
-`tests/data/daisyui-classes-5.7.txt`. A feature that needs a layout utility adds
+stylesheet, kept in the lists in `tests/data/`, one for the oldest and one for the newest daisyUI minor version the
+package is tested with. A feature that needs a layout utility adds
 it to that test by name, so each one is a visible, reviewed exception.
 
 The first such utility is `w-full`. See ADR 0007.

@@ -7,7 +7,7 @@
 The package ships its first django-cotton component, `<c-toolbar-dropdown>`, in
 `mvp_forms/templates/cotton/toolbar_dropdown.html`, for projects that have django-cotton. It takes
 `field` (one bound field) or `fields` (a list or tuple of bound fields of one form), `label`, `size`,
-`align` and `id`, and draws exactly what the `ToolbarDropdown` layout object draws.
+`align`, `apply_on_change` and `id`, and draws exactly what the `ToolbarDropdown` layout object draws.
 
 - The component's name and what it takes are public under Article XI.
 - It draws through one internal template tag that builds a `ToolbarDropdown` and draws it as a crispy
