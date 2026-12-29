@@ -5,7 +5,7 @@ import json
 import pytest
 from django.forms import formset_factory
 
-from mvp_forms.modifiers import FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 from mvp_forms.widgets import PartialDateInput, PartialDateMaskInput, PartialDateSelect
 from tests.forms import (
     PartialDateForm,
@@ -461,3 +461,41 @@ class TestLimits:
                 shown.append(part.find("option", selected=True)["value"])
         assert form.has_error("born", code="max_value")
         assert shown == ["2005", "02", "11"]
+
+
+class TestWhatIsStatedForOnePartialDateField:
+    CHOICES = [
+        (Choice(size="lg"), "lg"),
+        (Choice(color="primary"), "primary"),
+        (Choice(variant="ghost"), "ghost"),
+    ]
+
+    @pytest.mark.parametrize("source", FORM_WIDE)
+    @pytest.mark.parametrize(
+        ("choice", "added"), CHOICES, ids=["size", "colour", "variant"]
+    )
+    @pytest.mark.parametrize("form_class", [PartialDateForm, PartialDateMaskForm])
+    def test_it_reaches_the_text_input(self, draw, source, choice, added, form_class):
+        form = form_class()
+        form.helper.daisyui = FormChoices(fields={"born": choice})
+
+        soup = draw(source, form=form)
+
+        assert f"input-{added}" in soup.find(id="id_born")["class"]
+
+    @pytest.mark.parametrize("source", FORM_WIDE)
+    @pytest.mark.parametrize(
+        ("choice", "added"), CHOICES, ids=["size", "colour", "variant"]
+    )
+    @pytest.mark.parametrize(
+        "form_class", [PartialDatePartsForm, PartialDateSelectPartsForm]
+    )
+    def test_it_reaches_each_part(self, draw, source, choice, added, form_class):
+        form = form_class()
+        form.helper.daisyui = FormChoices(fields={"born": choice})
+
+        soup = draw(source, form=form)
+
+        for name in ("year", "month", "day"):
+            part = soup.find(attrs={"data-partial-date-part": name})
+            assert f"{part.name}-{added}" in part["class"]

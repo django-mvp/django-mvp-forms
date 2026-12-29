@@ -1,4 +1,4 @@
-<!doctype html>
+{% load crispy_forms_tags %}<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -7,6 +7,7 @@
   <body>
     <form id="dates" method="post" action="">
       {{ form.as_div }}
+      {% crispy dialog %}
       <button type="submit">Send</button>
     </form>
     <template id="line">{{ line.as_div }}</template>

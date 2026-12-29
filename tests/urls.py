@@ -29,6 +29,8 @@ from tests.forms import (
     MaskedDialogForm,
     MaskedLineFormSet,
     MaskedPageForm,
+    MaskedPanelsForm,
+    PartialDateDialogForm,
     PartialDatePageForm,
     PartialDatePageLineFormSet,
     TomSelectDialogForm,
@@ -74,13 +76,17 @@ class MaskedPage(TemplateView):
     copies = 1
     policy = ""
     cleaned = False
+    htmx = False
 
     def get_context_data(self, **kwargs):
         """Draw the form, with its initial values taken from the query string."""
         return super().get_context_data(
             form=MaskedPageForm(initial=self.request.GET.dict()),
             dialog=MaskedDialogForm(),
+            panels=MaskedPanelsForm(),
             line=MaskedLineFormSet().empty_form,
+            htmx=self.htmx,
+            htmx_url=HTMX_URL,
             imask=self.imask,
             imask_url=IMASK_URL,
             copies=range(self.copies),
@@ -103,6 +109,11 @@ class MaskedPage(TemplateView):
                 {name: str(value) for name, value in form.cleaned_data.items()}
             )
         return JsonResponse({name: request.POST.getlist(name) for name in request.POST})
+
+
+def masked_fragment(request):
+    """Return a masked field, as a form that htmx swaps in would hold it."""
+    return HttpResponse(MaskedDialogForm(prefix="later").as_div())
 
 
 @method_decorator(csrf_exempt, name="dispatch")
@@ -180,6 +191,7 @@ class PartialDatePage(TemplateView):
             form.initial = entries
         return super().get_context_data(
             form=form,
+            dialog=PartialDateDialogForm(),
             line=PartialDatePageLineFormSet().empty_form,
             script=self.script,
             copies=range(self.copies),
@@ -416,6 +428,8 @@ urlpatterns = [
     path("vocabularies-page/", VocabulariesPage.as_view(), name="vocabularies-page"),
     path("autocomplete/groups/", GroupAutocomplete.as_view(), name="ac-groups"),
     path("masked/", MaskedPage.as_view(), name="masked"),
+    path("masked/htmx/", MaskedPage.as_view(htmx=True), name="masked-htmx"),
+    path("masked/fragment/", masked_fragment, name="masked-fragment"),
     path("characters-left/", CharactersLeftPage.as_view(), name="characters-left"),
     path(
         "characters-left/two-scripts/",

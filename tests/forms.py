@@ -35,7 +35,14 @@ from quantityfield.fields import QuantityFormField
 
 from mvp_forms.countries import CountrySelect, CountrySelectMultiple
 from mvp_forms.fields import PartialDateField
-from mvp_forms.layout import Join, ToolbarDropdown
+from mvp_forms.layout import (
+    Accordion,
+    AccordionGroup,
+    Join,
+    Tab,
+    TabHolder,
+    ToolbarDropdown,
+)
 from mvp_forms.widgets import (
     CardSelect,
     CardSelectMultiple,
@@ -1324,6 +1331,26 @@ class MaskedDialogForm(forms.Form):
         )
 
 
+class MaskedPanelsForm(forms.Form):
+    tabbed = forms.CharField(required=False, widget=PatternMaskInput("000"))
+    folded = forms.CharField(required=False, widget=PatternMaskInput("000"))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            TabHolder(
+                Tab("First", css_id="first-tab"),
+                Tab("Second", "tabbed", css_id="second-tab"),
+            ),
+            Accordion(
+                AccordionGroup("Open", css_id="open-group"),
+                AccordionGroup("Folded", "folded", css_id="folded-group"),
+            ),
+        )
+
+
 class MaskedPageForm(forms.Form):
     phone = forms.CharField(
         required=False, widget=PatternMaskInput("+{49} 000 0000000")
@@ -1499,6 +1526,20 @@ class PartialDatePageForm(forms.Form):
 
 
 PartialDatePageLineFormSet = formset_factory(PartialDatePageForm, extra=1)
+
+
+class PartialDateDialogForm(forms.Form):
+    dialog_typed = PartialDateField(required=False, widget=PartialDateInput())
+    dialog_listed = PartialDateField(required=False, widget=PartialDateSelect())
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.include_media = False
+        self.helper.layout = Layout(
+            Modal("dialog_typed", "dialog_listed", css_id="date-dialog", title="Dates")
+        )
 
 
 def partial_date_form(**options):
