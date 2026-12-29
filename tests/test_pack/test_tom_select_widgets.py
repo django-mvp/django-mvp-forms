@@ -5,9 +5,12 @@ import re
 from pathlib import Path
 
 import pytest
+from django import forms
 
 from mvp_forms.modifiers import Choice, FormChoices
+from mvp_forms.widgets import TomSelectMultiple
 from tests.forms import (
+    FRUIT,
     StockMultipleForm,
     StockSingleForm,
     TomSelectMultipleForm,
@@ -405,3 +408,19 @@ class TestWhatIsStatedForOneTomSelect:
         soup = draw(source, form=form)
 
         assert added in soup.find(id="id_fruit")["class"]
+
+
+class TestTheWordsOfACountedControl:
+    @pytest.mark.parametrize("source", FORM_WIDE)
+    def test_with_none_stated_they_are_written_in_english(self, draw, source):
+        class CountedForm(TomSelectMultipleForm):
+            fruit = forms.MultipleChoiceField(
+                choices=FRUIT, widget=TomSelectMultiple(counted=True)
+            )
+
+        soup = draw(source, form=CountedForm())
+
+        drawn = soup.find(id="id_fruit")
+
+        assert drawn["data-none-text"] == "Nothing selected"
+        assert drawn["data-count-text"] == "selected"

@@ -1766,6 +1766,85 @@ class TomSelectDialogForm(forms.Form):
         )
 
 
+FRUITS_MORE = [(name[0].lower() * 2, name) for name in ("Elderberry", "Fig", "Grape")]
+FRUITS = [(name[0].lower(), name) for name in ("Apple", "Banana", "Cherry", "Date")]
+
+
+class TomSelectPanelsForm(forms.Form):
+    """Controls where a stylesheet and a layout meet: panels, counts and lists."""
+
+    tabbed = forms.MultipleChoiceField(
+        choices=FRUITS, widget=TomSelectMultiple, required=False
+    )
+    folded = forms.MultipleChoiceField(
+        choices=FRUITS, widget=TomSelectMultiple, required=False
+    )
+    counted = forms.MultipleChoiceField(
+        choices=FRUITS,
+        widget=TomSelectMultiple(
+            counted=True, none_text="None yet", count_text="chosen"
+        ),
+        required=False,
+    )
+    searched = forms.ChoiceField(choices=GROUPED, widget=TomSelect, required=False)
+    first = forms.ChoiceField(choices=FRUITS, widget=TomSelect)
+    none = forms.ChoiceField(choices=[], widget=TomSelect, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            TabHolder(
+                Tab("First", css_id="first-tab"),
+                Tab("Second", "tabbed", css_id="second-tab"),
+            ),
+            Accordion(
+                AccordionGroup("Open", css_id="open-group"),
+                AccordionGroup("Folded", "folded", css_id="folded-group"),
+            ),
+            "counted",
+            "searched",
+            "first",
+            "none",
+        )
+
+
+class TomSelectOpenListForm(forms.Form):
+    """A list that stays open, drawn alone as a form of its own."""
+
+    listed = forms.ChoiceField(
+        choices=[("", ""), *FRUITS],
+        widget=TomSelect(open_list=True),
+        required=False,
+    )
+    filled = forms.ChoiceField(
+        choices=[("", ""), *FRUITS],
+        widget=TomSelect(open_list="fill"),
+        required=False,
+    )
+    failing = forms.ChoiceField(
+        choices=[("", ""), *FRUITS], widget=TomSelect(open_list=True)
+    )
+
+    def __init__(self, *args, field, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in [name for name in self.fields if name != field]:
+            del self.fields[name]
+
+
+class TomSelectLowDialogForm(forms.Form):
+    """A control in a dialog whose box is hardly taller than the control."""
+
+    low = forms.ChoiceField(choices=[*FRUITS, *FRUITS_MORE], widget=TomSelect)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.layout = Layout(Modal("low", css_id="low-dialog", title="Low"))
+
+
 class UnlabelledSelectsForm(forms.Form):
     """Selects of every kind, drawn by a form with its labels off."""
 

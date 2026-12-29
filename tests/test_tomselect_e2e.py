@@ -1113,3 +1113,187 @@ class TestAControlWithNoLabelAboveIt:
         )
 
         assert named == page.locator(f"#id_{name}").get_attribute("aria-label")
+
+
+@pytest.fixture
+def daisyui_page(page, page_errors, live_server):
+    """Open the page that links daisyUI and the package's stylesheet."""
+
+    def open_page(query=""):
+        page.goto(f"{live_server.url}{reverse('choices-page-daisyui')}{query}")
+        page.wait_for_load_state("load")
+        page.wait_for_function("document.querySelectorAll('.ts-wrapper').length >= 9")
+        return page
+
+    return open_page
+
+
+TOP_OPTION_IS_ON_TOP = """
+(id) => {
+  const options = document.querySelectorAll(`#${id}-ts-dropdown .option`);
+  const option = options[options.length - 1];
+  const box = option.getBoundingClientRect();
+  const found = document.elementFromPoint(
+    box.left + box.width / 2, box.top + box.height / 2
+  );
+  return found !== null && option.contains(found);
+}
+"""
+BOX_HEIGHT = (
+    "(selector) => document.querySelector(selector).getBoundingClientRect().height"
+)
+HEIGHT = "(node) => node.getBoundingClientRect().height"
+BORDER = "(node) => getComputedStyle(node).borderTopColor"
+TRANSPARENT = "(node) => getComputedStyle(node).backgroundColor"
+ERROR_COLOUR = """
+() => {
+  const probe = document.createElement("div");
+  probe.style.color = "var(--color-error)";
+  document.body.append(probe);
+  const colour = getComputedStyle(probe).color;
+  probe.remove();
+  return colour;
+}
+"""
+AFTER_CONTENT = "(box) => getComputedStyle(box, '::after').content"
+
+
+class TestControlsInPanels:
+    def test_a_control_in_a_tab_works_once_the_tab_is_open(self, daisyui_page):
+        page = daisyui_page()
+
+        page.get_by_label("Second", exact=True).check()
+        choose_from_the_control(page, "tabbed", "b")
+
+        items = "document.getElementById('id_tabbed').tomselect.items"
+        assert page.evaluate(items) == ["b"]
+
+    def test_a_dropdown_at_the_foot_of_a_modal_box_can_be_clicked(self, daisyui_page):
+        page = daisyui_page()
+        page.evaluate("document.getElementById('low-dialog').showModal()")
+        page.locator("#id_low + .ts-wrapper .ts-control").click()
+        dropdown = page.locator("#id_low-ts-dropdown")
+        expect(dropdown.locator(".option").last).to_be_visible()
+
+        assert page.evaluate(TOP_OPTION_IS_ON_TOP, "id_low") is True
+        dropdown.locator(".option").last.click()
+
+        assert page.evaluate("document.getElementById('id_low').value") == "gg"
+
+
+def choose_from_the_control(page, name, value):
+    """Open the control of a multiple field and click the option with the value."""
+    page.locator(f"#id_{name} + .ts-wrapper .ts-control").click()
+    page.locator(f'#id_{name}-ts-dropdown .option[data-value="{value}"]').click()
+
+
+class TestACountedControlWithTheStylesheet:
+    def test_it_shows_its_words_and_hides_its_tags_but_keeps_the_values(
+        self, daisyui_page
+    ):
+        page = daisyui_page()
+        box = page.locator("#id_counted + .ts-wrapper .ts-control")
+
+        assert box.evaluate(AFTER_CONTENT) == '"None yet"'
+
+        page.locator("#id_counted + .ts-wrapper .ts-control").click()
+        dropdown = page.locator("#id_counted-ts-dropdown")
+        dropdown.locator('.option[data-value="a"]').click()
+        dropdown.locator('.option[data-value="b"]').click()
+
+        assert box.evaluate(AFTER_CONTENT) == 'counter(counted) " chosen"'
+        for item in box.locator(".item").all():
+            assert item.evaluate("(tag) => tag.getBoundingClientRect().width") <= 1
+            assert item.evaluate("(tag) => getComputedStyle(tag).display") != "none"
+            assert item.evaluate("(tag) => getComputedStyle(tag).counterIncrement") == (
+                "counted 1"
+            )
+        assert box.locator(".item").count() == 2
+        ticks = dropdown.locator(".option.selected input")
+        assert ticks.count() == 2
+        assert ticks.first.evaluate(
+            "(tick) => getComputedStyle(tick, '::before').content"
+        ) not in ("none", "normal")
+
+
+class TestAnOpenListWithTheStylesheet:
+    LIST = "#id_{}-ts-dropdown"
+
+    def test_it_is_14rem_high_or_as_high_as_the_property_gives(self, daisyui_page):
+        page = daisyui_page()
+
+        plain = page.locator("#listed-box .ts-dropdown").evaluate(HEIGHT)
+        own = page.locator("#own-height .ts-dropdown").evaluate(HEIGHT)
+
+        assert plain == 224
+        assert own == 160
+
+    def test_one_that_fills_takes_the_room_and_never_less_than_8rem(self, daisyui_page):
+        page = daisyui_page()
+
+        tall = page.locator("#tall .ts-dropdown").evaluate(HEIGHT)
+        short = page.locator("#short .ts-dropdown").evaluate(HEIGHT)
+
+        assert tall > 224
+        assert short == 128
+
+    def test_a_search_box_is_emptied_by_a_pick(self, daisyui_page):
+        page = daisyui_page()
+        search = page.locator("#id_listed-ts-control")
+        search.fill("ban")
+        page.locator("#listed-box .ts-dropdown .option").first.click()
+
+        expect(search).to_have_value("")
+
+    def test_a_list_of_a_field_in_error_is_framed_in_the_error_colour(
+        self, daisyui_page
+    ):
+        page = daisyui_page("?invalid")
+        error = page.evaluate(ERROR_COLOUR)
+
+        failing = page.locator("#failing .ts-dropdown").evaluate(BORDER)
+        fine = page.locator("#listed-box .ts-dropdown").evaluate(BORDER)
+
+        assert failing == error
+        assert fine != error
+
+    def test_no_arrow_or_keyboard_mark_is_drawn_while_the_box_lacks_focus(
+        self, daisyui_page
+    ):
+        page = daisyui_page()
+        wrapper = page.locator("#listed-box .ts-wrapper")
+        option = page.locator("#listed-box .ts-dropdown .option.active").first
+
+        assert wrapper.evaluate("(box) => getComputedStyle(box).backgroundImage") == (
+            "none"
+        )
+        assert option.evaluate(TRANSPARENT) == "rgba(0, 0, 0, 0)"
+
+
+class TestTheSearchAndTheFirstChoice:
+    def test_typing_carr_offers_only_carrot_under_vegetable(self, daisyui_page):
+        page = daisyui_page()
+        page.locator("#id_searched + .ts-wrapper .ts-control").click()
+
+        page.locator("#id_searched-ts-control").fill("carr")
+
+        dropdown = page.locator("#id_searched-ts-dropdown")
+        expect(dropdown.locator(".option")).to_have_text(["Carrot"])
+        expect(dropdown.locator(".optgroup-header")).to_have_text(["Vegetable"])
+
+    def test_a_required_field_with_no_empty_choice_starts_holding_the_first(
+        self, daisyui_page
+    ):
+        page = daisyui_page()
+
+        items = "document.getElementById('id_first').tomselect.items"
+
+        assert page.evaluate(items) == ["a"]
+
+    def test_a_field_with_no_choices_starts_an_empty_control(self, daisyui_page):
+        page = daisyui_page()
+
+        control = "document.getElementById('id_none').tomselect"
+
+        assert page.evaluate(f"{control}.items.length") == 0
+        assert page.evaluate(f"Object.keys({control}.options).length") == 0

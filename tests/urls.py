@@ -36,7 +36,10 @@ from tests.forms import (
     TomSelectDialogForm,
     TomSelectForm,
     TomSelectLineFormSet,
+    TomSelectLowDialogForm,
+    TomSelectOpenListForm,
     TomSelectPageForm,
+    TomSelectPanelsForm,
     TomSelectTagsForm,
     ToolbarPageForm,
     UnlabelledSelectsForm,
@@ -307,6 +310,28 @@ class ChoicesPage(TemplateView):
         return JsonResponse({name: request.POST.getlist(name) for name in request.POST})
 
 
+class StyledPage(TemplateView):
+    """Controls drawn with daisyUI and the package's stylesheet, as a project has."""
+
+    template_name = "tests/tomselect_daisyui_page.html"
+
+    def get_context_data(self, **kwargs):
+        """Draw the panels, the lists that stay open and a dialog."""
+        invalid = "invalid" in self.request.GET
+        return super().get_context_data(
+            panels=TomSelectPanelsForm(initial=self.request.GET.dict()),
+            listed=TomSelectOpenListForm(field="listed"),
+            own=TomSelectOpenListForm(field="listed", prefix="own"),
+            filled=TomSelectOpenListForm(field="filled", prefix="tall"),
+            short=TomSelectOpenListForm(field="filled", prefix="short"),
+            failing=TomSelectOpenListForm(
+                {"failing": ""} if invalid else None, field="failing"
+            ),
+            dialog=TomSelectLowDialogForm(),
+            **kwargs,
+        )
+
+
 class TemplatedPage(TemplateView):
     """A page whose select states an option template and an item template."""
 
@@ -554,6 +579,7 @@ urlpatterns = [
         ),
         name="choices-page-styled",
     ),
+    path("choices-page/daisyui/", StyledPage.as_view(), name="choices-page-daisyui"),
     path("choices-page/unlabelled/", UnlabelledPage.as_view(), name="unlabelled"),
     path(
         "boosted/list/",
