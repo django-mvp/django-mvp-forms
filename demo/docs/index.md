@@ -14,6 +14,8 @@ send it. The code on the right is the file that makes it, read from this
 project, so what you see is what you would write. Switch the theme in the top
 bar and every example follows.
 
+These pages show the features working. The package's [README](https://github.com/django-mvp/django-mvp-forms#readme) is the reference: every option, what is refused, the templates a project can replace and what a Content Security Policy takes away are stated there once, and a page here that says something else is wrong.
+
 ## Where to look
 
 **Crispy forms** is what the pack does for forms and layouts you write with
