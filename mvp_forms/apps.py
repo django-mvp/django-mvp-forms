@@ -6,6 +6,10 @@ from django.utils.translation import gettext_lazy as _
 
 from mvp_forms.checks import check_template_pack
 
+__all__ = [
+    "MvpFormsConfig",
+]
+
 
 class MvpFormsConfig(AppConfig):
     """What a project gets when it adds this package to INSTALLED_APPS.

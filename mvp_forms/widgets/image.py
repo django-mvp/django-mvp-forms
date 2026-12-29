@@ -6,6 +6,10 @@ from django.utils.translation import gettext_lazy as _
 from mvp_forms.options import Check
 from mvp_forms.widgets.media import scripts
 
+__all__ = [
+    "ImageInput",
+]
+
 # daisyUI's masks, written out so that a host project's Tailwind build finds
 # them when it scans this module. A name not listed here is still drawn, and
 # works wherever the host's stylesheet has its class.

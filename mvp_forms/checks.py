@@ -6,6 +6,8 @@ from django.conf import settings
 from django.core.checks import CheckMessage
 from django.core.checks import Warning as CheckWarning
 
+__all__ = []
+
 PACK = "daisyui"
 
 

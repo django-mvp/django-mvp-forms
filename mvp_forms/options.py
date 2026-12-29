@@ -3,6 +3,8 @@
 from collections.abc import Iterable
 from decimal import Decimal
 
+__all__ = []
+
 
 class Check:
     """The tests an option must pass for the form class to be defined."""

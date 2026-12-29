@@ -9,6 +9,12 @@ from django.utils.translation import ngettext
 from mvp_forms.options import Check
 from mvp_forms.widgets.media import scripts
 
+__all__ = [
+    "CharactersLeft",
+    "CharactersLeftInput",
+    "CharactersLeftTextarea",
+]
+
 
 class CharactersLeft:
     """A mixin for a text widget that shows the characters left under it.

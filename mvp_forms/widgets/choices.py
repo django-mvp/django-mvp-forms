@@ -15,6 +15,19 @@ from django.utils.translation import gettext
 from mvp_forms.options import Check
 from mvp_forms.widgets.media import scripts
 
+__all__ = [
+    "CardChoices",
+    "CardSelect",
+    "CardSelectMultiple",
+    "ChipSelect",
+    "ChipSelectMultiple",
+    "ChoiceLayout",
+    "FoldedChoices",
+    "PillSelect",
+    "PillSelectMultiple",
+    "ScaleSelect",
+]
+
 
 class ChoiceLayout:
     """What the scale, pill, chip and card widgets share.

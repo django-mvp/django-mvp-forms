@@ -16,6 +16,12 @@ from django.utils.translation import gettext_lazy as _
 from mvp_forms.options import Check
 from mvp_forms.widgets.media import scripts
 
+__all__ = [
+    "TimeZoneSelect",
+    "TomSelect",
+    "TomSelectMultiple",
+]
+
 # The stylesheet that draws every Tom Select control as a daisyUI select.
 TOM_SELECT_STYLESHEET = "mvp_forms/tomselect.css"
 

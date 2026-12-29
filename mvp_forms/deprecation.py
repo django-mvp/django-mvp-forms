@@ -9,6 +9,11 @@ from collections.abc import Callable
 
 from django.template import TemplateDoesNotExist
 
+__all__ = [
+    "host_template",
+    "retiring_layout_object",
+]
+
 # A path the pack has moved away from, and the path that replaces it, or None when
 # nothing does. Empty until a release moves a template.
 WITHDRAWN: dict[str, str | None] = {}

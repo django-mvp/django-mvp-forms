@@ -1,4 +1,4 @@
 {% load i18n %}{% comment %}
-  The mark of a container that holds a field in error. With dot, the status dot a sighted person sees. Without
-  it, the hidden text an element names in aria-describedby, which is the container's id and -error.
-{% endcomment %}{% if dot %}<span class="indicator-item status status-error" aria-hidden="true"></span>{% else %}<span id="{{ id }}-error" hidden>{% translate "Contains a field with an error" %}</span>{% endif %}
+  The hidden text that tells assistive technology a container holds a field in error. The container's element
+  names it in aria-describedby by its id, which is the container's id and -error.
+{% endcomment %}<span id="{{ id }}-error" hidden>{% translate "Contains a field with an error" %}</span>

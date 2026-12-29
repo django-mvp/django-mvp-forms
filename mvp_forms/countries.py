@@ -77,6 +77,14 @@ def grouped_at_break(choices):
     return listed
 
 
+__all__ = [
+    "CountrySelect",
+    "CountrySelectMultiple",
+    "FlaggedOptions",
+    "grouped_at_break",
+]
+
+
 class FlaggedOptions:
     """Write each country's flag on its option, and draw options with it.
 
@@ -150,6 +158,7 @@ try:
 except ImportError:  # django-tomselect is optional.
     pass
 else:
+    __all__ += ["CountryAutocomplete", "country_config"]
 
     class CountryAutocomplete(AutocompleteIterablesView):
         """Every country django-countries lists, with its code and its flag.

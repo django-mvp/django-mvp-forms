@@ -8,6 +8,12 @@ from django.template import Context, Template
 from django.template.loader import render_to_string
 from django.utils.safestring import SafeString
 
+__all__ = [
+    "FormsetPanel",
+    "StackedForms",
+    "TablePanel",
+]
+
 
 def render_legend(fieldset: Any, context: Context) -> str:
     """Render a fieldset's legend, which is a template, against the context.

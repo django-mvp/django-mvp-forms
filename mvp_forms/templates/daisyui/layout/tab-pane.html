@@ -6,7 +6,7 @@
   {{ fields }}
 </div>
 {% if in_error %}
-<span class="indicator">{% include "daisyui/layout/error_mark.html" with dot=True %}</span>
+<span class="indicator"><span class="indicator-item status status-error" aria-hidden="true"></span></span>
 {% include "daisyui/layout/error_mark.html" with id=div.css_id %}
 {% endif %}
 {% endwith %}

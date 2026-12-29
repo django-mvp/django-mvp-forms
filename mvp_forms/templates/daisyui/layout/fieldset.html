@@ -3,7 +3,7 @@
   <input type="checkbox" id="{{ fieldset_id }}-toggle" class="peer sr-only"{% if fieldset_in_error %} aria-describedby="{{ fieldset_id }}-error"{% endif %}{% if fieldset_open %} checked{% endif %} />
   <legend class="fieldset-legend float-left w-full p-4 text-sm peer-checked:float-none peer-checked:w-auto peer-checked:ms-3 peer-checked:px-1 peer-checked:py-2 peer-checked:text-xs peer-focus-visible:outline-2">
     <label for="{{ fieldset_id }}-toggle" class="flex items-baseline gap-2 cursor-pointer">
-      {% if fieldset_in_error %}<span class="indicator">{{ legend }}{% include "daisyui/layout/error_mark.html" with dot=True %}</span>{% else %}<span>{{ legend }}</span>{% endif %}
+      {% if fieldset_in_error %}<span class="indicator">{{ legend }}<span class="indicator-item status status-error" aria-hidden="true"></span></span>{% else %}<span>{{ legend }}</span>{% endif %}
       <span class="relative size-[1cap] shrink-0 mx-1" aria-hidden="true"><span class="absolute inset-x-0 top-1/2 h-[0.125em] -translate-y-1/2 bg-current"></span><span class="absolute inset-y-0 left-1/2 w-[0.125em] -translate-x-1/2 bg-current [.peer:checked~legend_&]:hidden"></span></span>
     </label>
   </legend>

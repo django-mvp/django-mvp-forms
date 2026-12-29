@@ -2,6 +2,8 @@
 
 from django.forms.widgets import Script
 
+__all__ = []
+
 
 def scripts(name):
     """Return the media of a widget script: the shared start-up, then the script.

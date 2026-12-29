@@ -15,6 +15,18 @@ from django.utils.translation import gettext_lazy as _
 from mvp_forms.options import Check
 from mvp_forms.widgets.media import scripts
 
+__all__ = [
+    "CoordinateMaskInput",
+    "DynamicMaskInput",
+    "EnumBlock",
+    "NumberMaskInput",
+    "PartialDateMaskInput",
+    "PatternBlock",
+    "PatternMaskInput",
+    "RangeBlock",
+    "RegexMaskInput",
+]
+
 
 class MaskBlock:
     """What the blocks of a pattern have in common: a kind and the options stated."""
