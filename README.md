@@ -1135,7 +1135,7 @@ class InterestsForm(forms.Form):
 - A disabled field's button still shows the folded choices, so a person can read them, and none can be chosen.
 - A form drawn again after a failed submission draws every choice the person had chosen on show.
 
-The widgets of the chip and the card name `mvp_forms/choice-fold.js` in their media, and the scale and the pills name no script. Render `{{ form.media }}` in the page template, or load `{% static 'mvp_forms/choice-fold.js' %}` yourself. `{% crispy form %}` writes the form's media inside the form, and `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write none. A project that uses no chip or card widget never loads the script.
+The widgets of the chip and the card name `mvp_forms/choice-fold.js` in their media, and the scale and the pills name no script. Render `{{ form.media }}` in the page template, or load `{% static 'mvp_forms/controls.js' %}` and then `{% static 'mvp_forms/choice-fold.js' %}` yourself. `{% crispy form %}` writes the form's media inside the form, and `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write none. A project that uses no chip or card widget never loads the script.
 
 #### Size and colour
 
@@ -1817,7 +1817,7 @@ The widget's media names these files, in this order:
 - The script is a file and the widget writes no inline script and no inline handler. A page whose Content Security Policy allows scripts from its own origin, and forbids inline script, starts every control.
 - A project that uses none of these widgets never loads any of these files. The pack's own templates still need no script.
 
-A page that renders the script and not Tom Select, by loading `{% static 'mvp_forms/tomselect.js' %}` alone, draws every select as a stock select. Nothing is started, no error is raised in the browser, and the form submits.
+A page that renders the script and not Tom Select, by loading `{% static 'mvp_forms/controls.js' %}` and `{% static 'mvp_forms/tomselect.js' %}` alone, draws every select as a stock select. Nothing is started, no error is raised in the browser, and the form submits.
 
 #### What the script does
 
@@ -2118,7 +2118,7 @@ Two things have to be on a page that draws a masked field: IMask, and the form's
 ```
 
 - `{% crispy form %}` writes the form's media inside the form, so the page template writes only IMask. A page with several forms drawn this way holds the script once for each of them, and the script acts once however often it is included.
-- `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write no media. Render `{{ form.media }}` in the page template, or load `{% static 'mvp_forms/imask.js' %}` yourself.
+- `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write no media. Render `{{ form.media }}` in the page template, or load `{% static 'mvp_forms/controls.js' %}` and then `{% static 'mvp_forms/imask.js' %}` yourself. A script loaded without `controls.js` before it logs one error in the browser's console and does nothing.
 - The script waits for the document to finish loading before it looks for IMask, so it may be written before or after IMask, as long as IMask is loaded by the time the document has finished loading. An IMask loaded later than that, with `async` for example, is not found for the inputs already on the page. A project that bundles IMask exposes it as `window.IMask`, the name IMask publishes, and the widgets work as they do with the copy from a CDN.
 - The script is a file and the widgets write no inline script and no inline handler. A page whose Content Security Policy allows scripts from its own origin and from the origin serving IMask, and forbids inline script, masks every field.
 - A project that uses none of these widgets never loads the script. The pack's own templates still need no script.
@@ -2766,9 +2766,9 @@ class ProfileForm(forms.ModelForm):
 | `horizontal` | `True` or `False` | `True` sets the thumbnail beside the input where there is room, and the input under it where there is not. With `False` the thumbnail is always above. |
 | `align` | `"top"`, `"middle"` or `"bottom"` | Where the input and its controls sit beside a horizontal thumbnail. |
 
-`height` and `aspect_ratio` are written into the thumbnail's own `style` attribute, as `height: calc(<height> * 1rem); aspect-ratio: calc(<aspect_ratio>)`, and the browser works out the width from the two. No class has to exist in your stylesheet for any size or shape.
+`height` and `aspect_ratio` are written on the thumbnail as `data-height` and `data-ratio`, and `mvp_forms/image-input.js` sets `height: calc(<height> * 1rem)` and `aspect-ratio: calc(<aspect_ratio>)` on it when the page loads, so the page holds no `style` attribute that a strict Content Security Policy blocks. The browser works out the width from the two. No class has to exist in your stylesheet for any size or shape. Until the script has run, and always on a page without it, the thumbnail has no set size.
 
-The mask classes daisyUI has today are written out in `mvp_forms/widgets.py`, so a Tailwind build that imports the package's source file, as [Installation](#installation) describes, finds them. A name daisyUI adds later is drawn the same way, and works once your stylesheet has its class.
+The mask classes daisyUI has today are written out in `mvp_forms/widgets/image.py`, so a Tailwind build that imports the package's source file, as [Installation](#installation) describes, finds them. A name daisyUI adds later is drawn the same way, and works once your stylesheet has its class.
 
 #### What the person sees
 
@@ -2781,7 +2781,7 @@ The mask classes daisyUI has today are written out in `mvp_forms/widgets.py`, so
 
 #### What the script does
 
-`mvp_forms/image-input.js` comes with the form's media, needs nothing else on the page and acts once however often the page includes it. It listens on the document, so an image input added later, by a formset or by htmx, is covered with nothing to call. Without it the stored image, the file input and the removal checkbox all work, and only the preview, the revert button, the status line and the thumbnail as a picker are missing.
+`mvp_forms/image-input.js` comes with the form's media, with `mvp_forms/controls.js` before it, needs nothing else on the page and acts once however often the page includes it. It listens on the document, so an image input added later, by a formset or by htmx, is covered with nothing to call. Without it the stored image, the file input and the removal checkbox all work, and only the preview, the revert button, the status line and the thumbnail as a picker are missing.
 
 ### Characters left
 
@@ -2840,7 +2840,7 @@ The line is hidden from assistive technology, and a separate polite status messa
 
 `mvp_forms/characters-left.js` comes with the form's media, needs nothing else on the page and acts once however often the page includes it. It listens on the document, so a field added later, by a formset, a modal or htmx, is covered with nothing to call. A form that uses none of the widgets names no script. Without the script the field has its `maxlength`, the `data-` attributes and nothing else, so it still stops at its limit.
 
-`{% crispy form %}` writes the form's media inside the form. `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write none, so render `{{ form.media }}` in the page template or load `{% static 'mvp_forms/characters-left.js' %}` yourself.
+`{% crispy form %}` writes the form's media inside the form. `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write none, so render `{{ form.media }}` in the page template or load `{% static 'mvp_forms/controls.js' %}` and then `{% static 'mvp_forms/characters-left.js' %}` yourself.
 
 #### What is not supported
 

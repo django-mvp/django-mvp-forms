@@ -4,6 +4,13 @@
 (function () {
   "use strict";
 
+  // The start-up this script shares with the others, which the widget's media
+  // names before it.
+  if (!window.mvpForms) {
+    console.error("mvp-forms: load mvp_forms/controls.js before image-input.js.");
+    return;
+  }
+
   // A page may hold this script once for each form on it. Only the first acts.
   if (window.mvpFormsImageInput) return;
   window.mvpFormsImageInput = true;

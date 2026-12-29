@@ -13,6 +13,13 @@
 (function () {
   "use strict";
 
+  // The start-up this script shares with the others, which the widget's media
+  // names before it.
+  if (!window.mvpForms) {
+    console.error("mvp-forms: load mvp_forms/controls.js before tomselect.js.");
+    return;
+  }
+
   // A page may hold this script once for each form on it. Only the first acts.
   if (window.mvpFormsTomselect) return;
   window.mvpFormsTomselect = true;
@@ -134,23 +141,50 @@
 
   // The vendored build is a UMD module: with an AMD loader on the page, such as
   // RequireJS, it calls define() and never sets window.TomSelect.
+  //
+  // The scripts are deferred and run in order, so a Tom Select the page loads
+  // itself, or django-tomselect's, may run after this one and replace the copy
+  // the package ships. A select found before the page is parsed waits for it,
+  // so it is started with the copy the page holds in the end. Until a copy
+  // exists the select waits for the page to load, and then the page is warned.
+  const waiting = [];
+  let parsed = document.readyState === "complete";
   let warned = false;
 
-  function start(select) {
-    if (typeof window.TomSelect !== "function") {
-      if (!warned) {
-        warned = true;
-        console.warn(
-          "mvp-forms: window.TomSelect is not defined, so each select that asks " +
-            "for a Tom Select control stays a stock select. An AMD loader on the " +
-            "page, such as RequireJS, hides the copy this package ships.",
-          select,
-        );
-      }
-      return;
-    }
-    apply(select);
+  function warn(select) {
+    if (warned) return;
+    warned = true;
+    console.warn(
+      "mvp-forms: window.TomSelect is not defined, so each select that asks " +
+        "for a Tom Select control stays a stock select. An AMD loader on the " +
+        "page, such as RequireJS, hides the copy this package ships.",
+      select,
+    );
   }
+
+  function flush(event) {
+    parsed = true;
+    if (typeof window.TomSelect === "function") {
+      waiting.splice(0).forEach(function (select) {
+        if (select.isConnected) apply(select);
+      });
+    } else if (event.type === "load" && waiting.length) {
+      warn(waiting[0]);
+    }
+  }
+
+  function start(select) {
+    if (!parsed) {
+      waiting.push(select);
+    } else if (typeof window.TomSelect === "function") {
+      apply(select);
+    } else {
+      warn(select);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", flush, { once: true });
+  window.addEventListener("load", flush, { once: true });
 
   // The control starts with whichever Tom Select the page holds once the page
   // is parsed, which is after every classic and deferred script has run.

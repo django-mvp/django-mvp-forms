@@ -6,7 +6,7 @@ filter a person sets without opening anything: a select, or an on/off toggle.
 It comes from `mvp_forms.layout`.
 
 ```python
-from mvp_forms.choices import Choice
+from mvp_forms.modifiers import Choice
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 
 layout = Layout(

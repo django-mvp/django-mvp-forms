@@ -16,6 +16,6 @@
     </form>
     <template id="line">{{ line.as_div }}</template>
     {% if script_only %}<script src="{% static 'mvp_forms/controls.js' %}"></script><script src="{% static 'mvp_forms/tomselect.js' %}"></script>{% else %}{% for copy in copies %}{{ form.media }}{% endfor %}{% endif %}
-    {% if tomselect_url and not first %}<script src="{{ tomselect_url }}"></script>{% endif %}
+    {% if tomselect_url and not first %}<script src="{{ tomselect_url }}"{% if deferred %} defer{% endif %}></script>{% endif %}
   </body>
 </html>

@@ -255,6 +255,8 @@ class ChoicesPage(TemplateView):
     # A Tom Select the page loads itself, after the form's media or before it.
     tomselect_url = None
     first = False
+    # The page's own Tom Select is a deferred script, after the form's media.
+    deferred = False
     # An image the page waits for, so its load event does not come.
     slow_image = ""
     # Only the script that starts the controls, and not the rest of the media.
@@ -273,6 +275,7 @@ class ChoicesPage(TemplateView):
             dialog=TomSelectDialogForm(),
             tomselect_url=self.tomselect_url,
             first=self.first,
+            deferred=self.deferred,
             slow_image=self.slow_image,
             script_only=self.script_only,
             copies=range(self.copies),
@@ -480,6 +483,11 @@ urlpatterns = [
         "choices-page/without-tom-select/",
         ChoicesPage.as_view(script_only=True),
         name="choices-page-bare",
+    ),
+    path(
+        "choices-page/own-tom-select-deferred-after/",
+        ChoicesPage.as_view(tomselect_url=TOM_SELECT_URL, deferred=True),
+        name="choices-page-own-deferred-after",
     ),
     path(
         "choices-page/with-an-image-that-never-loads/",

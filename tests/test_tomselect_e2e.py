@@ -405,6 +405,15 @@ class TestTomSelectComesWithTheMedia:
         assert page.evaluate(BUILT_BY_THE_PAGES_COPY, "id_fruit") is True
         assert page_errors == []
 
+    def test_a_deferred_tom_select_after_the_media_starts_the_controls(
+        self, choices_page, page_errors
+    ):
+        page = choices_page("choices-page-own-deferred-after")
+
+        assert page.evaluate("window.TomSelect.pageCopy") is True
+        assert page.evaluate(BUILT_BY_THE_PAGES_COPY, "id_fruit") is True
+        assert page_errors == []
+
     def test_django_tomselects_copy_is_kept_when_its_script_comes_first(
         self, choices_page, page_errors
     ):
