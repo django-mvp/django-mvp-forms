@@ -6,6 +6,13 @@
 (function () {
   "use strict";
 
+  // The start-up this script shares with the others, which the widget's media
+  // names before it.
+  if (!window.mvpForms) {
+    console.error("mvp-forms: load mvp_forms/controls.js before characters-left.js.");
+    return;
+  }
+
   // A page may hold this script once for each form on it. Only the first acts.
   if (window.mvpFormsCharactersLeft) return;
   window.mvpFormsCharactersLeft = true;
@@ -132,12 +139,6 @@
     }
   }
 
-  function refreshWithin(node) {
-    if (node.nodeType !== Node.ELEMENT_NODE) return;
-    if (node.matches(SELECTOR)) refresh(node, false);
-    node.querySelectorAll(SELECTOR).forEach((input) => refresh(input, false));
-  }
-
   document.addEventListener(
     "input",
     (event) => {
@@ -157,13 +158,5 @@
     true,
   );
 
-  new MutationObserver((records) => {
-    for (const record of records) record.addedNodes.forEach(refreshWithin);
-  }).observe(document.documentElement, { childList: true, subtree: true });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => refreshWithin(document.body));
-  } else {
-    refreshWithin(document.body);
-  }
+  window.mvpForms.whenAdded(SELECTOR, (input) => refresh(input, false));
 })();

@@ -20,10 +20,9 @@ minor version. The old name stays registered, does what the new one does and rai
 `DeprecationWarning` naming the new one. The CHANGELOG of that release says what replaces it, and
 the release after removes the old name.
 
-Every other tag and filter in `daisyui` is internal: `daisyui_button_size`, `daisyui_sized`,
-`daisyui_host_template`, `daisyui_layout_object`, `daisyui_formset_table`, and the filters
-`daisyui_classes`, `daisyui_shown`, `daisyui_date_part` and `daisyui_tab_group`. Any release may
-rename, change or remove one, a patch release included. A replacement template that calls one may
+Every other tag and filter in `daisyui` is internal, whichever tags the pack adds: the module's
+`__all__` lists the two public ones and nothing else. Any release may rename, change or remove an
+internal one, a patch release included. A replacement template that calls one may
 need changing when the pack is upgraded.
 
 The README says this beside its list of templates, in "The template tags a replacement calls".

@@ -87,6 +87,15 @@ class TestCountrySelect:
             assert "${data.flag}" in template
             assert "${data.text}" in template
 
+    @pytest.mark.parametrize("widget", WIDGETS)
+    def test_no_placeholder_sits_in_a_single_quoted_attribute(self, widget):
+        select = draw(widget())
+
+        render = json.loads(select["data-tom-select"])["render"]
+
+        for template in render.values():
+            assert re.search(r"'[^']*\$\{", template) is None
+
     def test_a_value_is_shown_as_chosen(self):
         select = draw(CountrySelect(), "NZ")
 
@@ -234,6 +243,20 @@ class TestWithoutDjangoTomselect:
         assert hasattr(module, "CountrySelect")
         assert not hasattr(module, "CountryAutocomplete")
         assert not hasattr(module, "country_config")
+
+
+class TestWithoutDjangoCountries:
+    def test_importing_the_module_says_what_to_install(self, monkeypatch):
+        monkeypatch.setattr(mvp_forms, "countries", countries_module)
+        monkeypatch.delitem(sys.modules, "mvp_forms.countries")
+        monkeypatch.setitem(sys.modules, "django_countries", None)
+        monkeypatch.setitem(sys.modules, "django_countries.fields", None)
+
+        with pytest.raises(ImportError) as caught:
+            importlib.import_module("mvp_forms.countries")
+
+        assert "django-mvp-forms[countries]" in str(caught.value)
+        assert "django-countries" in str(caught.value)
 
 
 def ask(view=CountryAutocomplete, **query):

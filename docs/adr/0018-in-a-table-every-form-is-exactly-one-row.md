@@ -16,7 +16,7 @@ holds. Nothing else adds a row.
   empty cell, so every row has as many cells as there are headings.
 - A formset with no forms draws no table.
 
-The rows and columns are worked out by `FormsetTable` in `mvp_forms/templatetags/daisyui.py`,
+The rows and columns are worked out by `FormsetTable` in `mvp_forms/formsets.py`,
 because a template cannot look a field up by name.
 
 ## Why

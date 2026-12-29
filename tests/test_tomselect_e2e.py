@@ -8,7 +8,12 @@ import pytest
 from django.urls import reverse
 from playwright.sync_api import expect
 
-from tests.urls import DJANGO_TOMSELECT_URL, HTMX_URL, TOM_SELECT_URL
+from tests.urls import (
+    DJANGO_TOMSELECT_URL,
+    HTMX_URL,
+    SLOW_IMAGE_URL,
+    TOM_SELECT_URL,
+)
 
 pytestmark = pytest.mark.e2e
 
@@ -300,6 +305,32 @@ class TestTheFormsFields:
 
         assert "id_fruit_helptext" in described.split()
 
+    def test_the_element_that_takes_focus_is_marked_required_and_invalid(
+        self, choices_page
+    ):
+        page = choices_page()
+
+        page.evaluate(
+            ADD_SELECT.replace(
+                "document.getElementById",
+                'select.required = true; select.setAttribute("aria-invalid", "true");'
+                " document.getElementById",
+            ),
+            "late",
+        )
+        control = page.locator("#late-ts-control")
+        expect(control).to_have_attribute("aria-required", "true")
+        expect(control).to_have_attribute("aria-invalid", "true")
+
+    def test_a_select_that_is_neither_gives_its_input_neither(self, choices_page):
+        page = choices_page()
+
+        page.evaluate(ADD_SELECT, "late")
+
+        control = page.locator("#late-ts-control")
+        expect(control).not_to_have_attribute("aria-required", re.compile(".*"))
+        expect(control).not_to_have_attribute("aria-invalid", re.compile(".*"))
+
 
 class TestTheSingleWidget:
     def test_each_select_the_widget_drew_has_a_control(self, choices_page):
@@ -374,6 +405,15 @@ class TestTomSelectComesWithTheMedia:
         assert page.evaluate(BUILT_BY_THE_PAGES_COPY, "id_fruit") is True
         assert page_errors == []
 
+    def test_a_deferred_tom_select_after_the_media_starts_the_controls(
+        self, choices_page, page_errors
+    ):
+        page = choices_page("choices-page-own-deferred-after")
+
+        assert page.evaluate("window.TomSelect.pageCopy") is True
+        assert page.evaluate(BUILT_BY_THE_PAGES_COPY, "id_fruit") is True
+        assert page_errors == []
+
     def test_django_tomselects_copy_is_kept_when_its_script_comes_first(
         self, choices_page, page_errors
     ):
@@ -393,6 +433,43 @@ class TestTomSelectComesWithTheMedia:
         assert page.evaluate("'dropdown_footer' in window.TomSelect.plugins") is True
         assert page.evaluate(BUILT_BY_THE_PAGES_COPY, "id_fruit") is True
         assert page_errors == []
+
+
+class TestTheControlsStartBeforeTheImagesHaveLoaded:
+    def test_a_page_still_waiting_for_an_image_has_its_controls(
+        self, choices_page, page, live_server
+    ):
+        page.route(SLOW_IMAGE_URL, lambda route: None)
+
+        page.goto(
+            f"{live_server.url}{reverse('choices-page-slow-image')}",
+            wait_until="domcontentloaded",
+        )
+
+        page.wait_for_function(STARTED, arg="id_fruit", timeout=5000)
+        assert page.evaluate("document.readyState") == "interactive"
+
+
+class TestAnAmdLoaderOnThePage:
+    def test_the_page_is_warned_in_the_console_and_each_select_stays_stock(
+        self, choices_page, page
+    ):
+        warnings = []
+        page.on(
+            "console",
+            lambda message: (
+                warnings.append(message.text) if message.type == "warning" else None
+            ),
+        )
+        page.add_init_script(
+            "window.define = Object.assign(function () {}, { amd: true });"
+        )
+
+        choices_page()
+
+        assert page.evaluate("typeof window.TomSelect") == "undefined"
+        assert page.evaluate(WRAPPERS) == 0
+        assert len([text for text in warnings if "window.TomSelect" in text]) == 1
 
 
 class TestAPageWithTheScriptAndNoTomSelect:

@@ -6,7 +6,7 @@
       {% if join.label %}{{ join.label }}{% else %}{{ lone.label }}{% endif %}{% with field=lone %}{% include "daisyui/required_marker.html" %}{% endwith %}
     </label>
   {% endif %}
-  <div{% if join.css_id %} id="{{ join.css_id }}"{% endif %} class="join w-full{% if join_class %} {{ join_class }}{% endif %}"{{ join.flat_attrs }}>{{ inputs }}</div>
+  {% include "daisyui/layout/join_element.html" %}{{ inputs }}</div>
   {{ hidden }}
   {% with field=lone %}{% include "daisyui/field_messages.html" %}{% endwith %}
 </div>
@@ -17,7 +17,7 @@
       {{ join.label }}{% if required %}{% with field=required %}{% include "daisyui/required_marker.html" %}{% endwith %}{% endif %}
     </legend>
   {% endif %}
-  <div{% if join.css_id %} id="{{ join.css_id }}"{% endif %} class="join w-full{% if join_class %} {{ join_class }}{% endif %}"{{ join.flat_attrs }}>{{ inputs }}</div>
+  {% include "daisyui/layout/join_element.html" %}{{ inputs }}</div>
   {{ hidden }}
   {% for field in members %}{% include "daisyui/field_messages.html" %}{% endfor %}
 </fieldset>

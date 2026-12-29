@@ -1,0 +1,1 @@
+{% comment %}One input of a choice widget: the option it draws, and folded when it starts hidden behind the "more" button.{% endcomment %}<input type="{{ option.type }}" name="{{ option.name }}" value="{{ option.value|stringformat:'s' }}"{% if folded %} data-choice-folded{% endif %}{% include "daisyui/widgets/attrs.html" with widget=option %}>

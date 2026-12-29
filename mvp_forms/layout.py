@@ -7,23 +7,34 @@ templates were written for, and are passed through unchanged so that a form
 imports them from here. The ``daisyui`` template pack draws each of them.
 """
 
+import copy
 from dataclasses import dataclass
 from html import unescape
 from typing import Any, cast
 
 from crispy_forms.bootstrap import (
-    Accordion,
-    AccordionGroup,
+    Accordion as CrispyAccordion,
+)
+from crispy_forms.bootstrap import (
+    AccordionGroup as CrispyAccordionGroup,
+)
+from crispy_forms.bootstrap import (
     Alert,
     FormActions,
     InlineCheckboxes,
     InlineField,
     InlineRadios,
-    Modal,
     StrictButton,
-    Tab,
-    TabHolder,
     UneditableField,
+)
+from crispy_forms.bootstrap import (
+    Modal as CrispyModal,
+)
+from crispy_forms.bootstrap import (
+    Tab as CrispyTab,
+)
+from crispy_forms.bootstrap import (
+    TabHolder as CrispyTabHolder,
 )
 from crispy_forms.layout import HTML, BaseInput, Field, LayoutObject
 from crispy_forms.layout import Fieldset as CrispyFieldset
@@ -36,7 +47,8 @@ from django.utils.html import strip_tags
 from django.utils.safestring import SafeData, SafeString
 from django.utils.text import slugify
 
-from mvp_forms.choices import (
+from mvp_forms.formsets import draw_fieldset, render_legend
+from mvp_forms.modifiers import (
     INHERIT,
     Choice,
     FormChoices,
@@ -49,6 +61,7 @@ __all__ = [
     "Accordion",
     "AccordionGroup",
     "Alert",
+    "Choice",
     "Fieldset",
     "FormActions",
     "FormText",
@@ -69,6 +82,184 @@ __all__ = [
     "ToolbarItem",
     "UneditableField",
 ]
+
+
+IDS_MARK = "mvp_forms_ids"
+
+
+def scoped_id(form: Any, context: Context, identifier: str) -> str:
+    """Return an id that no other element of the page draws.
+
+    The id starts with the form's prefix, so the forms of a formset do not share
+    it, and takes a number when the same id was already handed out while the
+    page was rendered, as two fieldsets of one legend would.
+
+    Args:
+        form: The form the layout object is drawn in.
+        context: The template context of the render.
+        identifier: The id the layout object would draw on its own.
+
+    Returns:
+        The identifier, prefixed and numbered where it must be.
+    """
+    taken = cast(dict[Any, Any], context.render_context.dicts[0]).setdefault(
+        IDS_MARK, set()
+    )
+    prefix = f"{form.prefix}-" if form.prefix else ""
+    base = candidate = f"{prefix}{identifier}"
+    number = 1
+    while candidate in taken:
+        number += 1
+        candidate = f"{base}-{number}"
+    taken.add(candidate)
+    return candidate
+
+
+def holds_invalid_field(layout_object: Any, form: Any, *, hidden: bool = False) -> bool:
+    """Return whether a layout object holds a field that is in error.
+
+    An error on a hidden field is shown above the form, so a tab, an accordion
+    group or a modal holding only that does not carry a mark for it. A
+    collapsible fieldset opens for it all the same.
+
+    Args:
+        layout_object: A layout object that holds fields.
+        form: The form it is drawn in.
+        hidden: Whether a hidden field in error counts.
+
+    Returns:
+        True when one of its fields has an error.
+    """
+    return any(
+        pointer.name in form.errors
+        and pointer.name in form.fields
+        and (hidden or not form[pointer.name].is_hidden)
+        for pointer in layout_object.get_field_names()
+    )
+
+
+class OwnId:
+    """What a container that makes up its own id shares.
+
+    The id it was not given is prefixed with the form's prefix and numbered
+    while the container is drawn, and the container knows whether it holds a
+    field in error. Both are written on a copy drawn for this render, so a
+    layout shared by every request is never changed. An id the developer gave
+    is left as it is.
+    """
+
+    id_made_up = False
+    in_error = False
+    css_id: str | None
+    css_class: str | None
+
+    def __init__(self, *args: Any, css_id: str | None = None, **kwargs: Any) -> None:
+        super().__init__(*args, css_id=css_id, **kwargs)  # type: ignore[call-arg]
+        self.id_made_up = css_id is None
+
+    def render(
+        self,
+        form: Any,
+        context: Context,
+        template_pack: str = TEMPLATE_PACK,
+        **kwargs: Any,
+    ) -> Any:
+        """Draw the container under an id of its own, marked when it holds an error."""
+        drawn = copy.copy(self)
+        drawn.in_error = holds_invalid_field(self, form)
+        if self.id_made_up:
+            drawn.css_id = scoped_id(form, context, str(self.css_id))
+        try:
+            rendered = super(OwnId, drawn).render(  # type: ignore[misc]
+                form, context, template_pack, **kwargs
+            )
+            return rendered
+        finally:
+            # django-crispy-forms marks a tab active in its class, which its
+            # links read after the tab is drawn.
+            self.css_class = drawn.css_class
+
+
+class Tab(OwnId, CrispyTab):
+    """A tab, whose id carries the form's prefix when the developer gave none."""
+
+
+class TabHolder(CrispyTabHolder):
+    """Tabs, whose radios form one group named for the form and the render."""
+
+    group_name = ""
+
+    def render(
+        self,
+        form: Any,
+        context: Context,
+        template_pack: str = TEMPLATE_PACK,
+        **kwargs: Any,
+    ) -> Any:
+        """Draw the tabs with a radio group name no other holder on the page has."""
+        drawn = copy.copy(self)
+        drawn.group_name = scoped_id(form, context, "tabs")
+        return super(TabHolder, drawn).render(form, context, template_pack, **kwargs)
+
+
+class AccordionGroup(OwnId, CrispyAccordionGroup):
+    """An accordion group, whose id carries the form's prefix when none was given."""
+
+
+class Accordion(OwnId, CrispyAccordion):
+    """An accordion, whose id carries the form's prefix when none was given."""
+
+
+class Modal(CrispyModal):
+    """A native dialog, whose ids carry the form's prefix when none were given.
+
+    A dialog carries neither ``role`` nor ``tabindex``: the element has the
+    role, and a ``tabindex`` would make the box take focus in place of its first
+    field.
+    """
+
+    def __init__(
+        self,
+        *fields: Any,
+        css_id: str | None = None,
+        title_id: str | None = None,
+        **kwargs: Any,
+    ) -> None:
+        super().__init__(
+            *fields,
+            css_id=css_id or "modal_id",
+            title_id=title_id or "modal_title_id",
+            **kwargs,
+        )
+        self.ids_made_up = [
+            name
+            for name, given in (("css_id", css_id), ("title_id", title_id))
+            if given is None
+        ]
+        own = {"template", "title", "css_class", "title_class"}
+        self.attributes = {k: v for k, v in kwargs.items() if k not in own}
+        self.name_title()
+
+    def name_title(self) -> None:
+        """Write the attributes of the dialog, which name its title."""
+        self.flat_attrs = flatatt(
+            {**self.attributes, "aria-labelledby": f"{self.title_id}-label"}
+        )
+
+    def render(
+        self,
+        form: Any,
+        context: Context,
+        template_pack: str = TEMPLATE_PACK,
+        **kwargs: Any,
+    ) -> Any:
+        """Draw the dialog under ids of its own, open when it holds an error."""
+        drawn = copy.copy(self)
+        drawn.in_error = holds_invalid_field(self, form)
+        for name in self.ids_made_up:
+            setattr(drawn, name, scoped_id(form, context, getattr(self, name)))
+        drawn.name_title()
+        return super(Modal, drawn).render(form, context, template_pack, **kwargs)
 
 
 class InvalidMember(ValueError):
@@ -549,24 +740,19 @@ class Fieldset(CrispyFieldset):
         forms of a formset do not share them.
         """
         fields = self.get_rendered_fields(form, context, template_pack, **kwargs)
-        legend = Template(str(self.legend)).render(context) if self.legend else ""
-        in_error = any(
-            pointer.name in form.errors for pointer in self.get_field_names()
+        legend = render_legend(self, context)
+        name = self.css_id or slugify(
+            strip_tags(legend) or self.description, allow_unicode=True
         )
-        name = self.css_id or slugify(strip_tags(legend) or self.description)
-        prefix = f"{form.prefix}-" if form.prefix else ""
-        context.update(
-            {
-                "fieldset": self,
-                "legend": SafeString(legend),
-                "fields": fields,
-                "fieldset_id": f"{prefix}{name or 'fieldset'}",
-                "fieldset_in_error": in_error,
-                "fieldset_open": self.open or in_error,
-            }
+        return draw_fieldset(
+            self.get_template_name(template_pack),
+            context,
+            self,
+            legend,
+            fields,
+            scoped_id(form, context, name or "fieldset"),
+            holds_invalid_field(self, form, hidden=True),
         )
-        template = self.get_template_name(template_pack)
-        return render_to_string(template, cast(dict[str, Any], context.flatten()))
 
 
 class FormText(LayoutObject):
@@ -693,7 +879,42 @@ class ToolbarItem(LayoutObject):
         for item in form.helper.layout:
             if isinstance(item, ToolbarItem):
                 toolbar.update(item.held_names(form))
+
+    Args:
+        *fields: The fields, or layout objects holding them.
+        size: The size of the button or fields, as a ``Choice`` states it.
+        css_id: The id of the element around what it draws.
+        css_class: Classes of your own on that element.
+        template: A template of your own to draw it with.
+        **kwargs: Attributes of that element.
+
+    Raises:
+        ValueError: It holds no field.
+        InvalidChoice: The size is not one daisyUI has for a button.
     """
+
+    template = ""
+
+    def __init__(
+        self,
+        *fields: Any,
+        size: str | None = None,
+        css_id: str | None = None,
+        css_class: str | None = None,
+        template: str | None = None,
+        **kwargs: Any,
+    ) -> None:
+        if not fields:
+            raise ValueError(f"A {type(self).__name__} holds at least one field")
+        allowed = Modifiers.names("size", Modifiers.button)
+        if size is not None and size not in allowed:
+            raise InvalidChoice("size", size, allowed)
+        self.fields = list(fields)
+        self.size = size
+        self.css_id = css_id
+        self.css_class = css_class
+        self.template = template or self.template
+        self.flat_attrs = flatatt(kwargs)
 
     def held_names(self, form: Any) -> list[str]:
         """Name the form's fields this holds, at any depth.
@@ -770,22 +991,19 @@ class ToolbarDropdown(ToolbarItem):
         template: str | None = None,
         **kwargs: Any,
     ) -> None:
-        if not fields:
-            raise ValueError("A ToolbarDropdown holds at least one field")
+        super().__init__(
+            *fields,
+            size=size,
+            css_id=css_id,
+            css_class=css_class,
+            template=template,
+            **kwargs,
+        )
         if align not in self.alignments:
             raise ValueError(f"{align!r} is not an alignment: use 'start' or 'end'")
-        allowed = Modifiers.names("size", Modifiers.button)
-        if size is not None and size not in allowed:
-            raise InvalidChoice("size", size, allowed)
-        self.fields = list(fields)
         self.label = label
-        self.size = size
         self.align = align
         self.apply_on_change = apply_on_change
-        self.css_id = css_id
-        self.css_class = css_class
-        self.template = template or self.template
-        self.flat_attrs = flatatt(kwargs)
 
     def button_size(self, context: Context, form: Any) -> str:
         """Return the class of the button's size.
@@ -924,17 +1142,14 @@ class ToolbarInline(ToolbarItem):
         template: str | None = None,
         **kwargs: Any,
     ) -> None:
-        if not fields:
-            raise ValueError("A ToolbarInline holds at least one field")
-        allowed = Modifiers.names("size", Modifiers.button)
-        if size is not None and size not in allowed:
-            raise InvalidChoice("size", size, allowed)
-        self.fields = list(fields)
-        self.size = size
-        self.css_id = css_id
-        self.css_class = css_class
-        self.template = template or self.template
-        self.flat_attrs = flatatt(kwargs)
+        super().__init__(
+            *fields,
+            size=size,
+            css_id=css_id,
+            css_class=css_class,
+            template=template,
+            **kwargs,
+        )
 
     def render(
         self,

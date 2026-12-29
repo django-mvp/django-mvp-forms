@@ -4,8 +4,10 @@ import re
 
 import pytest
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout
+from crispy_forms.layout import HTML, Layout
+from django.template.loader import render_to_string
 
+from mvp_forms.layout import Fieldset
 from tests.forms import (
     DeveloperLabelledForm,
     FieldAndFormWideErrorsForm,
@@ -244,6 +246,27 @@ class TestHelperSwitches:
         for name in TextInputsForm.base_fields:
             assert "mine-holder" in soup.find(id=f"id_{name}").parent["class"]
 
+    def test_the_fields_holder_holds_its_help_text_and_errors(self, draw):
+        form = helped(HelpedForm({"optional": "x"}))
+        form.helper.field_class = "mine-holder"
+
+        soup = draw("{% crispy form %}", form=form)
+
+        holder = soup.find(id="id_helped").parent
+        assert "mine-holder" in holder["class"]
+        assert holder.find(id="id_helped_helptext") is not None
+        assert holder.find(id="id_helped_error") is not None
+
+    def test_a_toolbar_flag_that_is_not_true_leaves_the_help_text_drawn(self):
+        form = HelpedForm()
+
+        drawn = render_to_string(
+            "daisyui/field_messages.html",
+            {"field": form["helped"], "daisyui_toolbar_inline": "yes"},
+        )
+
+        assert 'id="id_helped_helptext"' in drawn
+
     def test_without_the_classes_no_holder_is_drawn(self, draw):
         soup = draw("{% crispy form %}", form=helped(TextInputsForm()))
 
@@ -260,3 +283,16 @@ class TestHelperSwitches:
         assert str(draw("{% crispy form %}", form=inline)) == str(
             draw("{% crispy form %}", form=plain)
         )
+
+
+class TestAFieldsetsNames:
+    def test_the_layout_after_a_fieldset_does_not_see_them(self, draw):
+        form = TextInputsForm()
+        form.helper = FormHelper()
+        form.helper.layout = Layout(
+            Fieldset("Mine", "text"), HTML("[{{ legend }}{{ fieldset_id }}]")
+        )
+
+        soup = draw("{% crispy form %}", form=form)
+
+        assert "[]" in str(soup)

@@ -4,6 +4,13 @@
 (function () {
   "use strict";
 
+  // The start-up this script shares with the others, which the widget's media
+  // names before it.
+  if (!window.mvpForms) {
+    console.error("mvp-forms: load mvp_forms/controls.js before imask.js.");
+    return;
+  }
+
   // A page may hold this script once for each form on it. Only the first acts.
   if (window.mvpFormsImask) return;
   window.mvpFormsImask = true;
@@ -11,6 +18,10 @@
   const SELECTOR = "input[data-imask]";
   const EVENT = "mvp-forms:imask";
   const masked = new WeakMap();
+  // The listener each masked input put on its form, to take off again.
+  const sending = new WeakMap();
+  // What aborts the listeners a partial date's mask put on its own input.
+  const holds = new WeakMap();
   // Inputs left unmasked, holding a value their mask would change.
   const waiting = new WeakSet();
 
@@ -30,12 +41,7 @@
     return rest;
   }
 
-  function daysIn(year, month) {
-    if (month === 2) {
-      return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 29 : 28;
-    }
-    return [4, 6, 9, 11].includes(month) ? 30 : 31;
-  }
+  const { daysIn, limit } = window.mvpForms;
 
   // A number range whose first digit, when it can only be the whole part, is
   // given its leading zero: 4 as a month is 04.
@@ -50,13 +56,6 @@
         return super._appendCharRaw(character, flags);
       }
     };
-  }
-
-  // The first and last day a partial date could be, each as one number. The
-  // first of a missing part is 1 and the last is 12 or 31.
-  function limit(written, last) {
-    const [year, month, day] = written.split("-").map(Number);
-    return year * 10000 + (month || (last ? 12 : 1)) * 100 + (day || (last ? 31 : 1));
   }
 
   // The lowest and highest number a part cut off after some digits could still
@@ -80,32 +79,47 @@
       .join("-");
   }
 
+  // The letters a partial date shows for an open year, month and day. The
+  // widget writes them when its language spells the shape with others.
+  const LETTERS = ["Y", "M", "D"];
+
+  // A pattern matching any one of the letters.
+  function openPositions(letters) {
+    return new RegExp("[" + letters.join("").replace(/[\\\]^-]/g, "\\$&") + "]", "g");
+  }
+
   // A year, then a month and a day a person may leave off. A digit is refused
   // when no month, no day of the month typed, or no date the field accepts
   // could follow from it.
-  function partialDate(resolution, min, max) {
+  function partialDate(resolution, min, max, letters) {
     const Range = window.IMask.MaskedRange;
     const earliest = min ? limit(min, false) : 0;
     const latest = max ? limit(max, true) : Infinity;
+    const [year, month, day] = letters;
+    const positions = openPositions(letters);
+    const started = new RegExp(positions.source + "[0-9]");
     return {
       mask: { year: "Y", month: "Y-M", day: "Y-M-D" }[resolution || "day"],
       lazy: false,
       overwrite: true,
       blocks: {
-        Y: { mask: Range, from: 1, to: 9999, maxLength: 4, placeholderChar: "Y" },
-        M: { mask: paddedRange("2"), from: 1, to: 12, maxLength: 2, placeholderChar: "M" },
-        D: { mask: paddedRange("4"), from: 1, to: 31, maxLength: 2, placeholderChar: "D" },
+        Y: { mask: Range, from: 1, to: 9999, maxLength: 4, placeholderChar: year },
+        M: { mask: paddedRange("2"), from: 1, to: 12, maxLength: 2, placeholderChar: month },
+        D: { mask: paddedRange("4"), from: 1, to: 31, maxLength: 2, placeholderChar: day },
       },
       prepare: padPasted,
       validate: function (value) {
         const parts = value.split("-");
         // A part with an open position before a digit is still being filled in.
-        if (parts.some((part) => /[YMD][0-9]/.test(part))) return true;
-        const [year, month, day] = parts.map((part) => part.replace(/[YMD]/g, ""));
-        const years = reach(year, 4, 1, 9999);
-        const months = reach(month, 2, 1, 12);
-        const length = month && month.length === 2 ? daysIn(Number(year), Number(month)) : 31;
-        const days = reach(day, 2, 1, length);
+        if (parts.some((part) => started.test(part))) return true;
+        const [typedYear, typedMonth, typedDay] = parts.map((part) => part.replace(positions, ""));
+        const years = reach(typedYear, 4, 1, 9999);
+        const months = reach(typedMonth, 2, 1, 12);
+        const length =
+          typedMonth && typedMonth.length === 2
+            ? daysIn(Number(typedYear), Number(typedMonth))
+            : 31;
+        const days = reach(typedDay, 2, 1, length);
         if (months[0] > months[1] || days[0] > days[1]) return false;
         const first = years[0] * 10000 + months[0] * 100 + days[0];
         const last = years[1] * 10000 + months[1] * 100 + days[1];
@@ -168,7 +182,9 @@
   function build(written) {
     const { kind, definitions, blocks, flags, ...rest } = written;
     if (kind === "coordinate") return coordinate(rest);
-    if (kind === "partial-date") return partialDate(rest.resolution, rest.min, rest.max);
+    if (kind === "partial-date") {
+      return partialDate(rest.resolution, rest.min, rest.max, rest.letters || LETTERS);
+    }
     if (kind === "regex") return { mask: new RegExp(rest.mask, flags) };
     if (kind === "number") return { mask: Number, ...rest };
     if (kind === "dynamic") return { mask: rest.mask.map(build) };
@@ -202,19 +218,19 @@
 
   // A partial date as it is sent: open positions are left off, and so are the
   // parts nothing was typed into.
-  function bare(shown) {
+  function bare(shown, letters) {
     return shown
       .split("-")
-      .map((part) => part.replace(/[YMD]/g, ""))
+      .map((part) => part.replace(openPositions(letters), ""))
       .join("-")
       .replace(/-+$/, "");
   }
 
   // Whether the mask keeps what the input holds as it is.
-  function takes(options, value, partial) {
+  function takes(options, value, letters) {
     const tried = window.IMask.createMask(options);
     tried.resolve(value);
-    return (partial ? bare(tried.value) : tried.value) === value;
+    return (letters ? bare(tried.value, letters) : tried.value) === value;
   }
 
   // A change inside a partial date never alters a part the person did not
@@ -222,7 +238,7 @@
   // When the text outside the range an edit may touch is different from what
   // it was, as after a deletion that would move a digit into another part,
   // the mask goes back to the state and selection it held.
-  function hold(input, mask) {
+  function hold(input, mask, letters, signal) {
     let held = null;
     input.addEventListener("beforeinput", function (event) {
       const selection = [input.selectionStart, input.selectionEnd];
@@ -249,7 +265,7 @@
         start: start,
         end: end,
       };
-    });
+    }, { signal: signal });
     input.addEventListener("input", function () {
       const before = held;
       held = null;
@@ -262,18 +278,18 @@
       mask.masked.state = before.state;
       mask.updateControl();
       input.setSelectionRange(...before.selection);
-    });
+    }, { signal: signal });
     // The open positions are shown while the person is in the input, and the
     // caret waits at the first of them. Outside the input it holds the partial
     // date alone, so an empty one is empty.
     input.addEventListener("focus", function () {
       mask.updateOptions({ lazy: false });
-      const open = input.value.search(/[YMD]/);
-      if (open !== -1) mask.cursorPos = open;
-    });
+      const first = input.value.search(openPositions(letters));
+      if (first !== -1) mask.cursorPos = first;
+    }, { signal: signal });
     input.addEventListener("blur", function () {
       mask.updateOptions({ lazy: true });
-    });
+    }, { signal: signal });
     mask.updateOptions({ lazy: document.activeElement !== input });
   }
 
@@ -296,20 +312,22 @@
   function apply(input) {
     if (!window.IMask || masked.has(input) || waiting.has(input)) return;
     let mask;
-    let partial = false;
+    let letters = null;
+    const holding = new AbortController();
     try {
       const written = JSON.parse(input.dataset.imask);
       const options = build(written);
-      partial = written.kind === "partial-date";
+      const partial = written.kind === "partial-date";
+      if (partial) letters = written.letters || LETTERS;
       if (
         (partial || written.kind === "coordinate") &&
-        !takes(options, input.value, partial)
+        !takes(options, input.value, letters)
       ) {
         wait(input);
         return;
       }
       mask = window.IMask(input, options);
-      if (partial) hold(input, mask);
+      if (letters) hold(input, mask, letters, holding.signal);
     } catch (error) {
       // Options IMask refuses cost this input its mask and no other input.
       console.error(input, error);
@@ -318,35 +336,34 @@
     masked.set(input, mask);
     const form = input.form;
     if (form) {
-      form.addEventListener("formdata", function (event) {
+      const send = function (event) {
         if (input.form !== form || !input.name || input.matches(":disabled")) return;
         // A partial date is sent without the open positions it shows.
-        const value = partial ? bare(input.value) : entry(input, mask);
+        const value = letters ? bare(input.value, letters) : entry(input, mask);
         if (value !== undefined) event.formData.set(input.name, value);
-      });
+      };
+      form.addEventListener("formdata", send);
+      sending.set(input, { form: form, send: send });
     }
+    holds.set(input, holding);
     input.dispatchEvent(
       new CustomEvent(EVENT, { bubbles: true, detail: { mask: mask } }),
     );
   }
 
-  function scan(root) {
-    if (root.matches && root.matches(SELECTOR)) apply(root);
-    if (root.querySelectorAll) root.querySelectorAll(SELECTOR).forEach(apply);
+  // An input that leaves the page lets go of its mask and of the listener it
+  // put on its form. One put back is masked again.
+  function release(input) {
+    waiting.delete(input);
+    const held = sending.get(input);
+    if (held) held.form.removeEventListener("formdata", held.send);
+    sending.delete(input);
+    if (holds.has(input)) holds.get(input).abort();
+    holds.delete(input);
+    const mask = masked.get(input);
+    if (mask) mask.destroy();
+    masked.delete(input);
   }
 
-  function start() {
-    scan(document);
-    new MutationObserver(function (records) {
-      records.forEach(function (record) {
-        record.addedNodes.forEach(scan);
-      });
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
-  } else {
-    start();
-  }
+  window.mvpForms.whenAdded(SELECTOR, apply, release);
 })();

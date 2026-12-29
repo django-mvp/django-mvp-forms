@@ -1,7 +1,7 @@
 import pytest
 
-from mvp_forms.choices import Modifiers
-from mvp_forms.templatetags.daisyui import FieldInput
+from mvp_forms.drawing import FieldInput
+from mvp_forms.modifiers import Modifiers
 from tests.legibility.catalogue import Catalogue
 from tests.legibility.pairings import Ink
 from tests.legibility.reader import Reader

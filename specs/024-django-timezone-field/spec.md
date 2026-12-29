@@ -36,7 +36,7 @@ Delivered before this spec was written; described from the code in https://githu
 
 ### The widget
 
-- `TimeZoneSelect` (`mvp_forms/widgets.py`) subclasses `TomSelect` and overrides `optgroups` alone: it draws a shallow copy of itself whose choices are `choices_by_region()`. That returns the choices unchanged when any is already a group; otherwise it keeps an empty value (`None` or `""`) first and ungrouped, groups each value holding a slash under the part before the first slash, sorts the regions, and puts the values with no slash under `_("Other")`, last. Labels are never rewritten.
+- `TimeZoneSelect` (`mvp_forms/widgets/tomselect.py`) subclasses `TomSelect` and overrides `optgroups` alone: it draws a shallow copy of itself whose choices are `choices_by_region()`. That returns the choices unchanged when any is already a group; otherwise it keeps an empty value (`None` or `""`) first and ungrouped, groups each value holding a slash under the part before the first slash, sorts the regions, and puts the values with no slash under `_("Other")`, last. Labels are never rewritten.
 - It takes every setting `TomSelect` takes (`placeholder`, `clear_button`, `open_list`) and brings the same media, so the control is started, styled and sends its event as FS-019 describes. Every option is written into the page; no view or URL answers for them.
 - It adds no validation. django-timezone-field's `TimeZoneFormField` keeps its choices, cleans a name to a `zoneinfo.ZoneInfo` and refuses a name that is no timezone. The widget draws any single choice field whose values are IANA names, and for a model's `TimeZoneField` the developer names it in the model form's `Meta.widgets`.
 
@@ -70,7 +70,7 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 
 ## Code
 
-- `mvp_forms/widgets.py` (`TimeZoneSelect` with `optgroups` and `choices_by_region`)
+- `mvp_forms/widgets/tomselect.py` (`TimeZoneSelect` with `optgroups` and `choices_by_region`)
 - `pyproject.toml` (the `timezone` extra; `django-timezone-field` in the development dependencies; `DEP002`)
 - Tests: `tests/test_widgets.py` (`TestTimeZoneSelect`)
 - Demo: `demo/docs/third-party-support/django-timezone-field.md`; `demo/examples/third_party/timezone.py`

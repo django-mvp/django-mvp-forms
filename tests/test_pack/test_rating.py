@@ -13,7 +13,7 @@ from crispy_forms.layout import Column, Fieldset, Row
 from django.contrib.auth.models import Group
 from django.http import QueryDict
 
-from mvp_forms.choices import Choice, FormChoices, InvalidChoice
+from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice
 from tests.forms import (
     STAR_CHOICES,
     DevelopersRatingForm,

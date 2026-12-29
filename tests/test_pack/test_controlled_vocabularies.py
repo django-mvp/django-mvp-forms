@@ -117,8 +117,8 @@ class TestEachBox:
 
         failed = box(soup, "id_keywords_0")
         errors = failed.find(id="id_keywords_0_error")
-        assert errors.name == "ul"
-        assert [item.get_text(strip=True) for item in errors.find_all("li")] == [
+        assert errors.name == "div"
+        assert [item.get_text(strip=True) for item in errors.find_all("p")] == [
             "Choose a concept in Main rock."
         ]
         assert failed.has_attr("data-invalid")

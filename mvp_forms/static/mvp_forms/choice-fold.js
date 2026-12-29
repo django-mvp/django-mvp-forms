@@ -7,6 +7,13 @@
 (function () {
   "use strict";
 
+  // The start-up this script shares with the others, which the widget's media
+  // names before it.
+  if (!window.mvpForms) {
+    console.error("mvp-forms: load mvp_forms/controls.js before choice-fold.js.");
+    return;
+  }
+
   // A page may hold this script once for each form on it. Only the first acts.
   if (window.mvpFormsChoiceFold) return;
   window.mvpFormsChoiceFold = true;
@@ -42,12 +49,6 @@
     }
   }
 
-  function foldWithin(node) {
-    if (node.nodeType !== Node.ELEMENT_NODE) return;
-    if (node.matches(MORE)) fold(node);
-    node.querySelectorAll(MORE).forEach(fold);
-  }
-
   document.addEventListener("click", function (event) {
     const button = event.target.closest && event.target.closest(MORE);
     if (!button) return;
@@ -61,17 +62,5 @@
     if (shown.length) inputOf(shown[0]).focus();
   });
 
-  new MutationObserver(function (records) {
-    records.forEach(function (record) {
-      record.addedNodes.forEach(foldWithin);
-    });
-  }).observe(document.documentElement, { childList: true, subtree: true });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      foldWithin(document.body);
-    });
-  } else {
-    foldWithin(document.body);
-  }
+  window.mvpForms.whenAdded(MORE, fold);
 })();

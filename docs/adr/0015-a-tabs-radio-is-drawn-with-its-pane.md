@@ -1,6 +1,6 @@
 # ADR 0015 — A tab's radio is drawn with its pane, and the holder names the group
 
-**Status:** accepted
+**Status:** accepted; amended by [ADR 0082](0082-the-widget-scripts-share-one-start-up-and-the-templates-write-no-inline-style.md): the group name is built from the form's prefix and a count, not a random token
 
 ## Decision
 

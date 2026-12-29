@@ -1,6 +1,6 @@
 # ADR 0060 — An image input draws its thumbnail from its options, and brings one script
 
-**Status:** accepted
+**Status:** accepted; amended by [ADR 0082](0082-the-widget-scripts-share-one-start-up-and-the-templates-write-no-inline-style.md): the thumbnail is sized by the script from data attributes, not by an inline style
 
 ## Decision
 
@@ -12,7 +12,7 @@ attribute, as `height: calc(<height> * 1rem); aspect-ratio: calc(<aspect_ratio>)
 so the browser works the width out from the two and no class has to exist for a size. With no
 `aspect_ratio` the thumbnail is square and the whole image is shown inside it. With one, the image
 fills it. `mask` adds daisyUI's `mask` class and `mask-<name>` to the thumbnail, for any name. The
-mask classes daisyUI has are written out in `mvp_forms/widgets.py`, so a Tailwind build that scans
+mask classes daisyUI has are written out in `mvp_forms/widgets/image.py`, so a Tailwind build that scans
 the package finds them.
 
 `mvp_forms/image-input.js` is named in the widget's media. It acts once however often a page

@@ -5,7 +5,7 @@
 ## Decision
 
 The pack draws every widget through its own template tag, `{% daisyui_input field %}`, backed by
-the class `FieldInput` in `mvp_forms/templatetags/daisyui.py`. `FieldInput` works out the
+the class `FieldInput` in `mvp_forms/drawing.py`. `FieldInput` works out the
 attributes the pack adds and passes them to `BoundField.as_widget(attrs=...)`, which merges them
 over the widget's own for that one render. Nothing is written to `widget.attrs`.
 

@@ -4,7 +4,7 @@ import pytest
 from crispy_forms.bootstrap import PrependedText
 from django.http import QueryDict
 
-from mvp_forms.choices import Choice, FormChoices, InvalidChoice
+from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice
 from tests.forms import (
     DevelopersRangeForm,
     KeptRangesForm,

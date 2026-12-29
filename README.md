@@ -47,7 +47,7 @@ When two reasonable designs conflict, stock daisyUI markup wins over custom styl
 pip install django-mvp-forms
 ```
 
-The `timezone` extra adds [django-timezone-field](https://github.com/django-mvp/django-mvp-forms#django-timezone-field) at the release the package is tested against: `pip install "django-mvp-forms[timezone]"`. The `countries` extra adds django-countries, which `mvp_forms.countries` imports, at the release the package is tested against: `pip install "django-mvp-forms[countries]"`. The `tomselect` extra adds django-tomselect, which `mvp_forms.countries` imports for its autocomplete view: `pip install "django-mvp-forms[tomselect]"`.
+The `timezone` extra adds [django-timezone-field](https://github.com/django-mvp/django-mvp-forms#django-timezone-field) at the release the package is tested against: `pip install "django-mvp-forms[timezone]"`. The `countries` extra adds django-countries, which `mvp_forms.countries` imports, at the release the package is tested against: `pip install "django-mvp-forms[countries]"`. The `tomselect` extra adds django-tomselect, which `mvp_forms.countries` imports for its autocomplete view: `pip install "django-mvp-forms[tomselect]"`. Importing `mvp_forms.countries` without django-countries raises an `ImportError` that names the extra to install. There is no extra for django-pint or django-controlled-vocabularies, because no module of the package imports them: the pack draws what their fields and widgets already produce, and your project installs them as it would anyway.
 
 Then add it to `INSTALLED_APPS` alongside crispy-forms:
 
@@ -69,10 +69,16 @@ The host project supplies daisyUI itself. The pack's templates are markup and ne
 A host project with its own Tailwind build has to make that build produce the classes the pack writes. Tailwind only generates a class it finds in the files it scans, and the package ships `mvp_forms/tailwind/index.css`, a Tailwind source file that scans the installed `mvp_forms` package for them. `MvpFormsConfig.tailwind_css` names it. There are two ways to use it:
 
 - A project built with django-mvp names the package to django-mvp's `mvp_tailwind`, which finds the file through the app's `tailwind_css`.
-- Any other project imports the file from its own Tailwind entry stylesheet, with the path from that stylesheet to the installed package:
+- Any other project imports the file from its own Tailwind entry stylesheet, with the path from that stylesheet to the installed package. This command prints the path of the file in the environment it runs in:
+
+```bash
+python -c "import mvp_forms, pathlib; print(pathlib.Path(mvp_forms.__file__).parent / 'tailwind' / 'index.css')"
+```
+
+Write the path it prints, relative to the stylesheet, as the `@import`. For a virtualenv beside the stylesheet's folder, the output and the line look like this:
 
 ```css
-@import "../.venv/lib/python3.12/site-packages/mvp_forms/tailwind/index.css";
+@import "../.venv/lib/python3.13/site-packages/mvp_forms/tailwind/index.css";
 ```
 
 The file lists classes and defines no rules of its own, and it carries no daisyUI or theme: your build supplies both.
@@ -83,7 +89,7 @@ The test suite runs on Python 3.12, 3.13 and 3.14, Django 5.2, 6.0 and 6.1, djan
 
 ## Quickstart
 
-Select the pack in your settings. Both settings are needed: crispy-forms refuses a pack that is not allowed.
+Select the pack in your settings. `CRISPY_TEMPLATE_PACK` selects the pack. crispy-forms also checks `CRISPY_ALLOWED_TEMPLATE_PACKS` when a template names a pack, as in `{% crispy form "daisyui" %}`, so set both.
 
 ```python
 CRISPY_ALLOWED_TEMPLATE_PACKS = ["daisyui"]
@@ -128,7 +134,15 @@ Draw it in a template of a page that loads daisyUI:
 </html>
 ```
 
+If nothing is drawn, or crispy-forms raises a template error:
+
+- `CRISPY_TEMPLATE_PACK` is `"daisyui"`, in lower case. `manage.py check` warns when the setting is missing or is a case variant of that name.
+- `crispy_forms` and `mvp_forms` are both in `INSTALLED_APPS`.
+- The page loads daisyUI 5, from the CDN build or from a Tailwind build that scans the package, as described above.
+
 ## Public surface
+
+Each module of the package lists in `__all__` the names this README documents, and those names are what a project may rely on across releases. A name a module defines and does not list is internal: any release may change it or remove it. A name `mvp_forms.widgets` imported from one of its modules before this list was written, such as `Check`, can still be imported from there. Every tag and filter of the `daisyui` tag library other than `daisyui_field` and `daisyui_button` is internal, whichever tags the pack adds.
 
 ### Template pack `daisyui`
 
@@ -326,7 +340,7 @@ class SiteFilterForm(forms.Form):
 
 ```python
 from crispy_forms.layout import Layout
-from mvp_forms.choices import Choice
+from mvp_forms.modifiers import Choice
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 
 self.helper.layout = Layout(
@@ -713,7 +727,7 @@ A group can hold buttons as well as fields, so a select, a text input and a butt
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout
 from django import forms
-from mvp_forms.choices import FormChoices
+from mvp_forms.modifiers import FormChoices
 from mvp_forms.layout import Join, StrictButton
 
 
@@ -818,7 +832,7 @@ State a size, a colour and a variant once, in Python, and the pack adds daisyUI'
 ```python
 from crispy_forms.helper import FormHelper
 from django import forms
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 
 
 class SettingsForm(forms.Form):
@@ -849,7 +863,7 @@ For buttons, the same sizes and colours and these variants:
 
 - variant: `outline`, `dash`, `soft`, `ghost`, `link`
 
-The classes the names mean are written out in the tables of `Modifiers`, in `mvp_forms.choices`, one for sizes, one for colours and one for variants. The keyword is spelt `color`, as daisyUI spells it. The three are independent: changing one leaves the other two as they were. Every one is optional, and a form that states nothing is drawn exactly as it was before.
+The classes the names mean are written out in the tables of `Modifiers`, in `mvp_forms.modifiers`, one for sizes, one for colours and one for variants. The keyword is spelt `color`, as daisyUI spells it. The three are independent: changing one leaves the other two as they were. Every one is optional, and a form that states nothing is drawn exactly as it was before.
 
 - `fields` gives one field a `Choice` of its own, by the field's name. Each of size, colour and variant that the `Choice` states wins over the form's for that field, and each it leaves out, which is `INHERIT` and the default, falls back to the form's. A `Choice` also states a drawing, which the form has no statement of: see "Checkbox, toggle and switch" and "Rating and range" below. `None` is the pack's ordinary drawing, so `Choice(color=None)` undoes the form's colour for that field, as `notes` does above. `INHERIT` is the one value of the type `Inherit`.
 - Every input of a field takes the choices: each option of a radio or checkbox group, each select of a date, and the removal checkbox of a file field that holds a file, which takes the size and the colour.
@@ -869,7 +883,7 @@ In a layout, wrap the field in a `Choice`. It draws what it holds, with its choi
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Column, Layout, Row
 from django import forms
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 
 
 class SearchForm(forms.Form):
@@ -903,7 +917,7 @@ A `Submit`, `Reset`, `Button` or `StrictButton` takes the form's `size`, `button
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Reset, Submit
 from django import forms
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 from mvp_forms.layout import StrictButton
 
 
@@ -939,7 +953,7 @@ A boolean field, which is any field whose widget is a `CheckboxInput` or a subcl
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout
 from django import forms
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 
 
 class SettingsForm(forms.Form):
@@ -985,7 +999,7 @@ A field that holds one choice can be drawn as daisyUI's rating, with one star fo
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout
 from django import forms
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 
 STARS = [(count, f"{count} stars") for count in range(1, 6)]
 
@@ -1121,7 +1135,7 @@ class InterestsForm(forms.Form):
 - A disabled field's button still shows the folded choices, so a person can read them, and none can be chosen.
 - A form drawn again after a failed submission draws every choice the person had chosen on show.
 
-The widgets of the chip and the card name `mvp_forms/choice-fold.js` in their media, and the scale and the pills name no script. Render `{{ form.media }}` in the page template, or load `{% static 'mvp_forms/choice-fold.js' %}` yourself. `{% crispy form %}` writes the form's media inside the form, and `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write none. A project that uses no chip or card widget never loads the script.
+The widgets of the chip and the card name `mvp_forms/choice-fold.js` in their media, and the scale and the pills name no script. Render `{{ form.media }}` in the page template, or load `{% static 'mvp_forms/controls.js' %}` and then `{% static 'mvp_forms/choice-fold.js' %}` yourself. `{% crispy form %}` writes the form's media inside the form, and `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write none. A project that uses no chip or card widget never loads the script.
 
 #### Size and colour
 
@@ -1161,7 +1175,7 @@ A floating label is daisyUI's own: the label sits inside the field and takes the
 ```python
 from crispy_forms.helper import FormHelper
 from django import forms
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 
 
 class SignInForm(forms.Form):
@@ -1245,10 +1259,11 @@ The two templates are `daisyui/whole_uni_formset.html`, which `{% crispy formset
 
 #### A legend for each form, and forms that collapse
 
-How each form's panel is drawn is stated on the helper, with `StackedForms` from `mvp_forms.choices` as the `forms` of the helper's `FormChoices`:
+How each form's panel is drawn is stated on the helper, with `StackedForms` from `mvp_forms.formsets` as the `forms` of the helper's `FormChoices`:
 
 ```python
-from mvp_forms.choices import FormChoices, StackedForms
+from mvp_forms.formsets import StackedForms
+from mvp_forms.modifiers import FormChoices
 
 helper.daisyui = FormChoices(
     forms=StackedForms(legend="Line {{ number }}", collapsible=True)
@@ -1281,10 +1296,11 @@ What is drawn:
 - the table inside one panel, drawn as a `Fieldset` is, which carries Tailwind's `min-w-0` so the table can still scroll inside it
 - no table and no panel at all for a formset with no forms, though the management form is still drawn so the formset can be posted back
 
-Every form stays one row, so it is the whole table that takes a legend and collapses. State it with `TablePanel` from `mvp_forms.choices` as the `table` of the helper's `FormChoices`:
+Every form stays one row, so it is the whole table that takes a legend and collapses. State it with `TablePanel` from `mvp_forms.formsets` as the `table` of the helper's `FormChoices`:
 
 ```python
-from mvp_forms.choices import FormChoices, TablePanel
+from mvp_forms.formsets import TablePanel
+from mvp_forms.modifiers import FormChoices
 
 helper.daisyui = FormChoices(
     table=TablePanel(
@@ -1352,14 +1368,17 @@ Two tags carry the form's size to the buttons the pack draws inside a container.
 | `daisyui/display_form.html` | The form's media, its form-wide errors and then its fields, or the form's own `form_html` in their place when it has one, drawn through `{% daisyui_sized %}`, which writes the form's size on the close button of each `Modal` in it. | `form`, `form_show_errors`, `include_media` | `TEMPLATES` |
 | `daisyui/uni_form.html` | The form's media, its form-wide errors and each of its fields with no `<form>` element around them, which is what the `crispy` filter asks for when it is given a form. | `field_template`, `form`, `form_show_errors`, `include_media` | `TEMPLATES` |
 | `daisyui/errors.html` | The errors of the form as a whole in one alert under the helper's error title, and nothing for a form that has none. | `form`, `form_error_title` | `TEMPLATES` |
+| `daisyui/error_alert.html` | The alert that holds the errors of a whole form or formset, which `daisyui/errors.html` and `daisyui/errors_formset.html` include: each error in a paragraph under an optional title, and nothing when there are no errors. | `errors`, `title` | `TEMPLATES` |
 | `daisyui/inputs.html` | The helper's buttons and inputs, with the hidden inputs first and the rest in a row. | `inputs` | `TEMPLATES` |
 | `daisyui/field.html` | One field: the pack draws the field's widget and the frame puts it in place. | `field` | `TEMPLATES` |
 | `daisyui/frame.html` | The frame around a field's widget: a daisyUI fieldset holding the label, or the legend of a group, with the required marker, and then the field's body, and a hidden field is its input alone. | `drawn.group_description`, `drawn.is_floating`, `drawn.is_group`, `drawn.is_single_checkbox`, `drawn.label_text`, `drawn.show_labels`, `drawn.wrapper_class`, `field`, `label_class` | `TEMPLATES` |
 | `daisyui/field_body.html` | What sits inside the frame: the widget, which may be a single checkbox in its own label, have text attached, have buttons joined to it or sit in a floating label, then the field's help text and its errors, which `daisyui/field_messages.html` draws. | `buttons`, `drawn.appended`, `drawn.attached_class`, `drawn.attached_tag`, `drawn.has_attached_text`, `drawn.is_floating`, `drawn.is_joined`, `drawn.is_single_checkbox`, `drawn.join`, `drawn.prepended`, `drawn.render`, `drawn.show_labels`, `field`, `field_class`, `label_class` | `TEMPLATES` |
 | `daisyui/field_messages.html` | A field's help text, with the id that the input's description names, and its errors in one element with an id of its own, unless the form turns errors off. A joined group draws it once for each of its members. Inside a `ToolbarInline` the help text is left out. | `daisyui_toolbar_inline`, `field`, `form_show_errors` | `TEMPLATES` |
+| `daisyui/messages.html` | The help text, with the id that the input's description names, and the errors in one element with an id of its own, which `daisyui/field_messages.html` and the box of each vocabulary of a concepts field include. Inside a `ToolbarInline` the help text is left out. | `daisyui_toolbar_inline`, `errors`, `form_show_errors`, `help_text`, `id` | `TEMPLATES` |
 | `daisyui/required_marker.html` | The marker a required field's label and a required column's heading carry, and nothing for an optional field. | `field` | `TEMPLATES` |
 | `daisyui/multifield.html` | A field inside a `MultiField`, drawn as any field is: it reads nothing itself and passes `field` on to `daisyui/field.html`. | `field` | `TEMPLATES` |
 | `daisyui/layout/fieldset.html` | A `Fieldset`: a daisyUI fieldset drawn as a panel, with its legend, its description and its fields, and for a collapsible one the checkbox that opens and closes it. | `fields`, `fieldset`, `fieldset_id`, `fieldset_in_error`, `fieldset_open`, `legend` | `TEMPLATES` |
+| `daisyui/layout/error_mark.html` | The hidden text that tells assistive technology a container holds a field in error, which a fieldset, a tab and an accordion group include: a `<span>` with the id `id` and `-error`, which the container's `aria-describedby` names. | `id` | `TEMPLATES` |
 | `daisyui/layout/form_text.html` | A `FormText`, and the description of a `Fieldset`: the text in a `<div>` with its size, its colour and your classes. | `attrs`, `classes`, `css_id`, `text` | `TEMPLATES` |
 | `daisyui/layout/div.html` | A `Div`: a `<div>` holding its fields, or the pane of a tab when it is one. | `div`, `fields` | `TEMPLATES` |
 | `daisyui/layout/row.html` | A `Row`: a `<div>` that lays its fields out along a row. | `div`, `fields` | `TEMPLATES` |
@@ -1381,6 +1400,7 @@ Two tags carry the form's size to the buttons the pack draws inside a container.
 | `daisyui/layout/prepended_appended_text.html` | A `PrependedText`, `AppendedText` or `PrependedAppendedText`: a field with text before or after its input, in the field's frame. Deprecated with them. | `crispy_appended_text`, `crispy_prepended_text`, `field` | `TEMPLATES` |
 | `daisyui/layout/field_with_buttons.html` | A `FieldWithButtons`: a field's input joined to its buttons, in the field's frame. Deprecated with it. | `div`, `field` | `TEMPLATES` |
 | `daisyui/layout/join.html` | A `Join`: the visible members, the buttons and the text as the children of one element that carries `join`, the hidden members after it and the help text and errors of each member. A group of several fields is a fieldset with the group's label as its legend. A group of one field, `lone`, is drawn in that field's frame under a label for its input. | `form_show_labels`, `hidden`, `inputs`, `join`, `label_class`, `lone`, `members`, `required` | `TEMPLATES` |
+| `daisyui/layout/join_element.html` | The opening tag of the element that carries `join`, with its id, the classes you gave the group and its attributes, which `daisyui/layout/join.html` and `daisyui/field_body.html` include. The template that includes it writes the closing tag. | `join`, `join_class` | `TEMPLATES` |
 | `daisyui/layout/join_member.html` | One member of a `Join`: a field drawn as an input or a select of the join, or as its hidden input when it is hidden. | `field` | `TEMPLATES` |
 | `daisyui/layout/join_text.html` | The text of an `HTML` in a `Join`: an item of the join framed as an input, with the size, colour and variant an input of the group takes. | `classes`, `text` | `TEMPLATES` |
 | `daisyui/layout/inline_field.html` | An `InlineField`: a field with no visible label, named by an `aria-label`, in the field's frame. | `field` | `TEMPLATES` |
@@ -1401,9 +1421,11 @@ Two tags carry the form's size to the buttons the pack draws inside a container.
 | `mvp_forms/widgets/partial_date.html` | A partial date drawn by `PartialDateInput` or `PartialDateSelect`: one element that holds a year, a month and a day side by side, each a part of one field. | `widget` | `FORM_RENDERER` |
 | `mvp_forms/widgets/image.html` | An image field drawn by `ImageInput`: a thumbnail of the stored image, the file input or, with `show_input=False`, a button over the thumbnail that opens the file picker, the removal checkbox of an optional field, a revert button and a status line, each carrying the `data-image-input-` hook its script reads. | `widget` | `FORM_RENDERER` |
 | `mvp_forms/widgets/point.html` | A point drawn by `PointInput`: a latitude input and a longitude input, each inside its own daisyUI `input` frame that shows its name before it. | `widget` | `FORM_RENDERER` |
+| `mvp_forms/widgets/framed_parts.html` | The parts of a point or a range, each inside its own daisyUI `input` frame that shows its name before it, two to a row from `sm` up. `point.html` is this template alone, and `range.html` includes it when the range is neither joined nor drawn without a label. | `widget` | `FORM_RENDERER` |
 | `mvp_forms/widgets/range.html` | A range drawn by `RangeInput`, `DateRangeInput` or `DateTimeRangeInput`: two inputs, each inside its own daisyUI `input` frame that shows its end's name, the two frames joined when `joined` is set, or both inputs in one frame with the separator between them when `compact` is set. In a form with labels off, the field's label in the first frame. | `widget` | `FORM_RENDERER` |
 | `mvp_forms/widgets/scale.html` | A single choice drawn by `ScaleSelect`: one row of segments, one radio input for each choice, the words for the two ends under the row where they are given, and the choice that clears the field after it, where `widget` also holds `options`, the choices in the order they are drawn without the one that clears, and `clearing`. | `widget` | `FORM_RENDERER` |
 | `mvp_forms/widgets/pills.html` | A choice drawn by `PillSelect` or `PillSelectMultiple`: a wrapping row of toggles, one radio or checkbox input for each choice, where `widget` also holds `options` and `clearing`, which a single choice draws last. | `widget` | `FORM_RENDERER` |
+| `mvp_forms/widgets/choice_input.html` | One input of a scale, pill, chip or card widget, which each of those templates includes for every choice: the radio or checkbox with the name, value and attributes of `option`, marked `data-choice-folded` when `folded` is set. | `folded`, `option` | `FORM_RENDERER` |
 | `mvp_forms/widgets/chips.html` | A choice drawn by `ChipSelect` or `ChipSelectMultiple`: a wrapping row of large toggles, every choice in the one row with the folded ones marked `data-choice-folded`, a hidden button that shows them, and the choice that clears a single choice after the row, where `widget` also holds `shown`, `folded`, `fold_label` and `clearing`. | `widget` | `FORM_RENDERER` |
 | `mvp_forms/widgets/cards.html` | A choice drawn by `CardSelect` or `CardSelectMultiple`: a grid of cards with the folded cards marked and the hidden button of `chips.html` drawn as a card-shaped tile, one to three cards across on a wide screen by `columns`, and the choice that clears a single choice after the grid, where `widget` also holds `shown`, `folded`, `fold_label`, `columns`, `mark`, `choice_class` and `clearing`. | `widget` | `FORM_RENDERER` |
 | `mvp_forms/widgets/card_option.html` | One card drawn by `cards.html`: a label holding the icon tile where an icon is given, the short line, the choice's label and the description where given, and the input as the card's mark, at the start with the icon moved to the end, or at the end, by `widget.mark`, the label drawn on the page's base background with a base-300 edge, drawn faded when its input is disabled, and taking the classes of `widget.choice_class` for the edge and tint of a chosen card. | `option`, `widget` | `FORM_RENDERER` |
@@ -1477,7 +1499,7 @@ from django import forms
 from django_tomselect.app_settings import PluginClearButton, TomSelectConfig
 from django_tomselect.forms import TomSelectChoiceField
 
-from mvp_forms.choices import FormChoices
+from mvp_forms.modifiers import FormChoices
 
 
 class TripForm(forms.Form):
@@ -1795,7 +1817,7 @@ The widget's media names these files, in this order:
 - The script is a file and the widget writes no inline script and no inline handler. A page whose Content Security Policy allows scripts from its own origin, and forbids inline script, starts every control.
 - A project that uses none of these widgets never loads any of these files. The pack's own templates still need no script.
 
-A page that renders the script and not Tom Select, by loading `{% static 'mvp_forms/tomselect.js' %}` alone, draws every select as a stock select. Nothing is started, no error is raised in the browser, and the form submits.
+A page that renders the script and not Tom Select, by loading `{% static 'mvp_forms/controls.js' %}` and `{% static 'mvp_forms/tomselect.js' %}` alone, draws every select as a stock select. Nothing is started, no error is raised in the browser, and the form submits.
 
 #### What the script does
 
@@ -2096,7 +2118,7 @@ Two things have to be on a page that draws a masked field: IMask, and the form's
 ```
 
 - `{% crispy form %}` writes the form's media inside the form, so the page template writes only IMask. A page with several forms drawn this way holds the script once for each of them, and the script acts once however often it is included.
-- `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write no media. Render `{{ form.media }}` in the page template, or load `{% static 'mvp_forms/imask.js' %}` yourself.
+- `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write no media. Render `{{ form.media }}` in the page template, or load `{% static 'mvp_forms/controls.js' %}` and then `{% static 'mvp_forms/imask.js' %}` yourself. A script loaded without `controls.js` before it logs one error in the browser's console and does nothing.
 - The script waits for the document to finish loading before it looks for IMask, so it may be written before or after IMask, as long as IMask is loaded by the time the document has finished loading. An IMask loaded later than that, with `async` for example, is not found for the inputs already on the page. A project that bundles IMask exposes it as `window.IMask`, the name IMask publishes, and the widgets work as they do with the copy from a CDN.
 - The script is a file and the widgets write no inline script and no inline handler. A page whose Content Security Policy allows scripts from its own origin and from the origin serving IMask, and forbids inline script, masks every field.
 - A project that uses none of these widgets never loads the script. The pack's own templates still need no script.
@@ -2136,7 +2158,7 @@ class BookingForm(forms.Form):
 
 A mapping for `placeholder_char` may name `0`, `a`, `*` and any definition you state. For one of IMask's three own definitions the script reads the expression from IMask, so the package holds no copy of it.
 
-A value that cannot be right raises `ValueError` when the form class is defined, and its message names the option: an empty or non-text pattern, a definition that is not one character and text, a placeholder or display character that is not one character, a block that is not one of the three classes, and an `overwrite` or `eager` that is not one of the values above. An option the widget does not have is Python's own `TypeError`.
+A value that cannot be right raises `ValueError` when the form class is defined, and its message names the option: an empty or non-text pattern, a definition that is not one character and text, a placeholder or display character that is not one character, a block that is not one of the three classes, a `lazy` that is not `True` or `False`, an `overwrite` or `eager` that is not one of the values above, a `RangeBlock` `autofix` that is not `True`, `False` or `"pad"`, and a `PatternBlock` `repeat` that is not a whole number of at least one. An option the widget does not have is Python's own `TypeError`.
 
 Your own `attrs` are kept. A pattern holding a quote or an angle bracket is escaped as any attribute value is.
 
@@ -2223,7 +2245,7 @@ class InvoiceForm(forms.Form):
 | `max_value` | `max` | The largest value, of the same kinds |
 | `autofix` | `autofix` | `True` corrects a value outside the bounds to the nearest one |
 
-A value that cannot be right raises `ValueError` when the form class is defined, and its message names the option: a negative `scale`, a `thousands_separator` or `radix` that is more than one character, a `thousands_separator` that is the decimal mark (a comma when you state no `radix`, so `NumberMaskInput(thousands_separator=",")` is refused until you state `radix="."`), a `map_to_radix` that is not a list of single characters, a `min_value` or `max_value` that is not a finite number, and a `min_value` above the `max_value`.
+A value that cannot be right raises `ValueError` when the form class is defined, and its message names the option: a `scale` that is negative, not a whole number or a boolean, an `autofix` that is not `True`, `False` or `"pad"`, a `pad_fractional_zeros` or `normalize_zeros` that is not `True` or `False`, a `thousands_separator` or `radix` that is more than one character, a `thousands_separator` that is the decimal mark (a comma when you state no `radix`, so `NumberMaskInput(thousands_separator=",")` is refused until you state `radix="."`), a `map_to_radix` that is not a list of single characters, a `min_value` or `max_value` that is not a finite number, and a `min_value` above the `max_value`.
 
 The input is a text input, since IMask masks no other type, and it asks a touch device for a decimal keypad, or a numeric one when `scale=0`. An `inputmode` in your `attrs` replaces that.
 
@@ -2744,9 +2766,9 @@ class ProfileForm(forms.ModelForm):
 | `horizontal` | `True` or `False` | `True` sets the thumbnail beside the input where there is room, and the input under it where there is not. With `False` the thumbnail is always above. |
 | `align` | `"top"`, `"middle"` or `"bottom"` | Where the input and its controls sit beside a horizontal thumbnail. |
 
-`height` and `aspect_ratio` are written into the thumbnail's own `style` attribute, as `height: calc(<height> * 1rem); aspect-ratio: calc(<aspect_ratio>)`, and the browser works out the width from the two. No class has to exist in your stylesheet for any size or shape.
+`height` and `aspect_ratio` are written on the thumbnail as `data-height` and `data-ratio`, and `mvp_forms/image-input.js` sets `height: calc(<height> * 1rem)` and `aspect-ratio: calc(<aspect_ratio>)` on it when the page loads, so the page holds no `style` attribute that a strict Content Security Policy blocks. The browser works out the width from the two. No class has to exist in your stylesheet for any size or shape. Until the script has run, and always on a page without it, the thumbnail has no set size.
 
-The mask classes daisyUI has today are written out in `mvp_forms/widgets.py`, so a Tailwind build that imports the package's source file, as [Installation](#installation) describes, finds them. A name daisyUI adds later is drawn the same way, and works once your stylesheet has its class.
+The mask classes daisyUI has today are written out in `mvp_forms/widgets/image.py`, so a Tailwind build that imports the package's source file, as [Installation](#installation) describes, finds them. A name daisyUI adds later is drawn the same way, and works once your stylesheet has its class.
 
 #### What the person sees
 
@@ -2759,7 +2781,7 @@ The mask classes daisyUI has today are written out in `mvp_forms/widgets.py`, so
 
 #### What the script does
 
-`mvp_forms/image-input.js` comes with the form's media, needs nothing else on the page and acts once however often the page includes it. It listens on the document, so an image input added later, by a formset or by htmx, is covered with nothing to call. Without it the stored image, the file input and the removal checkbox all work, and only the preview, the revert button, the status line and the thumbnail as a picker are missing.
+`mvp_forms/image-input.js` comes with the form's media, with `mvp_forms/controls.js` before it, needs nothing else on the page and acts once however often the page includes it. It listens on the document, so an image input added later, by a formset or by htmx, is covered with nothing to call. Without it the stored image, the file input and the removal checkbox all work, and only the preview, the revert button, the status line and the thumbnail as a picker are missing.
 
 ### Characters left
 
@@ -2818,7 +2840,7 @@ The line is hidden from assistive technology, and a separate polite status messa
 
 `mvp_forms/characters-left.js` comes with the form's media, needs nothing else on the page and acts once however often the page includes it. It listens on the document, so a field added later, by a formset, a modal or htmx, is covered with nothing to call. A form that uses none of the widgets names no script. Without the script the field has its `maxlength`, the `data-` attributes and nothing else, so it still stops at its limit.
 
-`{% crispy form %}` writes the form's media inside the form. `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write none, so render `{{ form.media }}` in the page template or load `{% static 'mvp_forms/characters-left.js' %}` yourself.
+`{% crispy form %}` writes the form's media inside the form. `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write none, so render `{{ form.media }}` in the page template or load `{% static 'mvp_forms/controls.js' %}` and then `{% static 'mvp_forms/characters-left.js' %}` yourself.
 
 #### What is not supported
 

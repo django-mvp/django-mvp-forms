@@ -18,7 +18,8 @@ The legend is a template. It can use `number`, the form's place in the
 formset counting from one, and `form`, the form itself.
 
 ```python
-from mvp_forms.choices import FormChoices, StackedForms
+from mvp_forms.formsets import StackedForms
+from mvp_forms.modifiers import FormChoices
 
 helper.daisyui = FormChoices(forms=StackedForms(legend="Team member"))
 ```

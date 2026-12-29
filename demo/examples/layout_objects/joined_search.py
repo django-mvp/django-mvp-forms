@@ -4,8 +4,8 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout
 from django import forms
 
-from mvp_forms.choices import FormChoices
 from mvp_forms.layout import Join, StrictButton
+from mvp_forms.modifiers import FormChoices
 
 SCOPES = [("all", "Everything"), ("people", "People"), ("places", "Places")]
 

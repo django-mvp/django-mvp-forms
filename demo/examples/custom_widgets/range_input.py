@@ -6,7 +6,7 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Submit
 from django import forms
 
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 from mvp_forms.widgets import DateRangeInput, DateTimeRangeInput, RangeInput
 
 

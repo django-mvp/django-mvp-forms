@@ -4,7 +4,7 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Submit
 from django import forms
 
-from mvp_forms.choices import Choice
+from mvp_forms.modifiers import Choice
 
 
 class NameForm(forms.Form):

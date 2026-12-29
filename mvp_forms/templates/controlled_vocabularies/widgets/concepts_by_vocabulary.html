@@ -7,12 +7,7 @@
     <div data-vocabulary="{{ box.uri }}" class="fieldset"{% if box.errors %} data-invalid{% endif %}>
       <label for="{{ box.id }}" class="fieldset-legend">{{ box.label }}</label>
       {{ box.html }}
-      {% if box.help_text %}<p id="{{ box.id }}_helptext" class="label text-base-content text-wrap">{{ box.help_text }}</p>{% endif %}
-      {% if box.errors %}
-        <ul id="{{ box.id }}_error">
-          {% for error in box.errors %}<li>{{ error }}</li>{% endfor %}
-        </ul>
-      {% endif %}
+      {% include "daisyui/messages.html" with help_text=box.help_text errors=box.errors id=box.id %}
     </div>
   {% endfor %}
 </div>

@@ -8,7 +8,7 @@ A size, a colour and a variant are written with daisyUI's names: `xs` to `xl`, t
 colours, `ghost` for inputs, and `outline`, `dash`, `soft`, `ghost` and `link` for buttons. The
 keyword for a colour is `color`, as daisyUI and CSS spell it.
 
-`Modifiers` in `mvp_forms/choices.py` holds the class each name means for each kind of input and
+`Modifiers` in `mvp_forms/modifiers.py` holds the class each name means for each kind of input and
 for buttons. Every class is written out as a literal string. None is built from a prefix and a
 name.
 

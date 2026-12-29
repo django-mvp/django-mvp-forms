@@ -1,8 +1,10 @@
 {% load i18n %}
 {% comment %}
   A button and the popover panel it opens. The panel stays inside the form, so
-  its fields submit with the rest. Only the anchor name is per instance, so it
-  is the only inline style.
+  its fields submit with the rest. It is anchored to its button without a style
+  of its own: a popover opened by popovertarget has its invoker as an implicit
+  anchor, and toolbar-dropdown.css places the panel against it. The template
+  writes no inline style, so a policy that blocks them leaves it as it is.
 
   With a value chosen the button carries toolbar-dropdown-chosen, which the
   pack never styles, so a project can style a set filter its own way.
@@ -19,7 +21,6 @@
           id="{{ id }}-button"
           popovertarget="{{ id }}"
           class="btn {{ size }} gap-2 font-normal whitespace-nowrap flex-nowrap{% if invalid %} btn-error btn-outline{% elif chosen %} btn-active toolbar-dropdown-chosen{% endif %}"
-          style="anchor-name: --{{ id }}"
           {% if invalid %}aria-invalid="true"{% endif %}>
     <span>{{ label }}</span>
     {% if invalid %}
@@ -43,7 +44,6 @@
        role="group"
        aria-label="{{ label }}"
        class="mvp-toolbar-dropdown-panel{% if align == 'end' %} mvp-toolbar-dropdown-end{% endif %} fixed m-0 flex-col overflow-visible open:flex bg-base-100 text-base-content shadow-xl border border-base-300 p-0"
-       style="position-anchor: --{{ id }}"
        {% if apply_on_change %}onchange="var t=event.target;if(t.type!=='radio'&&!(t.tagName==='SELECT'&&!t.multiple))return;this.dataset.sent='1';this.hidePopover();var f=this.closest('form');if(f)f.requestSubmit();"
        {% endif %}onbeforetoggle="var f=this.closest('form');if(!f)return;var n=Array.from(this.querySelectorAll('[name]'),function(e){return e.name;});var d=new URLSearchParams(Array.from(new FormData(f)).filter(function(e){return n.includes(e[0]);})).toString();if(event.newState==='open'){this.dataset.sent='';this.mvpOpened=d;}else{var o=this.mvpOpened;this.mvpOpened=undefined;if(o!==undefined&&!this.dataset.sent&&d!==o){f.requestSubmit();}}">
     <span class="hidden max-sm:block mx-auto mt-2 h-1.5 w-10 rounded-[999px] bg-base-300 flex-none" aria-hidden="true"></span>
@@ -56,12 +56,12 @@
     <div class="mvp-toolbar-dropdown-foot flex items-center justify-between gap-2 px-4 py-3 border-t border-base-300">
       <button type="button"
               class="btn btn-ghost btn-sm max-sm:min-h-11 max-sm:px-5"
-              onpointerdown="if(event.button===0){event.preventDefault();this.click();}"
-              onclick="if(event.isTrusted&&event.detail)return;var p=this.closest('[popover]');p.dataset.sent='1';p.querySelectorAll('[name]').forEach(function(e){if(/^(hidden|submit|button)$/.test(e.type))return;if(e.tomselect){e.tomselect.clear(true);}else if(/^(checkbox|radio)$/.test(e.type)){e.checked=false;}else if(e.tagName==='SELECT'){e.selectedIndex=-1;}else{e.value='';}});if(this.form)this.form.requestSubmit();">{% translate "Clear" %}</button>
+              onpointerdown="if(event.button===0){event.preventDefault();this.click();this.dataset.pressed='1';}"
+              onclick="var u=this.dataset.pressed;delete this.dataset.pressed;if(event.isTrusted&&u&&event.detail)return;var p=this.closest('[popover]');p.dataset.sent='1';p.querySelectorAll('[name]').forEach(function(e){if(/^(hidden|submit|button)$/.test(e.type))return;if(e.tomselect){e.tomselect.clear(true);}else if(/^(checkbox|radio)$/.test(e.type)){e.checked=false;}else if(e.tagName==='SELECT'){e.selectedIndex=-1;}else{e.value='';}});if(this.form)this.form.requestSubmit();">{% translate "Clear" %}</button>
       <button type="submit"
               class="btn btn-primary btn-sm max-sm:min-h-11 max-sm:px-5"
-              onpointerdown="if(event.button===0){event.preventDefault();this.click();}"
-              onclick="if(event.isTrusted&&event.detail){event.preventDefault();return;}this.closest('[popover]').dataset.sent='1';">{% translate "Apply" %}</button>
+              onpointerdown="if(event.button===0){event.preventDefault();this.click();this.dataset.pressed='1';}"
+              onclick="var u=this.dataset.pressed;delete this.dataset.pressed;if(event.isTrusted&&u&&event.detail){event.preventDefault();return;}this.closest('[popover]').dataset.sent='1';">{% translate "Apply" %}</button>
     </div>
   </div>
 </div>

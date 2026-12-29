@@ -1,5 +1,5 @@
 {% load daisyui %}{% if field_class %}<div class="{{ field_class }}">{% endif %}
-{% if drawn.is_joined %}{% with join_class=drawn.join.css_class|daisyui_classes %}<div{% if drawn.join.css_id %} id="{{ drawn.join.css_id }}"{% endif %} class="join w-full{% if join_class %} {{ join_class }}{% endif %}"{{ drawn.join.flat_attrs }}>{% endwith %}{% endif %}
+{% if drawn.is_joined %}{% with join=drawn.join join_class=drawn.join.css_class|daisyui_classes %}{% include "daisyui/layout/join_element.html" %}{% endwith %}{% endif %}
 {% if drawn.is_single_checkbox and field.label and drawn.show_labels %}
   <label{% if field.id_for_label %} for="{{ field.id_for_label }}"{% endif %} class="label text-base-content text-wrap{% if label_class %} {{ label_class }}{% endif %}">
     {{ drawn.render }}{{ field.label }}{% include "daisyui/required_marker.html" %}
@@ -12,11 +12,11 @@
   </{{ drawn.attached_tag }}>
 {% elif drawn.is_floating %}
   <label{% if field.id_for_label %} for="{{ field.id_for_label }}"{% endif %} class="floating-label">
-    <span>{{ field.label }}{% include "daisyui/required_marker.html" %}</span>
+    <span{% if label_class %} class="{{ label_class }}"{% endif %}>{{ field.label }}{% include "daisyui/required_marker.html" %}</span>
     {{ drawn.render }}
   </label>
 {% else %}
   {{ drawn.render }}
 {% endif %}
 {% if drawn.is_joined %}{{ buttons }}</div>{% endif %}
-{% if field_class %}</div>{% endif %}{% include "daisyui/field_messages.html" %}
+{% include "daisyui/field_messages.html" %}{% if field_class %}</div>{% endif %}

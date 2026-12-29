@@ -54,10 +54,10 @@ Delivered before this spec was written; described from the code in https://githu
 
 ### The widget
 
-- `ImageInput(attrs=None, *, aspect_ratio=None, show_input=True, show_file_name=False, horizontal=False, align="middle", height=6, mask=None)` (`mvp_forms/widgets.py`) subclasses `ClearableFileInput`, with `template_name = "mvp_forms/widgets/image.html"`, `clear_checkbox_label` "Remove image" and `initial_text` "Current image". The pack does not draw every `ImageField` with it: it is chosen by name, and a `FileField` keeps the clearable file input (FS-002 US-6). Every option is keyword-only and checked when the widget is made: `aspect_ratio` and `height` a number above zero, `show_input`, `show_file_name` and `horizontal` `True` or `False`, `align` one of `"top"`, `"middle"` and `"bottom"`, `mask` text (ADR 0060).
-- The thumbnail is daisyUI's `avatar` with `avatar-placeholder`. Its height and shape are written into its own `style` attribute as `height: calc(<height> * 1rem); aspect-ratio: calc(<aspect_ratio>)`, with no width, and the ratio is written with a point under any language. A host project whose Content-Security-Policy forbids inline style attributes loses the thumbnail's size and shape (https://github.com/django-mvp/django-mvp-forms/issues/339).
-- The mask classes daisyUI has are written out in `mvp_forms/widgets.py`, so a Tailwind build that imports the package's source file finds them (FS-001 US-7). A mask name daisyUI adds later is drawn the same way and works once the project's stylesheet has its class.
-- The pack draws the widget through its file-input path: the file input carries `file-input` and its modifiers, and `FieldInput.file_context` adds the removal checkbox's classes and the label as plain text to the widget's context. The thumbnail's border, layout and the band shown over a picker are Tailwind utilities named in the class test.
+- `ImageInput(attrs=None, *, aspect_ratio=None, show_input=True, show_file_name=False, horizontal=False, align="middle", height=6, mask=None)` (`mvp_forms/widgets/image.py`) subclasses `ClearableFileInput`, with `template_name = "mvp_forms/widgets/image.html"`, `clear_checkbox_label` "Remove image" and `initial_text` "Current image". The pack does not draw every `ImageField` with it: it is chosen by name, and a `FileField` keeps the clearable file input (FS-002 US-6). Every option is keyword-only and checked when the widget is made: `aspect_ratio` and `height` a number above zero, `show_input`, `show_file_name` and `horizontal` `True` or `False`, `align` one of `"top"`, `"middle"` and `"bottom"`, `mask` text (ADR 0060).
+- The thumbnail is daisyUI's `avatar` with `avatar-placeholder`. Its height and ratio are written as `data-height` and `data-ratio`, with a point under any language, and `image-input.js` sets `height: calc(<height> * 1rem)` and `aspect-ratio: calc(<aspect_ratio>)` on it when the page loads, with no width. The page holds no `style` attribute, so a Content-Security-Policy that forbids inline styles leaves the size and shape as they are; until the script has run, and on a page without it, the thumbnail has no set size.
+- The mask classes daisyUI has are written out in `mvp_forms/widgets/image.py`, so a Tailwind build that imports the package's source file finds them (FS-001 US-7). A mask name daisyUI adds later is drawn the same way and works once the project's stylesheet has its class.
+- The pack draws the widget through its file-input path: the file input carries `file-input` and its modifiers, and `FieldInput.add_file_context` adds the removal checkbox's classes and the label as plain text to the widget's context. The thumbnail's border, layout and the band shown over a picker are Tailwind utilities named in the class test.
 - Every word it draws ("Remove image", "Current image", "No image", "Add image", "Change image", "Image not found", "No preview", "Revert changes", the saving and unreadable messages, and the picker's name) is in the package's catalogue (FS-001 US-10).
 
 ### The script
@@ -74,7 +74,7 @@ Delivered before this spec was written; described from the code in https://githu
 Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 
 - **The widget is chosen by name**, because a preview needs a script, and a script reaches the page only through a widget's media.
-- **The thumbnail is daisyUI's `avatar`**, sized by an inline style from its options, so no class has to exist for any size or shape, and no width is written that could disagree with the ratio.
+- **The thumbnail is daisyUI's `avatar`**, sized by the script from its options, so no class has to exist for any size or shape, and no width is written that could disagree with the ratio.
 - **The script never lets a chosen file and a ticked removal checkbox stand together**, because Django refuses the form.
 - **Without the script, everything but the preview works.**
 
@@ -85,8 +85,8 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 
 ## Code
 
-- `mvp_forms/widgets.py` (`ImageInput`), `mvp_forms/templates/mvp_forms/widgets/image.html`, `mvp_forms/static/mvp_forms/image-input.js`
-- `mvp_forms/templatetags/daisyui.py` (`FieldInput.file_context`)
+- `mvp_forms/widgets/image.py` (`ImageInput`), `mvp_forms/templates/mvp_forms/widgets/image.html`, `mvp_forms/static/mvp_forms/image-input.js`
+- `mvp_forms/drawing.py` (`FieldInput.add_file_context`)
 - Tests: `tests/test_widgets.py` (`TestImageInput`), `tests/test_pack/test_file_inputs.py` (`TestImageInput`), `tests/test_image_input_e2e.py` (`TestChoosingAFile`, `TestRemovingTheStoredImage`, `TestAStoredFileThatIsGone`, `TestTheThumbnailAsThePicker`, `TestThePage`)
 - Demo: `demo/docs/custom-widgets/image-input.md`, `demo/examples/custom_widgets/image_input.py`
 - README: "Image input"

@@ -11,7 +11,7 @@ from crispy_forms.layout import Button, Reset, Submit
 from django import forms
 from django.template import Context, Template
 
-from mvp_forms.choices import Choice, FormChoices, Modifiers
+from mvp_forms.modifiers import Choice, FormChoices, Modifiers
 from tests.forms import (
     STAR_CHOICES,
     ButtonedForm,

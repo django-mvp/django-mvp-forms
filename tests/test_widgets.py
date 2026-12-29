@@ -22,6 +22,7 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy
 from timezone_field import TimeZoneFormField
 
+from mvp_forms import widgets
 from mvp_forms.fields import LatitudeField, LongitudeField, PartialDateField, PointField
 from mvp_forms.widgets import (
     CardSelect,
@@ -189,6 +190,8 @@ class TestPatternMaskInput:
                 "placeholder_char",
                 id="mapping to two characters",
             ),
+            pytest.param({"lazy": "no"}, "lazy", id="lazy as text"),
+            pytest.param({"lazy": 0}, "lazy", id="lazy as a number"),
             pytest.param({"display_char": "ab"}, "display_char", id="display two"),
             pytest.param({"display_char": ""}, "display_char", id="display none"),
             pytest.param(
@@ -280,6 +283,17 @@ class TestRangeBlock:
         with pytest.raises(ValueError, match="max_length"):
             RangeBlock(1, 31, max_length="2")
 
+    @pytest.mark.parametrize("autofix", [3, "yes", "Pad"])
+    def test_an_autofix_that_is_not_true_false_or_pad_is_refused_naming_it(
+        self, autofix
+    ):
+        with pytest.raises(ValueError, match="autofix"):
+            RangeBlock(1, 5, autofix=autofix)
+
+    @pytest.mark.parametrize("autofix", [True, False, "pad"])
+    def test_an_autofix_imask_documents_is_written(self, autofix):
+        assert RangeBlock(1, 5, autofix=autofix).options["autofix"] == autofix
+
 
 class TestEnumBlock:
     @pytest.mark.parametrize(
@@ -310,6 +324,13 @@ class TestPatternBlock:
     def test_a_placeholder_character_of_two_characters_is_refused_naming_it(self):
         with pytest.raises(ValueError, match="placeholder_char"):
             PatternBlock("aa", placeholder_char="aa")
+
+    @pytest.mark.parametrize("repeat", [-1, 0, "x", 1.5, True])
+    def test_a_repeat_that_is_not_a_whole_number_of_at_least_one_is_refused(
+        self, repeat
+    ):
+        with pytest.raises(ValueError, match="repeat"):
+            PatternBlock("0", repeat=repeat)
 
 
 class TestRegexMaskInput:
@@ -442,6 +463,13 @@ class TestNumberMaskInput:
             pytest.param({"scale": -1}, "scale", id="negative scale"),
             pytest.param({"scale": "2"}, "scale", id="scale not a number"),
             pytest.param({"scale": 1.5}, "scale", id="scale not whole"),
+            pytest.param({"scale": True}, "scale", id="scale a boolean"),
+            pytest.param({"autofix": "yes"}, "autofix", id="autofix as text"),
+            pytest.param({"autofix": 1}, "autofix", id="autofix as a number"),
+            pytest.param(
+                {"pad_fractional_zeros": "x"}, "pad_fractional_zeros", id="pad"
+            ),
+            pytest.param({"normalize_zeros": "x"}, "normalize_zeros", id="normalise"),
             pytest.param(
                 {"thousands_separator": "  "}, "thousands_separator", id="two spaces"
             ),
@@ -602,10 +630,22 @@ class TestWhatTheNumberFieldReceives:
 
         assert widget.value_from_datadict({"n": 5}, {}, "n") == 5
 
-    def test_a_full_stop_typed_where_the_separator_is_a_full_stop_is_dropped(self):
+    @pytest.mark.parametrize(
+        ("typed", "received"),
+        [
+            ("1.234,5", "1234.5"),
+            ("1.234.567", "1234567"),
+            ("1234,5", "1234.5"),
+            ("-1.234", "-1234"),
+            ("1234.5", "1234.5"),
+            ("12.5", "12.5"),
+            ("1.23,4", "1.23,4"),
+        ],
+    )
+    def test_a_separator_is_dropped_only_where_it_groups_digits(self, typed, received):
         widget = NumberMaskInput(thousands_separator=".", radix=",")
 
-        assert widget.value_from_datadict({"n": "1234.56"}, {}, "n") == "123456"
+        assert widget.value_from_datadict({"n": typed}, {}, "n") == received
 
 
 class TestHowTheNumberFieldIsDrawn:
@@ -819,6 +859,22 @@ class TestPartialDateMaskInput:
         soup = BeautifulSoup(str(Form()["born"]), "html.parser")
 
         assert soup.input["placeholder"] == shape
+
+    def test_a_language_with_other_letters_has_them_shown_as_the_placeholder(
+        self, monkeypatch
+    ):
+        monkeypatch.setitem(widgets.SHAPES, "day", "AAAA-MM-JJ")
+
+        class Form(forms.Form):
+            born = PartialDateField(widget=PartialDateMaskInput())
+
+        soup = BeautifulSoup(str(Form()["born"]), "html.parser")
+
+        assert soup.input["placeholder"] == "AAAA-MM-JJ"
+        assert json.loads(soup.input["data-imask"])["letters"] == ["A", "M", "J"]
+
+    def test_it_writes_no_letters_while_the_shape_is_spelled_with_y_m_and_d(self):
+        assert "letters" not in written(PartialDateMaskInput())
 
     def test_a_field_that_is_not_a_partial_date_field_shows_a_full_date_placeholder(
         self,
@@ -1520,6 +1576,7 @@ FRUIT = [("a", "Apple"), ("b", "Banana"), ("c", "Cherry")]
 # the package's.
 TOM_SELECT_JS = [
     "mvp_forms/vendor/tom-select/tom-select.complete.min.js",
+    "mvp_forms/controls.js",
     "mvp_forms/tomselect.js",
 ]
 TOM_SELECT_CSS = {
@@ -2539,7 +2596,10 @@ class TestImageInput:
         assert group.find("input", attrs={"type": "checkbox"}) is None
 
     def test_its_media_names_its_script(self):
-        assert ImageInput().media._js == ["mvp_forms/image-input.js"]
+        assert ImageInput().media._js == [
+            "mvp_forms/controls.js",
+            "mvp_forms/image-input.js",
+        ]
 
     def test_the_file_name_is_not_shown_unless_asked_for(self):
         group = image_input_of(ImageInput(), StoredImage("people/ada.jpg"))
@@ -2589,16 +2649,17 @@ class TestImageInput:
             attrs={"data-image-input-frame": True}
         )
 
-        assert "height: calc(6 * 1rem)" in frame["style"]
-        assert "aspect-ratio: calc(1)" in frame["style"]
+        assert frame["data-height"] == "6"
+        assert frame["data-ratio"] == "1"
+        assert not frame.has_attr("style")
 
-    def test_aspect_ratio_and_height_are_written_into_the_thumbnails_style(self):
+    def test_aspect_ratio_and_height_are_written_on_the_thumbnail_for_the_script(self):
         frame = image_input_of(ImageInput(aspect_ratio=2.5, height=8)).find(
             attrs={"data-image-input-frame": True}
         )
 
-        assert "height: calc(8 * 1rem)" in frame["style"]
-        assert "aspect-ratio: calc(2.5)" in frame["style"]
+        assert frame["data-height"] == "8"
+        assert frame["data-ratio"] == "2.5"
 
     def test_a_ratio_is_written_with_a_point_under_any_language(self):
         with translation.override("de"):
@@ -2606,8 +2667,8 @@ class TestImageInput:
                 attrs={"data-image-input-frame": True}
             )
 
-        assert "aspect-ratio: calc(2.5)" in frame["style"]
-        assert "height: calc(1.5 * 1rem)" in frame["style"]
+        assert frame["data-ratio"] == "2.5"
+        assert frame["data-height"] == "1.5"
 
     def test_a_stated_ratio_fills_the_thumbnail_and_none_shows_the_whole_image(self):
         filled = image_input_of(ImageInput(aspect_ratio=3), StoredImage("a.jpg"))
@@ -3304,7 +3365,7 @@ def russian_plurals(monkeypatch):
             form = 2
         return f"{singular} {form}"
 
-    monkeypatch.setattr("mvp_forms.widgets.ngettext", ngettext)
+    monkeypatch.setattr("mvp_forms.widgets.counting.ngettext", ngettext)
 
 
 class TestCharactersLeft:
@@ -3441,3 +3502,35 @@ class TestCharactersLeftInput:
         widget = CharactersLeftInput()
 
         assert widget.value_from_datadict({"text": "ab\ncd"}, {}, "text") == "ab\ncd"
+
+
+class TestTheScriptsAWidgetNames:
+    @pytest.mark.parametrize(
+        "widget",
+        [
+            PatternMaskInput("0"),
+            PartialDateInput(),
+            ImageInput(),
+            ChipSelect(),
+            CharactersLeftInput(),
+            TomSelect(),
+        ],
+        ids=lambda widget: type(widget).__name__,
+    )
+    def test_each_is_deferred_and_follows_the_shared_start_up(self, widget):
+        scripts = widget.media.render_js()
+
+        assert all(" defer" in script for script in scripts)
+        shared = [i for i, script in enumerate(scripts) if "controls.js" in script]
+        assert len(shared) == 1
+        assert shared[0] == len(scripts) - 2
+
+    def test_a_form_of_several_widgets_names_the_shared_start_up_once(self):
+        class Form(forms.Form):
+            number = forms.CharField(widget=PatternMaskInput("0"))
+            born = PartialDateField(widget=PartialDateInput())
+            fruit = forms.ChoiceField(choices=FRUIT, widget=TomSelect)
+
+        scripts = Form().media.render_js()
+
+        assert len([script for script in scripts if "controls.js" in script]) == 1

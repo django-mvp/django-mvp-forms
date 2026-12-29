@@ -1,8 +1,1 @@
-{% if field.help_text and not daisyui_toolbar_inline %}
-  <p{% if field.auto_id %} id="{{ field.auto_id }}_helptext"{% endif %} class="label text-base-content text-wrap">{{ field.help_text }}</p>
-{% endif %}
-{% if field.errors and form_show_errors != False %}
-  <div{% if field.auto_id %} id="{{ field.auto_id }}_error"{% endif %}>
-    {% for error in field.errors %}<p>{{ error }}</p>{% endfor %}
-  </div>
-{% endif %}
+{% include "daisyui/messages.html" with help_text=field.help_text errors=field.errors id=field.auto_id %}

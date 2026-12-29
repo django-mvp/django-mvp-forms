@@ -116,6 +116,8 @@ Delivered before this spec was written; described from the code in https://githu
 5. **Given** a bound that is not a finite `int`, `float` or `Decimal` (text, a boolean, `nan` and `inf` included), a bound outside the WGS84 bounds, a lower bound above its upper bound, `min_longitude` above `max_longitude` among them, or `decimal_places` that is not a whole number of at least zero (a boolean is not one), **When** the form class is defined, **Then** a `ValueError` is raised whose message names the option, under the point field's own name for a point field's option.
 6. **Given** a field with nothing stated, **When** it is submitted with up to six decimal places anywhere inside the WGS84 bounds, **Then** it is accepted.
 7. **Given** a field with narrower bounds or other decimal places, **When** it is drawn, **Then** its input's `data-imask` carries those bounds and that `scale`, and each half of a point field carries its own.
+8. **Given** a field, or a point field, whose initial value has more decimal places than the field takes, such as a point of ten decimal places that went through a transform, **When** its form is drawn and posted untouched, **Then** each half is drawn rounded to the field's decimal places, the form is valid, and `changed_data` is empty.
+9. **Given** a field with six decimal places, **When** it is submitted with `45.1000000`, **Then** it is accepted as `45.1`; **When** it is submitted with `45.1234567`, **Then** it reports `max_decimal_places`.
 
 ### US-8 — A person types into a coordinate field with narrower bounds — **delivered**
 
@@ -136,7 +138,7 @@ Delivered before this spec was written; described from the code in https://githu
 
 - `CoordinateField` (`mvp_forms/fields.py`) is a `forms.DecimalField` that holds what the two share and is not meant to be used on its own; `LatitudeField` sets `limit` to 90 and `LongitudeField` to 180, each with messages that name it. Its `__init__` takes `min_value`, `max_value` (by default minus and plus the limit) and `decimal_places` (by default 6), checks them through the `Check` helpers of the mask widgets (`Check.number`, `Check.whole_number`) and refuses a bound outside the limit or a lower bound above the upper, and passes them on to `DecimalField`, whose validators carry the codes `min_value`, `max_value` and `max_decimal_places` with `params["limit_value"]`. `max_digits` stays unset. Six decimal places, about eleven centimetres at the equator, is precise enough for the data these fields are for unless the developer states otherwise.
 - `to_python` refuses text that is not a plain number by `plain_number` (an optional sign, digits and an optional full stop with digits after it), reads a number given in Python as the number it is, and returns a zero without its sign. The decimal mark is a full stop in every language: the field is not localised.
-- Two cases where the fields refuse a value nobody typed wrong are open in https://github.com/django-mvp/django-mvp-forms/issues/333: an initial value with more decimal places than the field allows is drawn whole and refused when the form is sent back untouched, and trailing zeros count as decimal places, so `45.1000000` is refused at six.
+- Zeros that pad a number past the decimal places the field takes are not decimal places: `45.1000000` is read as `45.1` at six places, and `45.1234567` is still refused with `max_decimal_places`. A number given in Python as an initial value is drawn rounded half to even to the field's decimal places when it has more, by `prepare_value`, and `has_changed` compares the rounded value, so a form sent back untouched is valid and reports no change (FR-025). A disabled `PointField` reads its initial value the same way.
 
 ### How the fields tell their widgets
 
@@ -144,7 +146,7 @@ Delivered before this spec was written; described from the code in https://githu
 
 ### The masked input
 
-- `CoordinateMaskInput(attrs=None)` (`mvp_forms/widgets.py`) is a `NumberMaskInput` with the kind `coordinate`, a full stop as its radix and no thousands separator, so it is drawn, loaded and started as every mask widget of FS-016 is, and its value is written and read by `NumberMaskInput`'s rule. It carries class defaults, six decimal places and no bounds. `mask_options` writes the kind, `scale`, the options and `min` and `max` for each bound it was told. It removes the `inputmode` its parent sets, because the decimal keypad of a phone has no minus key, unless `attrs` state one.
+- `CoordinateMaskInput(attrs=None)` (`mvp_forms/widgets/masks.py`) is a `NumberMaskInput` with the kind `coordinate`, a full stop as its radix and no thousands separator, so it is drawn, loaded and started as every mask widget of FS-016 is, and its value is written and read by `NumberMaskInput`'s rule. It carries class defaults, six decimal places and no bounds. `mask_options` writes the kind, `scale`, the options and `min` and `max` for each bound it was told. It removes the `inputmode` its parent sets, because the decimal keypad of a phone has no minus key, unless `attrs` state one.
 - The script's `coordinate` builds IMask's `Number` mask with the scale and radix and `normalizeZeros: false`, and checks the bounds in its own `validate`, which refuses a value when nothing that can still be typed after it lies between them, counting in units of 10^-scale. The bounds are never handed to IMask as `min` and `max`, which would change a value outside them on every commit (ADR 0056). An empty value is always taken, and a lone `-` while the lower bound is below zero.
 - An input drawn holding a value the mask would cut or refuse waits unmasked (`takes`, `wait`) until the person types into it, as a partial date's does.
 - The masks refuse only what cannot be inside the field's rules. The fields check the value whatever drew it: a check in the browser is never the only check.
@@ -200,7 +202,7 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 ## Code
 
 - `mvp_forms/fields.py` (`CoordinateField` with `limit`, `plain_number`, `get_bound_field` and `to_python`, `LatitudeField`, `LongitudeField`, `PointField` with `half`, `get_bound_field`, `clean`, `blank`, `fail` and `compress`)
-- `mvp_forms/widgets.py` (`CoordinateMaskInput` with `mask_options`, `PointInput` with `get_context`, `decompress`, `check_srid` and `well_known_text`; `Check`, `NumberMaskInput`)
+- `mvp_forms/widgets/masks.py`, `mvp_forms/widgets/parts.py`, `mvp_forms/options.py` (`CoordinateMaskInput` with `mask_options`, `PointInput` with `get_context`, `decompress`, `check_srid` and `well_known_text`; `Check`, `NumberMaskInput`)
 - `mvp_forms/templates/mvp_forms/widgets/point.html`
 - `mvp_forms/static/mvp_forms/imask.js` (`coordinate`, `takes`, `wait`; the `coordinate` kind in `build` and `apply`)
 - `mvp_forms/locale/en/LC_MESSAGES/django.po` (the fields' messages and the half names)

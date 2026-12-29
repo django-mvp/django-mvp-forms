@@ -3,8 +3,8 @@
 import pytest
 from crispy_forms.layout import Div, Field
 
-from mvp_forms.choices import Choice, FormChoices, InvalidChoice
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline, ToolbarItem
+from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice
 from tests.forms import ToolbarInlineForm
 
 

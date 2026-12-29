@@ -20,7 +20,7 @@ from django import forms
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.template import Context, Template
 
-from mvp_forms.choices import Choice, FormChoices, InvalidChoice, UnknownField
+from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice, UnknownField
 from tests.forms import (
     ButtonedForm,
     DeveloperAttrsForm,

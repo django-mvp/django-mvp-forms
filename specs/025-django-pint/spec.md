@@ -47,7 +47,7 @@ Delivered before this spec was written; described from the code in https://githu
 
 ### How the pack draws a quantity field
 
-- django-pint's `QuantityWidget` is a `MultiWidget` drawn through Django's own `django/forms/widgets/multiwidget.html`, whose two visible parts are an input and a select. `FieldInput.joins_parts` (`mvp_forms/templatetags/daisyui.py`) therefore joins them: the pack draws a copy of the widget through `daisyui/widgets/joined_parts.html`, the parts inside `<div class="join w-full">`, each taking `join-item` and the width of a member of a `Join`, `flex-1` for the input and `w-auto` for the select in place of `w-full`, with the size, colour, variant and error modifier of each part's own component (ADR 0063; FS-002, FS-011). The pack recognises no class of django-pint's: the rule reaches every multi-widget whose visible parts are all inputs or selects, and django-pint's was the first case.
+- django-pint's `QuantityWidget` is a `MultiWidget` drawn through Django's own `django/forms/widgets/multiwidget.html`, whose two visible parts are an input and a select. `FieldInput.joins_parts` (`mvp_forms/drawing.py`) therefore joins them: the pack draws a copy of the widget through `daisyui/widgets/joined_parts.html`, the parts inside `<div class="join w-full">`, each taking `join-item` and the width of a member of a `Join`, `flex-1` for the input and `w-auto` for the select in place of `w-full`, with the size, colour, variant and error modifier of each part's own component (ADR 0063; FS-002, FS-011). The pack recognises no class of django-pint's: the rule reaches every multi-widget whose visible parts are all inputs or selects, and django-pint's was the first case.
 - Each part keeps the field's label as its `aria-label`, since the pack cannot know a part is a unit without recognising the class (ADR 0027). django-crispy-forms' `MultiWidgetField` gives each part its own attributes, the route the README shows for naming the unit.
 - The field keeps django-pint's own cleaning: it reads the number and the unit, refuses a unit not among its choices, and converts the value to its base unit.
 
@@ -80,7 +80,7 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 
 ## Code
 
-- `mvp_forms/templatetags/daisyui.py` (`FieldInput.joins_parts`, `FieldInput.decorate_part`, `joined_parts_template`)
+- `mvp_forms/drawing.py` (`FieldInput.joins_parts`, `FieldInput.decorate_part`, `joined_parts_template`)
 - `mvp_forms/templates/daisyui/widgets/joined_parts.html`
 - `pyproject.toml` (`django-pint>=1.0.4` in the development dependencies)
 - Tests: `tests/test_pack/test_pint.py` (`TestTheQuantityField`, `TestTheCleanedQuantity`), `tests/test_pack/test_joined_parts.py` (`TestAnInputAndASelect`, `TestParts`), `tests/test_pack/test_multi_widget.py` (`TestMultiWidgetFieldNames`); forms in `tests/forms.py` (`QuantityForm`)

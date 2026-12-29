@@ -4,6 +4,13 @@
 (function () {
   "use strict";
 
+  // The start-up this script shares with the others, which the widget's media
+  // names before it.
+  if (!window.mvpForms) {
+    console.error("mvp-forms: load mvp_forms/controls.js before image-input.js.");
+    return;
+  }
+
   // A page may hold this script once for each form on it. Only the first acts.
   if (window.mvpFormsImageInput) return;
   window.mvpFormsImageInput = true;
@@ -160,6 +167,11 @@
     if (PREPARED.has(group)) return;
     PREPARED.add(group);
     const p = parts(group);
+    // The size of the thumbnail is set here, since a style attribute is blocked
+    // by a policy that allows no inline style and a style written by a script
+    // is not.
+    p.frame.style.height = "calc(" + p.frame.dataset.height + " * 1rem)";
+    p.frame.style.aspectRatio = "calc(" + p.frame.dataset.ratio + ")";
     if (p.open) {
       p.open.hidden = false;
       p.file.parentElement.classList.add("sr-only");
@@ -172,23 +184,6 @@
     }
   }
 
-  function prepareWithin(node) {
-    if (node.matches && node.matches(SELECTOR)) prepare(node);
-    if (node.querySelectorAll) node.querySelectorAll(SELECTOR).forEach(prepare);
-  }
-
   // Groups added later, by a formset or by htmx, are prepared as they arrive.
-  function start() {
-    prepareWithin(document);
-    new MutationObserver(function (records) {
-      records.forEach(function (record) {
-        record.addedNodes.forEach(prepareWithin);
-      });
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
-  } else {
-    start();
-  }
+  window.mvpForms.whenAdded(SELECTOR, prepare);
 })();

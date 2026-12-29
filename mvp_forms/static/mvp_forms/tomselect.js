@@ -4,13 +4,21 @@
 // started once the swap has settled. The widget writes its settings on the
 // select as JSON in data-tom-select. The widget's media names the copy of Tom
 // Select the package ships before this script. The control is started with
-// whichever Tom Select the page holds once it has loaded, and on a page with
-// none this script does nothing and each select stays a stock select. Once a
+// whichever Tom Select the page holds once the page is parsed, and on a page
+// with none this script warns in the console and each select stays a stock
+// select. Once a
 // control has started, the select sends mvp-forms:tomselect, which carries the
 // Tom Select instance. The control of a select marked data-open-list keeps its
 // list of options shown under the box.
 (function () {
   "use strict";
+
+  // The start-up this script shares with the others, which the widget's media
+  // names before it.
+  if (!window.mvpForms) {
+    console.error("mvp-forms: load mvp_forms/controls.js before tomselect.js.");
+    return;
+  }
 
   // A page may hold this script once for each form on it. Only the first acts.
   if (window.mvpFormsTomselect) return;
@@ -82,9 +90,14 @@
       console.error(select, error);
       return;
     }
-    // Help text and errors stay tied to the input that takes focus.
+    // Help text, errors and whether the field is required or invalid stay tied
+    // to the input that takes focus, as they are to the select it replaces.
+    const input = control.control_input;
     const described = select.getAttribute("aria-describedby");
-    if (described) control.control_input.setAttribute("aria-describedby", described);
+    if (described) input.setAttribute("aria-describedby", described);
+    const invalid = select.getAttribute("aria-invalid");
+    if (invalid) input.setAttribute("aria-invalid", invalid);
+    if (control.isRequired) input.setAttribute("aria-required", "true");
     WORDS.forEach(function (name) {
       if (name in select.dataset) control.control.dataset[name] = select.dataset[name];
     });
@@ -120,63 +133,60 @@
   }
 
   // Tom Select keeps listeners on the document and the window for each control
-  // until it is destroyed. A select moved within the page is back in it by the
-  // time its records are read, so it keeps its control.
+  // until it is destroyed, so a select that leaves the page has its control
+  // destroyed.
   function release(select) {
-    if (select.tomselect && !select.isConnected) select.tomselect.destroy();
+    if (select.tomselect) select.tomselect.destroy();
   }
 
-  // The nodes Tom Select adds and removes as it draws a control hold no select
-  // of ours, so each costs one match and one search of its own children.
-  function each(node, act) {
-    if (node.nodeType !== Node.ELEMENT_NODE) return;
-    if (node.matches(SELECTOR)) act(node);
-    node.querySelectorAll(SELECTOR).forEach(act);
+  // The vendored build is a UMD module: with an AMD loader on the page, such as
+  // RequireJS, it calls define() and never sets window.TomSelect.
+  //
+  // The scripts are deferred and run in order, so a Tom Select the page loads
+  // itself, or django-tomselect's, may run after this one and replace the copy
+  // the package ships. A select found before the page is parsed waits for it,
+  // so it is started with the copy the page holds in the end. Until a copy
+  // exists the select waits for the page to load, and then the page is warned.
+  const waiting = [];
+  let parsed = document.readyState === "complete";
+  let warned = false;
+
+  function warn(select) {
+    if (warned) return;
+    warned = true;
+    console.warn(
+      "mvp-forms: window.TomSelect is not defined, so each select that asks " +
+        "for a Tom Select control stays a stock select. An AMD loader on the " +
+        "page, such as RequireJS, hides the copy this package ships.",
+      select,
+    );
   }
 
-  // Until a swap settles, htmx gives a new select that shares its id with one
-  // on the old page the old select's classes, and then takes them back. A
-  // control started in between copies them to its wrapper and loses the class
-  // that hides the select, so it waits for the settle.
-  const unsettled = new Set();
-
-  function added(select) {
-    const htmx = window.htmx;
-    if (htmx && select.closest("." + htmx.config.addedClass)) {
-      unsettled.add(select);
-    } else {
-      apply(select);
+  function flush(event) {
+    parsed = true;
+    if (typeof window.TomSelect === "function") {
+      waiting.splice(0).forEach(function (select) {
+        if (select.isConnected) apply(select);
+      });
+    } else if (event.type === "load" && waiting.length) {
+      warn(waiting[0]);
     }
   }
 
-  function settled() {
-    unsettled.forEach(function (select) {
-      if (select.isConnected) apply(select);
-    });
-    unsettled.clear();
+  function start(select) {
+    if (!parsed) {
+      waiting.push(select);
+    } else if (typeof window.TomSelect === "function") {
+      apply(select);
+    } else {
+      warn(select);
+    }
   }
 
-  function start() {
-    if (typeof window.TomSelect !== "function") return;
-    document.querySelectorAll(SELECTOR).forEach(apply);
-    document.addEventListener("htmx:afterSettle", settled);
-    new MutationObserver(function (records) {
-      records.forEach(function (record) {
-        record.addedNodes.forEach(function (node) {
-          each(node, added);
-        });
-      });
-      records.forEach(function (record) {
-        record.removedNodes.forEach(function (node) {
-          each(node, release);
-        });
-      });
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  }
+  document.addEventListener("DOMContentLoaded", flush, { once: true });
+  window.addEventListener("load", flush, { once: true });
 
-  if (document.readyState === "complete") {
-    start();
-  } else {
-    window.addEventListener("load", start);
-  }
+  // The control starts with whichever Tom Select the page holds once the page
+  // is parsed, which is after every classic and deferred script has run.
+  window.mvpForms.whenAdded(SELECTOR, start, release);
 })();

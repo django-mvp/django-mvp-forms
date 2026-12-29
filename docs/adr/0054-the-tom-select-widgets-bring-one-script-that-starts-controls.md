@@ -1,6 +1,6 @@
 # ADR 0054 — The Tom Select widgets bring Tom Select and one script that starts the controls
 
-**Status:** accepted
+**Status:** accepted; amended by [ADR 0082](0082-the-widget-scripts-share-one-start-up-and-the-templates-write-no-inline-style.md): the controls start once the page is parsed, through a shared start-up
 
 ## Decision
 

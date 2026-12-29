@@ -1,6 +1,6 @@
 <label class="card card-border bg-base-100 border-base-300 group cursor-pointer flex-row items-center gap-3 p-3 {{ widget.choice_class }} has-focus-visible:outline has-disabled:cursor-not-allowed has-disabled:opacity-60"{% if option.folded %} data-choice-folded{% endif %}>
   {% if widget.mark == "start" %}
-    <input type="{{ option.type }}" name="{{ option.name }}" value="{{ option.value|stringformat:'s' }}"{% include "daisyui/widgets/attrs.html" with widget=option %}>
+    {% include "mvp_forms/widgets/choice_input.html" %}
   {% endif %}
   {% if option.icon and widget.mark != "start" %}
     <div class="grid size-9 shrink-0 place-items-center rounded-field bg-base-200 group-has-checked:bg-primary group-has-checked:text-primary-content">{{ option.icon }}</div>
@@ -14,6 +14,6 @@
     <div class="grid size-9 shrink-0 place-items-center rounded-field bg-base-200 group-has-checked:bg-primary group-has-checked:text-primary-content">{{ option.icon }}</div>
   {% endif %}
   {% if widget.mark != "start" %}
-    <input type="{{ option.type }}" name="{{ option.name }}" value="{{ option.value|stringformat:'s' }}"{% include "daisyui/widgets/attrs.html" with widget=option %}>
+    {% include "mvp_forms/widgets/choice_input.html" %}
   {% endif %}
 </label>

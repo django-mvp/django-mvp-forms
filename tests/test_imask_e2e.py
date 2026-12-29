@@ -294,6 +294,26 @@ class TestInputsAddedAfterThePageLoads:
         assert page.evaluate(MASKS_OF, "id_phone") == 1
         assert type_into(page, "phone", "12a3") == "+49 123"
 
+    def test_an_input_that_leaves_the_page_lets_go_of_its_mask(self, masked_page):
+        page = masked_page()
+        page.evaluate(
+            """document.addEventListener("mvp-forms:imask", (event) => {
+              window.held = event.detail.mask;
+            })"""
+        )
+        page.evaluate(INSERT_INPUT, {"kind": "pattern", "mask": "000"})
+        page.wait_for_function("window.held !== undefined")
+
+        released = page.evaluate(
+            """() => {
+              document.getElementById("id_later").remove();
+              return new Promise((done) =>
+                setTimeout(() => done(window.held.el === undefined), 50));
+            }"""
+        )
+
+        assert released is True
+
     def test_an_input_in_a_modal_works_once_the_dialog_is_open(self, masked_page):
         page = masked_page()
 
@@ -745,6 +765,22 @@ class TestPartialDateMaskedInputOpenPositions:
         page = masked_page()
 
         assert type_into(page, "born", typed) == shown
+
+    def test_the_letters_the_widget_writes_are_the_ones_shown_and_left_off(
+        self, masked_page
+    ):
+        page = masked_page()
+        page.evaluate(
+            INSERT_INPUT,
+            {"kind": "partial-date", "resolution": "day", "letters": ["A", "M", "J"]},
+        )
+
+        assert type_into(page, "later", "20") == "20AA-MM-JJ"
+        assert type_into(page, "later", "21") == "2021-MM-JJ"
+
+        with page.expect_navigation():
+            page.click("button[type=submit]")
+        assert '"later": ["2021"]' in page.inner_text("body")
 
     @pytest.mark.parametrize(
         ("name", "shown"), [("born_month", "YYYY-MM"), ("born_year", "YYYY")]

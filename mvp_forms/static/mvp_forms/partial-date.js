@@ -3,27 +3,23 @@
 (function () {
   "use strict";
 
+  // The start-up this script shares with the others, which the widget's media
+  // names before it.
+  if (!window.mvpForms) {
+    console.error("mvp-forms: load mvp_forms/controls.js before partial-date.js.");
+    return;
+  }
+
   // A page may hold this script once for each form on it. Only the first acts.
   if (window.mvpFormsPartialDate) return;
   window.mvpFormsPartialDate = true;
 
   const SELECTOR = "[data-partial-date]";
 
-  function daysIn(year, month) {
-    if (month === 2) {
-      return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 29 : 28;
-    }
-    return [4, 6, 9, 11].includes(month) ? 30 : 31;
-  }
+  const { daysIn, limit } = window.mvpForms;
 
   function part(group, name) {
     return group.querySelector('[data-partial-date-part="' + name + '"]');
-  }
-
-  // The first or last day a partial date could be, as one number.
-  function limit(written, last) {
-    const [year, month, day] = written.split("-").map(Number);
-    return year * 10000 + (month || (last ? 12 : 1)) * 100 + (day || (last ? 31 : 1));
   }
 
   // Every option a select held when it was first met. Safari ignores `hidden`
@@ -93,34 +89,14 @@
     }
   }
 
-  function scan(root) {
-    if (root.matches && root.matches(SELECTOR)) sync(root, true);
-    if (root.querySelectorAll) {
-      root.querySelectorAll(SELECTOR).forEach(function (group) {
-        sync(group, true);
-      });
-    }
-  }
-
   function changed(event) {
     const group = event.target.closest && event.target.closest(SELECTOR);
     if (group) sync(group);
   }
 
-  function start() {
-    scan(document);
-    document.addEventListener("input", changed);
-    document.addEventListener("change", changed);
-    new MutationObserver(function (records) {
-      records.forEach(function (record) {
-        record.addedNodes.forEach(scan);
-      });
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
-  } else {
-    start();
-  }
+  document.addEventListener("input", changed);
+  document.addEventListener("change", changed);
+  window.mvpForms.whenAdded(SELECTOR, function (group) {
+    sync(group, true);
+  });
 })();

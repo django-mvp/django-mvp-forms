@@ -1,0 +1,4 @@
+{% load i18n %}{% comment %}
+  The hidden text that tells assistive technology a container holds a field in error. The container's element
+  names it in aria-describedby by its id, which is the container's id and -error.
+{% endcomment %}<span id="{{ id }}-error" hidden>{% translate "Contains a field with an error" %}</span>

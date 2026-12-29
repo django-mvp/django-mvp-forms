@@ -5,7 +5,7 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import HTML, Div, Layout
 from django.forms import formset_factory
 
-from mvp_forms.choices import SIZE_PLACEHOLDER, Choice, FormChoices
+from mvp_forms.modifiers import SIZE_PLACEHOLDER, Choice, FormChoices
 from tests.forms import StructureForm
 
 DEVELOPER_ATTRS = {"data-role": "dialog-box", "lang": "en"}

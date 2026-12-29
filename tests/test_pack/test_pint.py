@@ -3,7 +3,7 @@
 import pytest
 from quantityfield.units import ureg
 
-from mvp_forms.choices import FormChoices
+from mvp_forms.modifiers import FormChoices
 from tests.forms import QuantityForm
 
 SOURCES = ["{{ form|crispy }}", "{% crispy form %}"]

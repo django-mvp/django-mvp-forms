@@ -19,7 +19,8 @@ State a legend on the helper with `TablePanel`, set through `FormChoices`. The
 legend is a template, and it can use `formset`.
 
 ```python
-from mvp_forms.choices import FormChoices, TablePanel
+from mvp_forms.formsets import TablePanel
+from mvp_forms.modifiers import FormChoices
 
 helper.daisyui = FormChoices(table=TablePanel(legend="Order lines"))
 ```

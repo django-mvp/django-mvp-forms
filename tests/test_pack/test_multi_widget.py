@@ -4,7 +4,7 @@ import copy
 
 from crispy_forms.layout import Field, MultiWidgetField
 
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 from tests.forms import MultiWidgetsForm, RefusedMomentForm
 
 DATA = {

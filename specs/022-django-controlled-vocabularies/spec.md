@@ -100,7 +100,7 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 
 - `mvp_forms/templates/controlled_vocabularies/widgets/concepts_by_vocabulary.html`
 - `mvp_forms/static/mvp_forms/tomselect.css` (`html:root .ts-wrapper:is([aria-invalid="true"] + *)`)
-- `mvp_forms/templatetags/daisyui.py` (`FieldInput.is_django_tomselect`, `FieldInput.stylesheet`)
+- `mvp_forms/drawing.py` (`FieldInput.is_django_tomselect`, `FieldInput.stylesheet`)
 - `pyproject.toml` (`django-controlled-vocabularies>=0.4.0` in the development dependencies)
 - Tests: `tests/test_pack/test_controlled_vocabularies.py` (`TestEachBox`, `TestTheSingleFields`), `tests/test_controlled_vocabularies_e2e.py` (`TestTheList`, `TestTheBox`), `tests/vocabularies.py` (`load_vocabularies`), `tests/test_pack/test_tomselect_stylesheet.py` (`TestAControlInError`); forms in `tests/forms.py` (`ConceptsForm`); `tests/urls.py` (`VocabulariesPage`); `tests/template_surface.py` (`SUPPORTED_DIRECTORIES`)
 - Demo: `demo/docs/third-party-support/django-controlled-vocabularies.md`; `demo/examples/third_party/vocabularies.py` (`DatasetForm`)

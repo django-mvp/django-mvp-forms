@@ -1,6 +1,6 @@
 # ADR 0045 — The mask widgets bring one script, and it acts once
 
-**Status:** accepted, narrows [ADR 0014](0014-interactive-layout-objects-need-only-daisyui.md) and [ADR 0041](0041-a-policy-that-forbids-inline-handlers-is-the-host-projects-to-open.md)
+**Status:** accepted, narrows [ADR 0014](0014-interactive-layout-objects-need-only-daisyui.md) and [ADR 0041](0041-a-policy-that-forbids-inline-handlers-is-the-host-projects-to-open.md); amended by [ADR 0082](0082-the-widget-scripts-share-one-start-up-and-the-templates-write-no-inline-style.md): the script starts through a shared start-up
 
 ## Decision
 

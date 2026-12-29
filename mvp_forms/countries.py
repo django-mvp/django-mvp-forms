@@ -20,12 +20,22 @@ import json
 
 from django import forms
 from django.db.models.fields import BLANK_CHOICE_DASH
-from django_countries import countries
-from django_countries.fields import Country
+
+try:
+    from django_countries import countries
+    from django_countries.fields import Country
+except ImportError as error:
+    raise ImportError(
+        "mvp_forms.countries needs django-countries: "
+        "pip install 'django-mvp-forms[countries]'"
+    ) from error
 
 from mvp_forms.widgets import TomSelect, TomSelectMultiple
 
-# The flag before the name, in each option and each chosen value. Tom Select
+# The flag before the name, in each option and each chosen value. Every
+# attribute is written in double quotes: the script replaces each ${data.name}
+# with the value escaped for text and for a double-quoted attribute, which does
+# not make it safe inside a single-quoted one. Tom Select
 # reads the text of an option from ``text``, django-tomselect from ``label``.
 # The row sits inside the element Tom Select draws, whose own display the
 # stylesheet sets for a single control.
@@ -65,6 +75,14 @@ def grouped_at_break(choices):
         if index and not code and any(earlier for earlier, _name in listed[:index]):
             return [*listed[:index], (str(name), listed[index + 1 :])]
     return listed
+
+
+__all__ = [
+    "CountrySelect",
+    "CountrySelectMultiple",
+    "FlaggedOptions",
+    "grouped_at_break",
+]
 
 
 class FlaggedOptions:
@@ -140,6 +158,7 @@ try:
 except ImportError:  # django-tomselect is optional.
     pass
 else:
+    __all__ += ["CountryAutocomplete", "country_config"]
 
     class CountryAutocomplete(AutocompleteIterablesView):
         """Every country django-countries lists, with its code and its flag.

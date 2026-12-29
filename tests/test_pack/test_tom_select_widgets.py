@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from mvp_forms.choices import FormChoices
+from mvp_forms.modifiers import FormChoices
 from tests.forms import (
     StockMultipleForm,
     StockSingleForm,
@@ -155,6 +155,7 @@ class TestTomSelectMultiple:
     def test_the_form_media_names_tom_select_and_the_script_once(self):
         assert TomSelectMultipleForm().media._js == [
             "mvp_forms/vendor/tom-select/tom-select.complete.min.js",
+            "mvp_forms/controls.js",
             "mvp_forms/tomselect.js",
         ]
 
@@ -280,6 +281,7 @@ class TestTomSelect:
     def test_the_form_media_names_tom_select_and_the_script_once(self):
         assert TomSelectSingleForm().media._js == [
             "mvp_forms/vendor/tom-select/tom-select.complete.min.js",
+            "mvp_forms/controls.js",
             "mvp_forms/tomselect.js",
         ]
 

@@ -10,7 +10,7 @@ from quantityfield.fields import (
 )
 from quantityfield.units import ureg
 
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 
 MASS = ["kilogram", "gram", "pound"]
 LENGTH = ["metre", "centimetre", "kilometre"]

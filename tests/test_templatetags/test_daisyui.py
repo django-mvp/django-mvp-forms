@@ -14,21 +14,19 @@ from django.test import override_settings
 from django.utils.functional import Promise, lazy
 from django.utils.safestring import SafeString, mark_safe
 
-from mvp_forms.choices import (
+from mvp_forms.deprecation import WITHDRAWN
+from mvp_forms.drawing import SPLIT_DATE_TIME_PARTS, DrawnButton, FieldInput
+from mvp_forms.formsets import FormsetTable
+from mvp_forms.layout import InvalidMember
+from mvp_forms.modifiers import (
     INHERIT,
     SIZE_PLACEHOLDER,
     Choice,
     FormChoices,
     InvalidChoice,
 )
-from mvp_forms.deprecation import WITHDRAWN
-from mvp_forms.layout import InvalidMember
 from mvp_forms.templatetags.daisyui import (
-    SPLIT_DATE_TIME_PARTS,
     TAB_GROUP_PLACEHOLDER,
-    DrawnButton,
-    FieldInput,
-    FormsetTable,
     daisyui_button,
     daisyui_button_size,
     daisyui_classes,

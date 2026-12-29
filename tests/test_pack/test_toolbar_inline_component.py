@@ -4,8 +4,8 @@ import pytest
 from django.template import Context, Template
 from django_cotton.compiler_regex import CottonCompiler
 
-from mvp_forms.choices import InvalidChoice
 from mvp_forms.layout import ToolbarInline
+from mvp_forms.modifiers import InvalidChoice
 from tests.forms import ToolbarInlineForm
 
 

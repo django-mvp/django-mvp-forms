@@ -72,7 +72,7 @@ Delivered before this spec was written; described from the code in https://githu
 ### Stating the drawing
 
 - A drawing is the `drawing` argument of `Choice`, merged as size, colour and variant are (FS-006, ADR 0019): a `Choice` in a layout wins over the one named in `FormChoices(fields=...)`, a `Choice` that leaves it out takes the one around it, and `None` is the ordinary drawing. `FormChoices` has no drawing, so a form cannot state that all its boolean fields are toggles; each is named or wrapped.
-- `FieldInput.resolve_drawing` (`mvp_forms/templatetags/daisyui.py`) checks the drawing when the `daisyui_field` tag builds the input, before the modifiers, because the component they are for depends on it. `FieldInput.drawings_of` gives a `CheckboxInput` or a subclass of one the three names in `FieldInput.boolean_drawings`; other widgets take a rating or a range (FS-009) or nothing (ADR 0030). A name the field does not take raises `InvalidChoice` with the kind `drawing`, the field's name as `target`, and those names as `allowed`. A hidden field resolves no drawing. A drawing named in `fields` for a field the layout leaves out is never looked at, because it is checked only when its field is drawn.
+- `FieldInput.resolve_drawing` (`mvp_forms/drawing.py`, `mvp_forms/templatetags/daisyui.py`) checks the drawing when the `daisyui_field` tag builds the input, before the modifiers, because the component they are for depends on it. `FieldInput.drawings_of` gives a `CheckboxInput` or a subclass of one the three names in `FieldInput.boolean_drawings`; other widgets take a rating or a range (FS-009) or nothing (ADR 0030). A name the field does not take raises `InvalidChoice` with the kind `drawing`, the field's name as `target`, and those names as `allowed`. A hidden field resolves no drawing. A drawing named in `fields` for a field the layout leaves out is never looked at, because it is checked only when its field is drawn.
 - `DrawnButton.resolve_modifiers` refuses a drawing in a `Choice` around a button.
 
 ### What a toggle and a switch are
@@ -114,8 +114,8 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 
 ## Code
 
-- `mvp_forms/choices.py` (`Modifiers.drawings`; the `toggle` rows of `Modifiers.sizes` and `Modifiers.colors`; `Choice` `drawing`)
-- `mvp_forms/templatetags/daisyui.py` (`FieldInput.boolean_drawings`, `FieldInput.drawings_of`, `FieldInput.resolve_drawing`, `FieldInput.component`, `FieldInput.attrs`, `FieldInput.is_single_checkbox`, `FieldInput.fixed_size`, `FieldInput.error_modifiers`; `DrawnButton.resolve_modifiers`)
+- `mvp_forms/modifiers.py` (`Modifiers.drawings`; the `toggle` rows of `Modifiers.sizes` and `Modifiers.colors`; `Choice` `drawing`)
+- `mvp_forms/drawing.py` (`FieldInput.boolean_drawings`, `FieldInput.drawings_of`, `FieldInput.resolve_drawing`, `FieldInput.component`, `FieldInput.attrs`, `FieldInput.is_single_checkbox`, `FieldInput.fixed_size`, `FieldInput.error_modifiers`; `DrawnButton.resolve_modifiers`)
 - Tests: `tests/test_pack/test_drawings.py` (`TestDrawings`, `TestDrawingKeepsWhatACheckboxHas`, `TestDrawingSizeAndColour`, `TestDrawingsInAFormset`, `TestDrawingMistakes`), `tests/test_choices.py` (`TestChoiceDrawing`, `TestModifiersDrawings`, `TestModifiersToggle`), `tests/test_templatetags/test_daisyui.py` (`TestFieldInputDrawing`, `TestDrawnButtonDrawing`), `tests/test_pack/test_independence.py` (`STATES`: a toggle and a switch through the filter and the tag, bound, in error, and with a size and a colour)
 - Demo: `demo/docs/crispy-forms/special-fields/checkbox-toggle-switch.md`
 - README: "Checkbox, toggle and switch"

@@ -3,7 +3,8 @@
 import pytest
 from crispy_forms.layout import Submit
 
-from mvp_forms.choices import FormChoices, StackedForms, TablePanel
+from mvp_forms.formsets import StackedForms, TablePanel
+from mvp_forms.modifiers import FormChoices
 from tests.forms import (
     ChoiceLineFormSet,
     KeptLineFormSet,

@@ -9,7 +9,7 @@ from django.template import Context, Template
 from django.templatetags.static import static
 from django_tomselect.middleware import TomSelectMiddleware
 
-from mvp_forms.choices import FormChoices, Modifiers
+from mvp_forms.modifiers import FormChoices, Modifiers
 from tests.forms import TomSelectForm
 
 SOURCES = ["{{ form|crispy }}", "{% crispy form %}"]

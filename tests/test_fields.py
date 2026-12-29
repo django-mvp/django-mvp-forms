@@ -1131,3 +1131,110 @@ class TestPointFieldHasChanged:
         form = point_form(required=False)({"place_0": "", "place_1": ""})
 
         assert form.changed_data == []
+
+
+class TestCoordinatesWithMoreDecimalPlacesThanAllowed:
+    OVER_PRECISE = Decimal("51.50740000001")
+
+    @pytest.mark.parametrize(("field_class", "limit"), [*EACH_FIELD])
+    def test_an_initial_value_is_drawn_rounded_to_the_decimal_places(
+        self, field_class, limit
+    ):
+        form = place_form(field_class)(initial={"place": self.OVER_PRECISE})
+
+        assert form["place"].value() == Decimal("51.507400")
+
+    @pytest.mark.parametrize(("field_class", "limit"), [*EACH_FIELD])
+    @pytest.mark.parametrize("initial", [OVER_PRECISE, 51.50740000001])
+    def test_the_form_sent_back_untouched_is_valid_and_unchanged(
+        self, field_class, limit, initial
+    ):
+        unsent = place_form(field_class)(initial={"place": initial})
+        form = place_form(field_class)(
+            {"place": unsent["place"].value()}, initial={"place": initial}
+        )
+
+        assert form.is_valid()
+        assert form.changed_data == []
+
+    @pytest.mark.parametrize(("field_class", "limit"), [*EACH_FIELD])
+    def test_a_person_typing_more_places_is_still_refused(self, field_class, limit):
+        form = submit_place(field_class, "51.1234567")
+
+        assert place_codes(form) == ["max_decimal_places"]
+
+    @pytest.mark.parametrize(("field_class", "limit"), [*EACH_FIELD])
+    @pytest.mark.parametrize(
+        ("typed", "cleaned"),
+        [("45.1000000", "45.1"), ("45.0000000", "45"), ("-45.100000000", "-45.1")],
+    )
+    def test_zeros_that_pad_the_number_are_not_decimal_places(
+        self, field_class, limit, typed, cleaned
+    ):
+        form = submit_place(field_class, typed)
+
+        assert form.cleaned_data["place"] == Decimal(cleaned)
+
+    def test_a_point_is_drawn_with_each_half_rounded(self):
+        initial = "SRID=4326;POINT(-0.12780000001 51.50740000001)"
+        form = point_form()(initial={"place": initial})
+
+        assert form["place"].value() == [Decimal("51.507400"), Decimal("-0.127800")]
+
+    def test_a_point_sent_back_untouched_is_valid_and_unchanged(self):
+        initial = Place(-0.12780000001, 51.50740000001)
+        form = point_form()(
+            {"place_0": "51.507400", "place_1": "-0.127800"}, initial={"place": initial}
+        )
+
+        assert form.is_valid()
+        assert form.changed_data == []
+
+    def test_a_disabled_point_with_more_places_cleans_its_initial_value(self):
+        initial = Place(-0.12780000001, 51.50740000001)
+        form = point_form(disabled=True)({}, initial={"place": initial})
+
+        assert form.is_valid()
+
+
+class TestPartialDateFieldGaps:
+    def test_a_disabled_field_with_a_datetime_initial_value_is_valid(self):
+        initial = datetime.datetime(2024, 3, 5, 10, 0)
+        form = partial_date_form(disabled=True)({}, initial={"born": initial})
+
+        assert form.is_valid()
+        assert form.cleaned_data["born"] == "2024-03-05"
+
+    def test_a_disabled_field_with_a_date_initial_value_is_valid(self):
+        form = partial_date_form(disabled=True)(
+            {}, initial={"born": datetime.date(2024, 3, 5)}
+        )
+
+        assert form.is_valid()
+        assert form.cleaned_data["born"] == "2024-03-05"
+
+    def test_an_empty_value_cleans_to_the_empty_value_the_field_was_given(self):
+        field = PartialDateField(empty_value=None, required=False)
+
+        assert field.clean("") is None
+
+    def test_an_empty_value_cleans_to_an_empty_string_by_default(self):
+        assert PartialDateField(required=False).clean("") == ""
+
+
+class TestACoordinateTooLargeToRound:
+    @pytest.mark.parametrize(("field_class", "limit"), [*EACH_FIELD])
+    @pytest.mark.parametrize("fraction", ["1000000", "1234567"])
+    def test_it_is_refused_with_an_error_and_not_a_crash(
+        self, field_class, limit, fraction
+    ):
+        form = submit_place(field_class, "1" * 30 + "." + fraction)
+
+        assert place_codes(form)
+
+    @pytest.mark.parametrize(("field_class", "limit"), [*EACH_FIELD])
+    def test_an_initial_value_that_large_is_drawn_as_it_is(self, field_class, limit):
+        initial = Decimal("1" * 30 + ".1234567")
+        form = place_form(field_class)(initial={"place": initial})
+
+        assert form["place"].value() == initial
