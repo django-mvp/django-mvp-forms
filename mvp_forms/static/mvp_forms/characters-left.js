@@ -132,12 +132,6 @@
     }
   }
 
-  function refreshWithin(node) {
-    if (node.nodeType !== Node.ELEMENT_NODE) return;
-    if (node.matches(SELECTOR)) refresh(node, false);
-    node.querySelectorAll(SELECTOR).forEach((input) => refresh(input, false));
-  }
-
   document.addEventListener(
     "input",
     (event) => {
@@ -157,13 +151,5 @@
     true,
   );
 
-  new MutationObserver((records) => {
-    for (const record of records) record.addedNodes.forEach(refreshWithin);
-  }).observe(document.documentElement, { childList: true, subtree: true });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => refreshWithin(document.body));
-  } else {
-    refreshWithin(document.body);
-  }
+  window.mvpForms.whenAdded(SELECTOR, (input) => refresh(input, false));
 })();

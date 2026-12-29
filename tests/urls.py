@@ -52,6 +52,7 @@ TOM_SELECT_URL = (
 )
 DJANGO_TOMSELECT_URL = "/static/django_tomselect/js/django-tomselect.min.js"
 # Where the boosted pages ask for htmx. The tests answer it from a file.
+SLOW_IMAGE_URL = "https://images.invalid/never-loads.png"
 HTMX_URL = "https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js"
 
 
@@ -254,6 +255,8 @@ class ChoicesPage(TemplateView):
     # A Tom Select the page loads itself, after the form's media or before it.
     tomselect_url = None
     first = False
+    # An image the page waits for, so its load event does not come.
+    slow_image = ""
     # Only the script that starts the controls, and not the rest of the media.
     script_only = False
     copies = 1
@@ -270,6 +273,7 @@ class ChoicesPage(TemplateView):
             dialog=TomSelectDialogForm(),
             tomselect_url=self.tomselect_url,
             first=self.first,
+            slow_image=self.slow_image,
             script_only=self.script_only,
             copies=range(self.copies),
             refused=self.refused,
@@ -476,6 +480,11 @@ urlpatterns = [
         "choices-page/without-tom-select/",
         ChoicesPage.as_view(script_only=True),
         name="choices-page-bare",
+    ),
+    path(
+        "choices-page/with-an-image-that-never-loads/",
+        ChoicesPage.as_view(slow_image=SLOW_IMAGE_URL),
+        name="choices-page-slow-image",
     ),
     path(
         "choices-page/own-tom-select-first/",

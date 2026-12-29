@@ -11,6 +11,10 @@
   const SELECTOR = "input[data-imask]";
   const EVENT = "mvp-forms:imask";
   const masked = new WeakMap();
+  // The listener each masked input put on its form, to take off again.
+  const sending = new WeakMap();
+  // What aborts the listeners a partial date's mask put on its own input.
+  const holds = new WeakMap();
   // Inputs left unmasked, holding a value their mask would change.
   const waiting = new WeakSet();
 
@@ -30,12 +34,7 @@
     return rest;
   }
 
-  function daysIn(year, month) {
-    if (month === 2) {
-      return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 29 : 28;
-    }
-    return [4, 6, 9, 11].includes(month) ? 30 : 31;
-  }
+  const { daysIn, limit } = window.mvpForms;
 
   // A number range whose first digit, when it can only be the whole part, is
   // given its leading zero: 4 as a month is 04.
@@ -50,13 +49,6 @@
         return super._appendCharRaw(character, flags);
       }
     };
-  }
-
-  // The first and last day a partial date could be, each as one number. The
-  // first of a missing part is 1 and the last is 12 or 31.
-  function limit(written, last) {
-    const [year, month, day] = written.split("-").map(Number);
-    return year * 10000 + (month || (last ? 12 : 1)) * 100 + (day || (last ? 31 : 1));
   }
 
   // The lowest and highest number a part cut off after some digits could still
@@ -239,7 +231,7 @@
   // When the text outside the range an edit may touch is different from what
   // it was, as after a deletion that would move a digit into another part,
   // the mask goes back to the state and selection it held.
-  function hold(input, mask, letters) {
+  function hold(input, mask, letters, signal) {
     let held = null;
     input.addEventListener("beforeinput", function (event) {
       const selection = [input.selectionStart, input.selectionEnd];
@@ -266,7 +258,7 @@
         start: start,
         end: end,
       };
-    });
+    }, { signal: signal });
     input.addEventListener("input", function () {
       const before = held;
       held = null;
@@ -279,7 +271,7 @@
       mask.masked.state = before.state;
       mask.updateControl();
       input.setSelectionRange(...before.selection);
-    });
+    }, { signal: signal });
     // The open positions are shown while the person is in the input, and the
     // caret waits at the first of them. Outside the input it holds the partial
     // date alone, so an empty one is empty.
@@ -287,10 +279,10 @@
       mask.updateOptions({ lazy: false });
       const first = input.value.search(openPositions(letters));
       if (first !== -1) mask.cursorPos = first;
-    });
+    }, { signal: signal });
     input.addEventListener("blur", function () {
       mask.updateOptions({ lazy: true });
-    });
+    }, { signal: signal });
     mask.updateOptions({ lazy: document.activeElement !== input });
   }
 
@@ -314,6 +306,7 @@
     if (!window.IMask || masked.has(input) || waiting.has(input)) return;
     let mask;
     let letters = null;
+    const holding = new AbortController();
     try {
       const written = JSON.parse(input.dataset.imask);
       const options = build(written);
@@ -327,7 +320,7 @@
         return;
       }
       mask = window.IMask(input, options);
-      if (letters) hold(input, mask, letters);
+      if (letters) hold(input, mask, letters, holding.signal);
     } catch (error) {
       // Options IMask refuses cost this input its mask and no other input.
       console.error(input, error);
@@ -336,35 +329,34 @@
     masked.set(input, mask);
     const form = input.form;
     if (form) {
-      form.addEventListener("formdata", function (event) {
+      const send = function (event) {
         if (input.form !== form || !input.name || input.matches(":disabled")) return;
         // A partial date is sent without the open positions it shows.
         const value = letters ? bare(input.value, letters) : entry(input, mask);
         if (value !== undefined) event.formData.set(input.name, value);
-      });
+      };
+      form.addEventListener("formdata", send);
+      sending.set(input, { form: form, send: send });
     }
+    holds.set(input, holding);
     input.dispatchEvent(
       new CustomEvent(EVENT, { bubbles: true, detail: { mask: mask } }),
     );
   }
 
-  function scan(root) {
-    if (root.matches && root.matches(SELECTOR)) apply(root);
-    if (root.querySelectorAll) root.querySelectorAll(SELECTOR).forEach(apply);
+  // An input that leaves the page lets go of its mask and of the listener it
+  // put on its form. One put back is masked again.
+  function release(input) {
+    waiting.delete(input);
+    const held = sending.get(input);
+    if (held) held.form.removeEventListener("formdata", held.send);
+    sending.delete(input);
+    if (holds.has(input)) holds.get(input).abort();
+    holds.delete(input);
+    const mask = masked.get(input);
+    if (mask) mask.destroy();
+    masked.delete(input);
   }
 
-  function start() {
-    scan(document);
-    new MutationObserver(function (records) {
-      records.forEach(function (record) {
-        record.addedNodes.forEach(scan);
-      });
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
-  } else {
-    start();
-  }
+  window.mvpForms.whenAdded(SELECTOR, apply, release);
 })();

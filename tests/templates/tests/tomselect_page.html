@@ -6,6 +6,7 @@
     {% if tomselect_url and first %}<script src="{{ tomselect_url }}"></script>{% endif %}
   </head>
   <body>
+    {% if slow_image %}<img src="{{ slow_image }}" alt="">{% endif %}
     <form id="page" method="post" action="">
       {% if refused %}<select id="id_refused" name="refused" data-tom-select='{"plugins": ["nowhere"]}'><option value="x">X</option></select>{% endif %}
       {{ form.as_div }}
@@ -14,7 +15,7 @@
       <button type="submit">Send</button>
     </form>
     <template id="line">{{ line.as_div }}</template>
-    {% if script_only %}<script src="{% static 'mvp_forms/tomselect.js' %}"></script>{% else %}{% for copy in copies %}{{ form.media }}{% endfor %}{% endif %}
+    {% if script_only %}<script src="{% static 'mvp_forms/controls.js' %}"></script><script src="{% static 'mvp_forms/tomselect.js' %}"></script>{% else %}{% for copy in copies %}{{ form.media }}{% endfor %}{% endif %}
     {% if tomselect_url and not first %}<script src="{{ tomselect_url }}"></script>{% endif %}
   </body>
 </html>

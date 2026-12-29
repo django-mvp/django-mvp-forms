@@ -25,7 +25,10 @@ from django_countries.fields import Country
 
 from mvp_forms.widgets import TomSelect, TomSelectMultiple
 
-# The flag before the name, in each option and each chosen value. Tom Select
+# The flag before the name, in each option and each chosen value. Every
+# attribute is written in double quotes: the script replaces each ${data.name}
+# with the value escaped for text and for a double-quoted attribute, which does
+# not make it safe inside a single-quoted one. Tom Select
 # reads the text of an option from ``text``, django-tomselect from ``label``.
 # The row sits inside the element Tom Select draws, whose own display the
 # stylesheet sets for a single control.

@@ -17,6 +17,7 @@ from collections.abc import Iterable, Mapping
 from decimal import Decimal, InvalidOperation
 
 from django import forms
+from django.forms.widgets import Script
 from django.utils.dates import MONTHS
 from django.utils.functional import Promise
 from django.utils.html import strip_tags
@@ -24,6 +25,25 @@ from django.utils.safestring import SafeData
 from django.utils.text import normalize_newlines
 from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
+
+
+def scripts(name):
+    """Return the media of a widget script: the shared start-up, then the script.
+
+    Both are deferred, so a form drawn in the middle of a page does not stop it
+    being parsed, and they run in this order before the page is ready. Django's
+    media merging puts the shared start-up on a page once, ahead of every script.
+
+    Args:
+        name: The file of the widget's script, in the package's static files.
+
+    Returns:
+        The two scripts, in the order they run.
+    """
+    return [
+        Script("mvp_forms/controls.js", defer=True),
+        Script(f"mvp_forms/{name}", defer=True),
+    ]
 
 
 class Check:
@@ -295,7 +315,7 @@ class MaskInput(forms.TextInput):
     kind = ""
 
     class Media:
-        js = ["mvp_forms/imask.js"]
+        js = scripts("imask.js")
 
     def __init__(self, attrs=None, **options):
         """Keep the options that were stated and drop the rest.
@@ -989,7 +1009,7 @@ class PartialDateInput(forms.MultiWidget):
     max_value = None
 
     class Media:
-        js = ["mvp_forms/partial-date.js"]
+        js = scripts("partial-date.js")
 
     def __init__(self, attrs=None):
         """Build the parts.
@@ -1138,8 +1158,10 @@ class TomSelect(forms.Select):
             ]
         }
         js = [
-            "mvp_forms/vendor/tom-select/tom-select.complete.min.js",
-            "mvp_forms/tomselect.js",
+            Script(
+                "mvp_forms/vendor/tom-select/tom-select.complete.min.js", defer=True
+            ),
+            *scripts("tomselect.js"),
         ]
 
     def __init__(
@@ -1361,7 +1383,7 @@ class ImageInput(forms.ClearableFileInput):
     initial_text = _("Current image")  # type: ignore[assignment]
 
     class Media:
-        js = ["mvp_forms/image-input.js"]
+        js = scripts("image-input.js")
 
     def __init__(
         self,
@@ -1556,7 +1578,7 @@ class FoldedChoices(ChoiceLayout):
     """
 
     class Media:
-        js = ["mvp_forms/choice-fold.js"]
+        js = scripts("choice-fold.js")
 
     def __init__(self, attrs=None, choices=(), *, show=None, fold_label="", **settings):
         """Keep the settings that were stated."""
@@ -1861,7 +1883,7 @@ class CharactersLeft:
     """
 
     class Media:
-        js = ["mvp_forms/characters-left.js"]
+        js = scripts("characters-left.js")
 
     #: Counts above this are written with the words of 100 + count % 100.
     WORDS_UP_TO = 199

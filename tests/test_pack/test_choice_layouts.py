@@ -1097,13 +1097,15 @@ class TestPackMistakes:
 
 class TestScript:
     SCRIPT = "mvp_forms/choice-fold.js"
+    START_UP = "mvp_forms/controls.js"
 
     @pytest.mark.parametrize("widget_class", CHIP_AND_CARDS)
     def test_the_chip_and_card_widgets_name_the_script_and_no_other(self, widget_class):
         scripts = widget_class().media.render_js()
 
-        assert len(scripts) == 1
-        assert self.SCRIPT in scripts[0]
+        assert len(scripts) == 2
+        assert self.START_UP in scripts[0]
+        assert self.SCRIPT in scripts[1]
 
     @pytest.mark.parametrize(
         "widget_class", [ScaleSelect, PillSelect, PillSelectMultiple]
@@ -1117,7 +1119,7 @@ class TestScript:
             one = forms.ChoiceField(choices=NUMBERS, widget=widget_class)
             two = forms.ChoiceField(choices=NUMBERS, widget=widget_class)
 
-        assert len(Both().media.render_js()) == 1
+        assert len(Both().media.render_js()) == 2
 
     @pytest.mark.parametrize("widget_class", CHIP_AND_CARDS)
     def test_the_script_is_a_file_of_the_package(self, widget_class):

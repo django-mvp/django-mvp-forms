@@ -172,23 +172,6 @@
     }
   }
 
-  function prepareWithin(node) {
-    if (node.matches && node.matches(SELECTOR)) prepare(node);
-    if (node.querySelectorAll) node.querySelectorAll(SELECTOR).forEach(prepare);
-  }
-
   // Groups added later, by a formset or by htmx, are prepared as they arrive.
-  function start() {
-    prepareWithin(document);
-    new MutationObserver(function (records) {
-      records.forEach(function (record) {
-        record.addedNodes.forEach(prepareWithin);
-      });
-    }).observe(document.documentElement, { childList: true, subtree: true });
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
-  } else {
-    start();
-  }
+  window.mvpForms.whenAdded(SELECTOR, prepare);
 })();

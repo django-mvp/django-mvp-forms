@@ -56,12 +56,12 @@
     <div class="mvp-toolbar-dropdown-foot flex items-center justify-between gap-2 px-4 py-3 border-t border-base-300">
       <button type="button"
               class="btn btn-ghost btn-sm max-sm:min-h-11 max-sm:px-5"
-              onpointerdown="if(event.button===0){event.preventDefault();this.click();}"
-              onclick="if(event.isTrusted&&event.detail)return;var p=this.closest('[popover]');p.dataset.sent='1';p.querySelectorAll('[name]').forEach(function(e){if(/^(hidden|submit|button)$/.test(e.type))return;if(e.tomselect){e.tomselect.clear(true);}else if(/^(checkbox|radio)$/.test(e.type)){e.checked=false;}else if(e.tagName==='SELECT'){e.selectedIndex=-1;}else{e.value='';}});if(this.form)this.form.requestSubmit();">{% translate "Clear" %}</button>
+              onpointerdown="if(event.button===0){event.preventDefault();this.dataset.pressed='1';this.click();}"
+              onclick="var u=this.dataset.pressed;delete this.dataset.pressed;if(event.isTrusted&&u&&event.detail)return;var p=this.closest('[popover]');p.dataset.sent='1';p.querySelectorAll('[name]').forEach(function(e){if(/^(hidden|submit|button)$/.test(e.type))return;if(e.tomselect){e.tomselect.clear(true);}else if(/^(checkbox|radio)$/.test(e.type)){e.checked=false;}else if(e.tagName==='SELECT'){e.selectedIndex=-1;}else{e.value='';}});if(this.form)this.form.requestSubmit();">{% translate "Clear" %}</button>
       <button type="submit"
               class="btn btn-primary btn-sm max-sm:min-h-11 max-sm:px-5"
-              onpointerdown="if(event.button===0){event.preventDefault();this.click();}"
-              onclick="if(event.isTrusted&&event.detail){event.preventDefault();return;}this.closest('[popover]').dataset.sent='1';">{% translate "Apply" %}</button>
+              onpointerdown="if(event.button===0){event.preventDefault();this.dataset.pressed='1';this.click();}"
+              onclick="var u=this.dataset.pressed;delete this.dataset.pressed;if(event.isTrusted&&u&&event.detail){event.preventDefault();return;}this.closest('[popover]').dataset.sent='1';">{% translate "Apply" %}</button>
     </div>
   </div>
 </div>

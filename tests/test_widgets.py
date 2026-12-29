@@ -466,7 +466,9 @@ class TestNumberMaskInput:
             pytest.param({"scale": True}, "scale", id="scale a boolean"),
             pytest.param({"autofix": "yes"}, "autofix", id="autofix as text"),
             pytest.param({"autofix": 1}, "autofix", id="autofix as a number"),
-            pytest.param({"pad_fractional_zeros": "x"}, "pad_fractional_zeros", id="pad"),
+            pytest.param(
+                {"pad_fractional_zeros": "x"}, "pad_fractional_zeros", id="pad"
+            ),
             pytest.param({"normalize_zeros": "x"}, "normalize_zeros", id="normalise"),
             pytest.param(
                 {"thousands_separator": "  "}, "thousands_separator", id="two spaces"
@@ -1574,6 +1576,7 @@ FRUIT = [("a", "Apple"), ("b", "Banana"), ("c", "Cherry")]
 # the package's.
 TOM_SELECT_JS = [
     "mvp_forms/vendor/tom-select/tom-select.complete.min.js",
+    "mvp_forms/controls.js",
     "mvp_forms/tomselect.js",
 ]
 TOM_SELECT_CSS = {
@@ -2593,7 +2596,10 @@ class TestImageInput:
         assert group.find("input", attrs={"type": "checkbox"}) is None
 
     def test_its_media_names_its_script(self):
-        assert ImageInput().media._js == ["mvp_forms/image-input.js"]
+        assert ImageInput().media._js == [
+            "mvp_forms/controls.js",
+            "mvp_forms/image-input.js",
+        ]
 
     def test_the_file_name_is_not_shown_unless_asked_for(self):
         group = image_input_of(ImageInput(), StoredImage("people/ada.jpg"))
@@ -3495,3 +3501,35 @@ class TestCharactersLeftInput:
         widget = CharactersLeftInput()
 
         assert widget.value_from_datadict({"text": "ab\ncd"}, {}, "text") == "ab\ncd"
+
+
+class TestTheScriptsAWidgetNames:
+    @pytest.mark.parametrize(
+        "widget",
+        [
+            PatternMaskInput("0"),
+            PartialDateInput(),
+            ImageInput(),
+            ChipSelect(),
+            CharactersLeftInput(),
+            TomSelect(),
+        ],
+        ids=lambda widget: type(widget).__name__,
+    )
+    def test_each_is_deferred_and_follows_the_shared_start_up(self, widget):
+        scripts = widget.media.render_js()
+
+        assert all(" defer" in script for script in scripts)
+        shared = [i for i, script in enumerate(scripts) if "controls.js" in script]
+        assert len(shared) == 1
+        assert shared[0] == len(scripts) - 2
+
+    def test_a_form_of_several_widgets_names_the_shared_start_up_once(self):
+        class Form(forms.Form):
+            number = forms.CharField(widget=PatternMaskInput("0"))
+            born = PartialDateField(widget=PartialDateInput())
+            fruit = forms.ChoiceField(choices=FRUIT, widget=TomSelect)
+
+        scripts = Form().media.render_js()
+
+        assert len([script for script in scripts if "controls.js" in script]) == 1

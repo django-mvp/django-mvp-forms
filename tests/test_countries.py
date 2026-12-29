@@ -87,6 +87,15 @@ class TestCountrySelect:
             assert "${data.flag}" in template
             assert "${data.text}" in template
 
+    @pytest.mark.parametrize("widget", WIDGETS)
+    def test_no_placeholder_sits_in_a_single_quoted_attribute(self, widget):
+        select = draw(widget())
+
+        render = json.loads(select["data-tom-select"])["render"]
+
+        for template in render.values():
+            assert re.search(r"'[^']*\$\{", template) is None
+
     def test_a_value_is_shown_as_chosen(self):
         select = draw(CountrySelect(), "NZ")
 

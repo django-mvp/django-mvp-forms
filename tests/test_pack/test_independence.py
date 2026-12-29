@@ -1334,6 +1334,7 @@ class TestDistributedFiles:
         assert files == [
             "mvp_forms/characters-left.js",
             "mvp_forms/choice-fold.js",
+            "mvp_forms/controls.js",
             "mvp_forms/image-input.js",
             "mvp_forms/imask.js",
             "mvp_forms/partial-date.js",
