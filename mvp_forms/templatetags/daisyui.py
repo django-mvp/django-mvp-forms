@@ -1641,7 +1641,7 @@ def daisyui_classes(value: str | None) -> str:
 
 
 @register.filter(is_safe=True)
-def daisyui_tab_group(panes: str) -> str:
+def daisyui_tab_group(panes: str, group_name: str = "") -> str:
     """Give the radios of one tab holder a group name no other holder has.
 
     When no radio is checked, which is so when the first tab was given
@@ -1651,6 +1651,8 @@ def daisyui_tab_group(panes: str) -> str:
 
     Args:
         panes: The drawn tabs of one holder, each a radio followed by its content.
+        group_name: The name the holder drew for its radios. A holder that is
+            not the package's own gives none, and the group is named at random.
 
     Returns:
         The panes with the placeholder name replaced by one name for the holder.
@@ -1659,7 +1661,8 @@ def daisyui_tab_group(panes: str) -> str:
         panes = panes.replace(
             TAB_GROUP_PLACEHOLDER, f"{TAB_GROUP_PLACEHOLDER} checked", 1
         )
-    return panes.replace(TAB_GROUP_PLACEHOLDER, f'name="tabs-{secrets.token_hex(4)}"')
+    name = group_name or f"tabs-{secrets.token_hex(4)}"
+    return panes.replace(TAB_GROUP_PLACEHOLDER, f'name="{escape(name)}"')
 
 
 @register.filter
@@ -1708,7 +1711,7 @@ def daisyui_toolbar_dropdown(
     label: str = "",
     size: str = "",
     align: str = "start",
-    apply_on_change: bool = False,
+    apply_on_change: bool | str = False,
     css_id: str = "",
 ) -> SafeString:
     """Draw bound fields as a toolbar dropdown, in a template with no layout.
@@ -1727,7 +1730,8 @@ def daisyui_toolbar_dropdown(
         size: The button's size. The form's when empty.
         align: ``"start"`` or ``"end"``.
         apply_on_change: Send the form as soon as a single-choice field in the
-            panel changes.
+            panel changes. Written as an attribute, it is the text ``"true"`` or
+            ``"false"``, in any case.
         css_id: The panel's id. Built from the first field when empty.
 
     Returns:
@@ -1735,8 +1739,9 @@ def daisyui_toolbar_dropdown(
 
     Raises:
         ValueError: There is no bound field, a value is not a bound field, the
-            fields belong to more than one form, or ``align`` is neither
-            ``"start"`` nor ``"end"``.
+            fields belong to more than one form, ``align`` is neither
+            ``"start"`` nor ``"end"``, or ``apply_on_change`` is a text other
+            than ``"true"`` or ``"false"``.
         InvalidChoice: The size is not one daisyUI has for a button.
     """
     held = component_fields("toolbar-dropdown", field, fields)
@@ -1746,12 +1751,34 @@ def daisyui_toolbar_dropdown(
         label=label or None,
         size=size or None,
         align=align or "start",
-        apply_on_change=bool(apply_on_change),
+        apply_on_change=read_flag("apply_on_change", apply_on_change),
         css_id=css_id or None,
     )
     helper = FormHelper()
     helper.layout = Layout(dropdown)
     return SafeString(helper.render_layout(form, context, TEMPLATE_PACK))
+
+
+def read_flag(name: str, value: bool | str) -> bool:
+    """Read a component attribute that says yes or no.
+
+    Args:
+        name: The attribute, for the message.
+        value: A boolean, or the text ``"true"`` or ``"false"`` in any case, or
+            no text, which a component states for an attribute it was not given.
+
+    Returns:
+        What the value says.
+
+    Raises:
+        ValueError: The value is a text other than ``"true"`` or ``"false"``.
+    """
+    if not isinstance(value, str):
+        return bool(value)
+    words = {"true": True, "false": False, "": False}
+    if value.lower() not in words:
+        raise ValueError(f'{name} is "true" or "false", not "{value}"')
+    return words[value.lower()]
 
 
 def component_fields(component: str, field: Any, fields: Any) -> list[BoundField]:

@@ -12,11 +12,11 @@
   </{{ drawn.attached_tag }}>
 {% elif drawn.is_floating %}
   <label{% if field.id_for_label %} for="{{ field.id_for_label }}"{% endif %} class="floating-label">
-    <span>{{ field.label }}{% include "daisyui/required_marker.html" %}</span>
+    <span{% if label_class %} class="{{ label_class }}"{% endif %}>{{ field.label }}{% include "daisyui/required_marker.html" %}</span>
     {{ drawn.render }}
   </label>
 {% else %}
   {{ drawn.render }}
 {% endif %}
 {% if drawn.is_joined %}{{ buttons }}</div>{% endif %}
-{% if field_class %}</div>{% endif %}{% include "daisyui/field_messages.html" %}
+{% include "daisyui/field_messages.html" %}{% if field_class %}</div>{% endif %}

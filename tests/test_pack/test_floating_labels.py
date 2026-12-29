@@ -482,3 +482,15 @@ class TestFloatingLabelEscaping:
         soup = draw(source, form=form)
 
         assert soup.find(id="id_markup")["placeholder"] == form["markup"].label
+
+
+class TestTheHelpersLabelClass:
+    def test_it_reaches_the_name_and_not_the_label_that_holds_the_input(self, draw):
+        form = FloatingForm(layout=[Choice("name", label="floating")])
+        form.helper.label_class = "sm:sr-only"
+
+        soup = draw(TAG, form=form)
+
+        label = floating_label_of(soup, "name")
+        assert "sm:sr-only" not in label["class"]
+        assert "sm:sr-only" in label.find("span")["class"]

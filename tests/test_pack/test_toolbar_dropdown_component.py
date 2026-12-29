@@ -103,6 +103,27 @@ class TestMarkup:
         assert not panel.has_attr("onchange")
 
 
+class TestApplyOnChangeAsText:
+    @pytest.mark.parametrize(("text", "applies"), [("true", True), ("False", False)])
+    def test_a_text_is_read_as_the_word_it_spells(self, parse, text, applies):
+        soup = drawn_component(
+            parse,
+            f'<c-toolbar-dropdown :field="form.status" apply_on_change="{text}" />',
+            form=ToolbarForm(),
+        )
+
+        (panel,) = soup.find_all(attrs={"popover": True})
+        assert panel.has_attr("onchange") is applies
+
+    def test_any_other_text_is_refused(self, parse):
+        with pytest.raises(ValueError, match="maybe"):
+            drawn_component(
+                parse,
+                '<c-toolbar-dropdown :field="form.status" apply_on_change="maybe" />',
+                form=ToolbarForm(),
+            )
+
+
 class TestRefusals:
     def test_a_size_daisyui_does_not_have_raises_naming_it(self, parse):
         with pytest.raises(InvalidChoice, match="huge"):

@@ -7,23 +7,34 @@ templates were written for, and are passed through unchanged so that a form
 imports them from here. The ``daisyui`` template pack draws each of them.
 """
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from html import unescape
 from typing import Any, cast
 
 from crispy_forms.bootstrap import (
-    Accordion,
-    AccordionGroup,
+    Accordion as CrispyAccordion,
+)
+from crispy_forms.bootstrap import (
+    AccordionGroup as CrispyAccordionGroup,
+)
+from crispy_forms.bootstrap import (
     Alert,
     FormActions,
     InlineCheckboxes,
     InlineField,
     InlineRadios,
-    Modal,
     StrictButton,
-    Tab,
-    TabHolder,
     UneditableField,
+)
+from crispy_forms.bootstrap import (
+    Modal as CrispyModal,
+)
+from crispy_forms.bootstrap import (
+    Tab as CrispyTab,
+)
+from crispy_forms.bootstrap import (
+    TabHolder as CrispyTabHolder,
 )
 from crispy_forms.layout import HTML, BaseInput, Field, LayoutObject
 from crispy_forms.layout import Fieldset as CrispyFieldset
@@ -69,6 +80,193 @@ __all__ = [
     "ToolbarItem",
     "UneditableField",
 ]
+
+
+IDS_MARK = "mvp_forms_ids"
+
+
+def scoped_id(form: Any, context: Context, identifier: str) -> str:
+    """Return an id that no other element of the page draws.
+
+    The id starts with the form's prefix, so the forms of a formset do not share
+    it, and takes a number when the same id was already handed out while the
+    page was rendered, as two fieldsets of one legend would.
+
+    Args:
+        form: The form the layout object is drawn in.
+        context: The template context of the render.
+        identifier: The id the layout object would draw on its own.
+
+    Returns:
+        The identifier, prefixed and numbered where it must be.
+    """
+    taken = cast(dict[Any, Any], context.render_context.dicts[0]).setdefault(
+        IDS_MARK, set()
+    )
+    prefix = f"{form.prefix}-" if form.prefix else ""
+    base = candidate = f"{prefix}{identifier}"
+    number = 1
+    while candidate in taken:
+        number += 1
+        candidate = f"{base}-{number}"
+    taken.add(candidate)
+    return candidate
+
+
+@contextmanager
+def scoped(layout_object: Any, form: Any, context: Context, *names: str) -> Any:
+    """Draw a layout object under ids of its own, and put its ids back after.
+
+    An id the developer wrote is left as it is: only the ids the layout object
+    made up, from its name or at random, are prefixed and numbered.
+
+    Args:
+        layout_object: A layout object whose ids are attributes.
+        form: The form the layout object is drawn in.
+        context: The template context of the render.
+        *names: The attributes holding ids that the layout object made up.
+    """
+    held = {name: getattr(layout_object, name) for name in names}
+    for name, value in held.items():
+        setattr(layout_object, name, scoped_id(form, context, value))
+    try:
+        yield
+    finally:
+        for name, value in held.items():
+            setattr(layout_object, name, value)
+
+
+class Tab(CrispyTab):
+    """A tab, whose id carries the form's prefix when the developer gave none."""
+
+    def __init__(
+        self, name: str, *fields: Any, css_id: str | None = None, **kwargs: Any
+    ) -> None:
+        super().__init__(name, *fields, css_id=css_id, **kwargs)
+        self.id_made_up = css_id is None
+
+    def render(
+        self,
+        form: Any,
+        context: Context,
+        template_pack: str = TEMPLATE_PACK,
+        **kwargs: Any,
+    ) -> Any:
+        """Draw the tab under an id of its own."""
+        names = ("css_id",) if self.id_made_up else ()
+        with scoped(self, form, context, *names):
+            return super().render(form, context, template_pack, **kwargs)
+
+
+class TabHolder(CrispyTabHolder):
+    """Tabs, whose radios form one group named for the form and the render."""
+
+    group_name = ""
+
+    def render(
+        self,
+        form: Any,
+        context: Context,
+        template_pack: str = TEMPLATE_PACK,
+        **kwargs: Any,
+    ) -> Any:
+        """Draw the tabs with a radio group name no other holder on the page has."""
+        self.group_name = scoped_id(form, context, "tabs")
+        return super().render(form, context, template_pack, **kwargs)
+
+
+class AccordionGroup(CrispyAccordionGroup):
+    """An accordion group, whose id carries the form's prefix when none was given."""
+
+    def __init__(
+        self, name: str, *fields: Any, css_id: str | None = None, **kwargs: Any
+    ) -> None:
+        super().__init__(name, *fields, css_id=css_id, **kwargs)
+        self.id_made_up = css_id is None
+
+    def render(
+        self,
+        form: Any,
+        context: Context,
+        template_pack: str = TEMPLATE_PACK,
+        **kwargs: Any,
+    ) -> Any:
+        """Draw the group under an id of its own."""
+        names = ("css_id",) if self.id_made_up else ()
+        with scoped(self, form, context, *names):
+            return super().render(form, context, template_pack, **kwargs)
+
+
+class Accordion(CrispyAccordion):
+    """An accordion, whose id carries the form's prefix when none was given."""
+
+    def __init__(self, *groups: Any, css_id: str | None = None, **kwargs: Any) -> None:
+        super().__init__(*groups, css_id=css_id, **kwargs)
+        self.id_made_up = css_id is None
+
+    def render(
+        self,
+        form: Any,
+        context: Context,
+        template_pack: str = TEMPLATE_PACK,
+        **kwargs: Any,
+    ) -> Any:
+        """Draw the accordion under an id of its own."""
+        names = ("css_id",) if self.id_made_up else ()
+        with scoped(self, form, context, *names):
+            return super().render(form, context, template_pack, **kwargs)
+
+
+class Modal(CrispyModal):
+    """A native dialog, whose ids carry the form's prefix when none were given.
+
+    A dialog carries neither ``role`` nor ``tabindex``: the element has the
+    role, and a ``tabindex`` would make the box take focus in place of its first
+    field.
+    """
+
+    def __init__(
+        self,
+        *fields: Any,
+        css_id: str | None = None,
+        title_id: str | None = None,
+        **kwargs: Any,
+    ) -> None:
+        super().__init__(
+            *fields,
+            css_id=css_id or "modal_id",
+            title_id=title_id or "modal_title_id",
+            **kwargs,
+        )
+        self.ids_made_up = [
+            name
+            for name, given in (("css_id", css_id), ("title_id", title_id))
+            if given is None
+        ]
+        own = {"template", "title", "css_class", "title_class"}
+        self.attributes = {k: v for k, v in kwargs.items() if k not in own}
+        self.name_title()
+
+    def name_title(self) -> None:
+        """Write the attributes of the dialog, which name its title."""
+        self.flat_attrs = flatatt(
+            {**self.attributes, "aria-labelledby": f"{self.title_id}-label"}
+        )
+
+    def render(
+        self,
+        form: Any,
+        context: Context,
+        template_pack: str = TEMPLATE_PACK,
+        **kwargs: Any,
+    ) -> Any:
+        """Draw the dialog under ids of its own."""
+        try:
+            with scoped(self, form, context, *self.ids_made_up):
+                self.name_title()
+                return super().render(form, context, template_pack, **kwargs)
+        finally:
+            self.name_title()
 
 
 class InvalidMember(ValueError):
@@ -553,20 +751,20 @@ class Fieldset(CrispyFieldset):
         in_error = any(
             pointer.name in form.errors for pointer in self.get_field_names()
         )
-        name = self.css_id or slugify(strip_tags(legend) or self.description)
-        prefix = f"{form.prefix}-" if form.prefix else ""
-        context.update(
-            {
-                "fieldset": self,
-                "legend": SafeString(legend),
-                "fields": fields,
-                "fieldset_id": f"{prefix}{name or 'fieldset'}",
-                "fieldset_in_error": in_error,
-                "fieldset_open": self.open or in_error,
-            }
+        name = self.css_id or slugify(
+            strip_tags(legend) or self.description, allow_unicode=True
         )
+        names = {
+            "fieldset": self,
+            "legend": SafeString(legend),
+            "fields": fields,
+            "fieldset_id": scoped_id(form, context, name or "fieldset"),
+            "fieldset_in_error": in_error,
+            "fieldset_open": self.open or in_error,
+        }
         template = self.get_template_name(template_pack)
-        return render_to_string(template, cast(dict[str, Any], context.flatten()))
+        with context.push(names):
+            return render_to_string(template, cast(dict[str, Any], context.flatten()))
 
 
 class FormText(LayoutObject):
