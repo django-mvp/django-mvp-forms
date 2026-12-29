@@ -41,7 +41,6 @@ document.addEventListener("mvp-forms:imask", (event) =>
   window.heard.push({
     id: event.target.id,
     instance: event.detail.mask instanceof window.IMask.InputMask,
-    mask: event.detail.mask,
   }));
 """
 # A listener that sets an option the widgets do not carry, on one input only.
@@ -297,17 +296,19 @@ class TestInputsAddedAfterThePageLoads:
 
     def test_an_input_that_leaves_the_page_lets_go_of_its_mask(self, masked_page):
         page = masked_page()
-        page.evaluate(LISTEN)
+        page.evaluate(
+            """document.addEventListener("mvp-forms:imask", (event) => {
+              window.held = event.detail.mask;
+            })"""
+        )
         page.evaluate(INSERT_INPUT, {"kind": "pattern", "mask": "000"})
-        page.wait_for_function("window.heard.length > 0")
+        page.wait_for_function("window.held !== undefined")
 
         released = page.evaluate(
             """() => {
-              const input = document.getElementById("id_later");
-              const mask = window.heard.find((each) => each.id === "id_later").mask;
-              input.remove();
+              document.getElementById("id_later").remove();
               return new Promise((done) =>
-                setTimeout(() => done(mask.el === undefined), 50));
+                setTimeout(() => done(window.held.el === undefined), 50));
             }"""
         )
 
