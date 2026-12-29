@@ -892,7 +892,40 @@ class ToolbarItem(LayoutObject):
         for item in form.helper.layout:
             if isinstance(item, ToolbarItem):
                 toolbar.update(item.held_names(form))
+
+    Args:
+        *fields: The fields, or layout objects holding them.
+        size: The size of the button or fields, as a ``Choice`` states it.
+        css_id: The id of the element around what it draws.
+        css_class: Classes of your own on that element.
+        template: A template of your own to draw it with.
+        **kwargs: Attributes of that element.
+
+    Raises:
+        ValueError: It holds no field.
+        InvalidChoice: The size is not one daisyUI has for a button.
     """
+
+    def __init__(
+        self,
+        *fields: Any,
+        size: str | None = None,
+        css_id: str | None = None,
+        css_class: str | None = None,
+        template: str | None = None,
+        **kwargs: Any,
+    ) -> None:
+        if not fields:
+            raise ValueError(f"A {type(self).__name__} holds at least one field")
+        allowed = Modifiers.names("size", Modifiers.button)
+        if size is not None and size not in allowed:
+            raise InvalidChoice("size", size, allowed)
+        self.fields = list(fields)
+        self.size = size
+        self.css_id = css_id
+        self.css_class = css_class
+        self.template = template or self.template
+        self.flat_attrs = flatatt(kwargs)
 
     def held_names(self, form: Any) -> list[str]:
         """Name the form's fields this holds, at any depth.
@@ -969,22 +1002,19 @@ class ToolbarDropdown(ToolbarItem):
         template: str | None = None,
         **kwargs: Any,
     ) -> None:
-        if not fields:
-            raise ValueError("A ToolbarDropdown holds at least one field")
+        super().__init__(
+            *fields,
+            size=size,
+            css_id=css_id,
+            css_class=css_class,
+            template=template,
+            **kwargs,
+        )
         if align not in self.alignments:
             raise ValueError(f"{align!r} is not an alignment: use 'start' or 'end'")
-        allowed = Modifiers.names("size", Modifiers.button)
-        if size is not None and size not in allowed:
-            raise InvalidChoice("size", size, allowed)
-        self.fields = list(fields)
         self.label = label
-        self.size = size
         self.align = align
         self.apply_on_change = apply_on_change
-        self.css_id = css_id
-        self.css_class = css_class
-        self.template = template or self.template
-        self.flat_attrs = flatatt(kwargs)
 
     def button_size(self, context: Context, form: Any) -> str:
         """Return the class of the button's size.
@@ -1123,17 +1153,14 @@ class ToolbarInline(ToolbarItem):
         template: str | None = None,
         **kwargs: Any,
     ) -> None:
-        if not fields:
-            raise ValueError("A ToolbarInline holds at least one field")
-        allowed = Modifiers.names("size", Modifiers.button)
-        if size is not None and size not in allowed:
-            raise InvalidChoice("size", size, allowed)
-        self.fields = list(fields)
-        self.size = size
-        self.css_id = css_id
-        self.css_class = css_class
-        self.template = template or self.template
-        self.flat_attrs = flatatt(kwargs)
+        super().__init__(
+            *fields,
+            size=size,
+            css_id=css_id,
+            css_class=css_class,
+            template=template,
+            **kwargs,
+        )
 
     def render(
         self,

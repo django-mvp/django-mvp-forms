@@ -558,9 +558,7 @@ class FieldInput:
             widget = copy.copy(widget)
             if self.template_name:
                 widget.template_name = self.template_name
-            widget.get_context = self.file_context(  # type: ignore[method-assign]
-                widget.get_context
-            )
+            self.add_to_context(widget, self.add_file_context)
         elif self.template_name:
             widget = copy.copy(widget)
             widget.template_name = self.template_name
@@ -572,37 +570,50 @@ class FieldInput:
             for index, part in enumerate(widget.widgets):
                 self.decorate_part(widget, index, part, joined=joined)
             if isinstance(widget, RangeInput):
-                widget.get_context = self.range_context(  # type: ignore[method-assign]
-                    widget.get_context
-                )
+                self.add_to_context(widget, self.add_range_context)
         return widget
 
-    def range_context(self, get_context: Callable[..., dict]) -> Callable[..., dict]:
-        """Wrap a range's context so that it knows whether a label is drawn.
+    @staticmethod
+    def add_to_context(
+        widget: forms.Widget, add: Callable[[dict[str, Any]], None]
+    ) -> None:
+        """Make a copy of a widget add what the pack resolved to its own context.
 
-        A range drawn with no label above it shows the label inside its first
-        frame, which only its own template can do.
+        Only the widget's own context reaches its template, so what the pack
+        resolved for it is added there, on the copy that is drawn. The field's
+        own widget is not changed.
 
         Args:
-            get_context: The copy's own ``get_context``.
-
-        Returns:
-            A function that returns the same context with ``label`` and
-            ``unlabelled`` set.
+            widget: The copy of the field's widget.
+            add: Called with the widget's part of the context each time it is
+                made, to add to it.
         """
+        get_context = widget.get_context
 
-        def with_label(*args: Any, **kwargs: Any) -> dict:
+        def with_resolved(*args: Any, **kwargs: Any) -> dict:
             context = get_context(*args, **kwargs)
-            context["widget"]["label"] = self.label_text
-            context["widget"]["unlabelled"] = not self.show_labels
-            if not self.show_labels:
-                # The label takes the first frame, so each end's name moves into
-                # its input as the placeholder.
-                for part in context["widget"]["subwidgets"]:
-                    part["attrs"].setdefault("placeholder", part["frame_name"])
+            add(context["widget"])
             return context
 
-        return with_label
+        widget.get_context = with_resolved  # type: ignore[method-assign]
+
+    def add_range_context(self, widget: dict[str, Any]) -> None:
+        """Tell a range whether a label is drawn.
+
+        A range drawn with no label above it shows the label inside its first
+        frame, which only its own template can do. It sets ``label`` and
+        ``unlabelled``.
+
+        Args:
+            widget: The range's part of the context.
+        """
+        widget["label"] = self.label_text
+        widget["unlabelled"] = not self.show_labels
+        if not self.show_labels:
+            # The label takes the first frame, so each end's name moves into
+            # its input as the placeholder.
+            for part in widget["subwidgets"]:
+                part["attrs"].setdefault("placeholder", part["frame_name"])
 
     def joins_parts(self, widget: forms.MultiWidget) -> bool:
         """Whether a multi-widget's parts are drawn as one daisyUI join.
@@ -636,42 +647,29 @@ class FieldInput:
             own widget is not changed.
         """
         drawn = cast(forms.Widget, copy.copy(widget))
-        drawn.get_context = self.choice_context(  # type: ignore[method-assign]
-            drawn.get_context
-        )
+        self.add_to_context(drawn, self.add_choice_context)
         return drawn
 
-    def choice_context(self, get_context: Callable[..., dict]) -> Callable[..., dict]:
-        """Wrap a choice widget's context so that it carries what the pack resolved.
+    def add_choice_context(self, widget: dict[str, Any]) -> None:
+        """Give a choice widget what the pack resolved.
 
         The widget names its own inputs, so only the resolved classes are
-        added: to each input, the clearing choice's too, and as
-        ``choice_class`` for the card's label, which is not an input.
+        added: to each input, the clearing choice's too, and as ``choice_class``
+        for the card's label, which is not an input.
 
         Args:
-            get_context: The copy's own ``get_context``.
-
-        Returns:
-            A function that returns the same context with the size, the colour
-            and the error written.
+            widget: The choice widget's part of the context.
         """
-
-        def with_choices(*args: Any, **kwargs: Any) -> dict:
-            context = get_context(*args, **kwargs)
-            widget = context["widget"]
-            options = [*widget["options"]]
-            if widget["clearing"]:
-                options.append(widget["clearing"])
-            for option in options:
-                attrs = option["attrs"]
-                attrs["class"] = " ".join(
-                    filter(None, [attrs.get("class"), *self.choice_input_classes])
-                )
-            if self.choice_label_classes:
-                widget["choice_class"] = " ".join(self.choice_label_classes)
-            return context
-
-        return with_choices
+        options = [*widget["options"]]
+        if widget["clearing"]:
+            options.append(widget["clearing"])
+        for option in options:
+            attrs = option["attrs"]
+            attrs["class"] = " ".join(
+                filter(None, [attrs.get("class"), *self.choice_input_classes])
+            )
+        if self.choice_label_classes:
+            widget["choice_class"] = " ".join(self.choice_label_classes)
 
     @property
     def choice_colors(self) -> list[str]:
@@ -727,44 +725,29 @@ class FieldInput:
             drawn.is_required = widget.is_required
             drawn.is_localized = widget.is_localized
         drawn.template_name = self.rating_template
-        context = self.rating_context(drawn.get_context)
-        drawn.get_context = context  # type: ignore[method-assign]
+        self.add_to_context(drawn, self.add_rating_context)
         return drawn
 
-    def rating_context(self, get_context: Callable[..., dict]) -> Callable[..., dict]:
-        """Wrap a rating widget's context so that it carries what the pack resolved.
+    def add_rating_context(self, widget: dict[str, Any]) -> None:
+        """Give a rating the wrapper's class and its inputs.
 
-        Only the widget's own context reaches its template, so the wrapper's class
-        and the inputs, each with its class and its name, are added there, on the
-        copy of the widget that is drawn.
+        It sets ``rating_class`` and ``inputs``. ``inputs`` holds the clearing
+        input first, whatever its place among the choices, and then the stars in
+        the field's order, each with its class and its name.
 
         Args:
-            get_context: The copy's own ``get_context``.
-
-        Returns:
-            A function that returns the same context with ``rating_class`` and
-            ``inputs`` set. ``inputs`` holds the clearing input first, whatever
-            its place among the choices, and then the stars in the field's order.
+            widget: The rating's part of the context.
         """
-
-        def with_rating(*args: Any, **kwargs: Any) -> dict:
-            context = get_context(*args, **kwargs)
-            widget = context["widget"]
-            options = [
-                option for optgroup in widget["optgroups"] for option in optgroup[1]
-            ]
-            clearing = [option for option in options if option["value"] == ""]
-            stars = [option for option in options if option["value"] != ""]
-            star_classes = [*self.star_classes, *self.star_modifiers]
-            for option in clearing:
-                self.name_input(option, [self.clearing_class])
-            for option in stars:
-                self.name_input(option, star_classes)
-            widget["rating_class"] = self.rating_class
-            widget["inputs"] = clearing + stars
-            return context
-
-        return with_rating
+        options = [option for optgroup in widget["optgroups"] for option in optgroup[1]]
+        clearing = [option for option in options if option["value"] == ""]
+        stars = [option for option in options if option["value"] != ""]
+        star_classes = [*self.star_classes, *self.star_modifiers]
+        for option in clearing:
+            self.name_input(option, [self.clearing_class])
+        for option in stars:
+            self.name_input(option, star_classes)
+        widget["rating_class"] = self.rating_class
+        widget["inputs"] = clearing + stars
 
     def name_input(self, option: dict, classes: list[str]) -> None:
         """Class and name one input of a rating, for this render.
@@ -841,30 +824,17 @@ class FieldInput:
         if name and "aria-label" not in part.attrs:
             part.attrs["aria-label"] = name
 
-    def file_context(self, get_context: Callable[..., dict]) -> Callable[..., dict]:
-        """Wrap a file input's context so that it carries what the pack resolved.
+    def add_file_context(self, widget: dict[str, Any]) -> None:
+        """Give a file input the classes of its removal checkbox and its label.
 
-        Only the widget's own context reaches its template, so the classes the
-        pack resolved for the checkbox that removes a held file, and the field's
-        label as plain text, are added there, on the copy of the widget that is
-        drawn. An image input writes the label as its thumbnail's alternative
-        text.
+        An image input writes the label as its thumbnail's alternative text. It
+        sets ``removal_class`` and ``label``.
 
         Args:
-            get_context: The copy's own ``get_context``.
-
-        Returns:
-            A function that returns the same context with ``removal_class`` and
-            ``label`` set.
+            widget: The file input's part of the context.
         """
-
-        def with_resolved(*args: Any, **kwargs: Any) -> dict:
-            context = get_context(*args, **kwargs)
-            context["widget"]["removal_class"] = " ".join(self.removal_modifiers)
-            context["widget"]["label"] = self.label_text
-            return context
-
-        return with_resolved
+        widget["removal_class"] = " ".join(self.removal_modifiers)
+        widget["label"] = self.label_text
 
     @property
     def is_group(self) -> bool:
