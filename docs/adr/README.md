@@ -27,6 +27,10 @@ set the old record's status to `superseded by NNNN` and add a line pointing at
 the new one, which in turn names what it replaces. The history of a decision is
 the useful part.
 
+A record that amends another says so in its status, naming the record it amends, and the amended
+record gains "amended by NNNN" with the sentence that no longer holds, so a reader of the old one
+is sent to the new one. Two records never share a number: a test fails on a duplicate.
+
 Numbers are claimed when the file lands on the main branch, not when the branch
 is created. Two branches open at once will otherwise both take the next number
 and collide silently.

@@ -746,7 +746,7 @@ dev = [
     { name = "django-controlled-vocabularies", specifier = ">=0.4.0" },
     { name = "django-countries", specifier = ">=9.1.0" },
     { name = "django-mvp", git = "https://github.com/django-mvp/django-mvp.git?branch=main" },
-    { name = "django-mvp-sphinx", specifier = ">=0.12.0" },
+    { name = "django-mvp-sphinx", specifier = ">=0.13.3" },
     { name = "django-pint", specifier = ">=1.0.4" },
     { name = "django-timezone-field", specifier = ">=7.2.2" },
     { name = "django-tomselect", specifier = ">=2026.6.2" },

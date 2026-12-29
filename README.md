@@ -59,7 +59,7 @@ INSTALLED_APPS = [
 ]
 ```
 
-The host project supplies daisyUI itself. The pack's templates are markup and need no stylesheet of ours, and the package may ship one more stylesheet for its own interactive layout objects, whose classes are named `mvp-…` and listed in this README when a project may style them; the package's one stylesheet, for Tom Select controls, comes with the media of the package's own Tom Select widgets and is linked after each of django-tomselect's controls the pack draws, as described under [django-tomselect](https://github.com/django-mvp/django-mvp-forms#django-tomselect). Pages that draw these forms must load daisyUI 5. Its CDN build needs no build step, so daisyUI's own CDN install in the page's `<head>` is enough:
+The host project supplies daisyUI itself. The pack's templates are markup and need no stylesheet of ours, and the package ships scripts and stylesheets for its interactive widgets and layout objects, each of which comes with the media of the widget or layout object that needs it and is listed in [What the package loads](https://github.com/django-mvp/django-mvp-forms#what-the-package-loads). The classes of its own that a project may style are named `mvp-…` and listed in this README. Pages that draw these forms must load daisyUI 5. Its CDN build needs no build step, so daisyUI's own CDN install in the page's `<head>` is enough:
 
 ```html
 <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
@@ -140,6 +140,45 @@ If nothing is drawn, or crispy-forms raises a template error:
 - `crispy_forms` and `mvp_forms` are both in `INSTALLED_APPS`.
 - The page loads daisyUI 5, from the CDN build or from a Tailwind build that scans the package, as described above.
 
+## What the package loads
+
+The pack's templates are markup and load nothing. Each file below comes with the media of the widget or layout object named beside it, and a page that draws none of them loads none. The package's scripts are deferred, and a widget with a script lists `mvp_forms/controls.js`, which they share, before its own script, so Django puts it on the page once and in front.
+
+| File | Named by | What it does |
+|---|---|---|
+| `mvp_forms/controls.js` | every widget below that has a script | Starts each script on the elements it draws, on the page as it loads and as elements are added or removed, with one observer for them all |
+| `mvp_forms/imask.js` | `PatternMaskInput`, `RegexMaskInput`, `NumberMaskInput`, `DynamicMaskInput`, `CoordinateMaskInput`, `PartialDateMaskInput`, `PointInput` | Hands each input's options to IMask, which the page loads |
+| `mvp_forms/partial-date.js` | `PartialDateInput`, `PartialDateSelect` | Keeps a date's three parts in step |
+| `mvp_forms/vendor/tom-select/tom-select.complete.min.js` and `mvp_forms/tomselect.js` | `TomSelect`, `TomSelectMultiple`, `TimeZoneSelect`, `CountrySelect`, `CountrySelectMultiple` | Tom Select's complete build, and the script that starts a control on each select |
+| `mvp_forms/vendor/tom-select/tom-select.min.css` and `mvp_forms/tomselect.css` | the same widgets | Tom Select's own stylesheet, and the pack's, which is also linked after each django-tomselect control the pack draws |
+| `mvp_forms/image-input.js` | `ImageInput` | Shows the chosen image, and sizes the thumbnail |
+| `mvp_forms/characters-left.js` | `CharactersLeftInput`, `CharactersLeftTextarea` | Writes the characters-left line |
+| `mvp_forms/choice-fold.js` | `ChipSelect`, `ChipSelectMultiple`, `CardSelect`, `CardSelectMultiple` | Folds a long list of choices behind a button |
+| `mvp_forms/toolbar-dropdown.css` | `ToolbarDropdown` and `<c-toolbar-dropdown>` | Places the panel against its button, linked after the first dropdown a page draws and no other |
+
+`{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write no media, so render `{{ form.media }}` in the page template. A page that loads one of these scripts itself, with `{% static %}`, loads `mvp_forms/controls.js` first. A script loaded without it writes one error to the browser's console and does nothing.
+
+### Content Security Policy
+
+The package asks little of a Content Security Policy:
+
+- **Scripts** are files. `script-src 'self'`, with the origin that serves IMask where you use a mask, starts every widget, and no template writes an inline `<script>`.
+- **Styles** are classes and a stylesheet each. No template writes a `style` attribute. The range input's proportions are Tailwind classes, the image input's script sets the thumbnail's size from the page's own script file, and a toolbar dropdown's panel is anchored by the popover itself. `style-src 'self'` is enough, and no widget needs `style-src-attr 'unsafe-inline'`.
+- **Inline event handlers** are the one thing a strict policy takes away. These six places write an `on…` attribute, and nothing else the package draws does:
+
+| Where | Handlers | What a strict policy takes away |
+|---|---|---|
+| A `Modal`'s close button | `onclick` | The button does nothing. Escape still closes a modal your page opened, and a modal drawn open for an error has no other way to close |
+| An `Alert`'s dismiss button | `onclick` | The button does nothing, and the alert stays where it is |
+| A `ToolbarDropdown`'s panel | `onbeforetoggle`, and `onchange` with `apply_on_change` | Closing the panel after a change no longer sends the form, and a choice no longer sends it at once. Apply still sends the form |
+| Its Clear button | `onpointerdown`, `onclick` | The button does nothing: it neither empties the panel's fields nor sends the form |
+| Its Apply button | `onpointerdown`, `onclick` | The button still sends the form, but no longer acts as the pointer goes down |
+| The flag of django-countries' `CountrySelectWidget` | `onchange`, written by django-countries | The flag stays as the page drew it |
+
+The panel still opens and closes, and a tab, an accordion and everything else the pack draws work under any policy. To turn the handlers back on, allow them and nothing more with `script-src-attr 'unsafe-inline'`, or with `script-src-attr 'unsafe-hashes'` and the SHA-256 hash of each handler's text, which is the value of its attribute in `daisyui/layout/modal.html`, `daisyui/layout/alert.html` or `daisyui/layout/toolbar_dropdown.html` and has to be worked out again if a release changes it. Do not put `'unsafe-inline'` in `script-src` to get the same result: it also allows every inline `<script>` block on the page, which a strict policy exists to refuse.
+
+A project that keeps its policy strict can draw the two buttons its own way (see [Replacing one template](https://github.com/django-mvp/django-mvp-forms#replacing-one-template)). A close button written as `<button type="button" class="btn daisyui-size" commandfor="{{ modal.css_id }}" command="close">` in your own `daisyui/layout/modal.html` closes the dialog with no script, in a browser that has the `command` and `commandfor` attributes, which Chrome, Firefox and Safari gained during 2025. `Alert(..., dismiss=False)` draws an alert with no button. The button that opens a modal in the example under "Container layout objects" is an inline handler too: write it as `<button type="button" commandfor="name-modal" command="show-modal">Edit name</button>`, or open the modal from a script file of your own.
+
 ## Public surface
 
 Each module of the package lists in `__all__` the names this README documents, and those names are what a project may rely on across releases. A name a module defines and does not list is internal: any release may change it or remove it. A name `mvp_forms.widgets` imported from one of its modules before this list was written, such as `Check`, can still be imported from there. Every tag and filter of the `daisyui` tag library other than `daisyui_field` and `daisyui_button` is internal, whichever tags the pack adds.
@@ -148,7 +187,7 @@ Each module of the package lists in `__all__` the names this README documents, a
 
 Selected with the two settings above. Every field is drawn inside a daisyUI `fieldset`. A field of one input has a label and its input, except a single checkbox, whose label holds the checkbox and is tied to it by `for`. A field of several inputs that share one label, such as a radio group, a checkbox group or a date drawn as three selects, is drawn as a `<fieldset>` with a `<legend>`, which is described by the field's help text and errors, and which is named by an `aria-label` when the form draws no labels.
 
-The pack draws radio and checkbox groups, a date's selects and a clearable file input from templates of its own, which the form renderer loads, and which a host project replaces in a way of its own (see [Replacing one template](#replacing-one-template)). A widget subclass that names a template of its own is drawn by that template, with the daisyUI class only.
+The pack draws radio and checkbox groups, a date's selects and a clearable file input from templates of its own, which the form renderer loads, and which a host project replaces in a way of its own (see [Replacing one template](https://github.com/django-mvp/django-mvp-forms#replacing-one-template)). A widget subclass that names a template of its own is drawn by that template, with the daisyUI class only. The widget templates are loaded through the form renderer, so the project's `FORM_RENDERER` must load Django templates: Django's default renderer and `TemplatesSetting` do, and its `Jinja2` renderer does not, so the first group, date or file field it draws fails.
 
 The label is tied to the input, and a required field's label carries a marker that assistive technology skips. The input announces itself as required, as invalid when it has errors, and by its help text and error messages as its description. Label, help text and errors are escaped unless you mark them safe. Help text, the label of a single checkbox, the label of each option in a radio or checkbox group and the label of a file input's removal checkbox wrap onto as many lines as they need, so a long one never makes the form wider than a narrow page. Their input stays centred beside the lines, as daisyUI draws it. Text attached to an input stays on one line. Every id the pack writes is built from the form's `auto_id`, so forms with different prefixes never share one, and a form with `auto_id=False` gets none.
 
@@ -159,7 +198,7 @@ These inputs are drawn as daisyUI components, whichever way crispy-forms is aske
 - `Select`, `SelectMultiple` and `NullBooleanSelect`, and selects with named groups, as `select`, and the three selects of a date drawn by `SelectDateWidget`, each named by an `aria-label` of Year, Month or Day unless the widget carries an `aria-label` of its own. The part is read from the end of the select's name, so a subclass that renames `year_field`, `month_field` or `day_field` names its own selects
 - `CheckboxInput`, as `checkbox`, inside its own label, with `checkbox-error` when invalid
 - `RadioSelect`, as a group of `radio` inputs, and `CheckboxSelectMultiple`, as a group of `checkbox` inputs: each option is an input inside a label of its own, tied to it by `for`, with `radio-error` or `checkbox-error` when invalid. Choices with named groups sit under their name in a nested `<fieldset>`, and an attribute a widget sets on one option stays on that option. A required checkbox group does not mark its options `required`, since that would demand all of them
-- `FileInput` and `ClearableFileInput`, as `file-input`, with `file-input-error` when invalid. A `ClearableFileInput` whose field holds a file shows a link to it, and, when the field is optional, a removal checkbox in a label of its own; a required field offers no removal and its input is not `required`, so it can be submitted without choosing another file. A widget that allows several files keeps `multiple`. An image field given `ImageInput` shows its image, as [Image input](#image-input) describes.
+- `FileInput` and `ClearableFileInput`, as `file-input`, with `file-input-error` when invalid. A `ClearableFileInput` whose field holds a file shows a link to it, and, when the field is optional, a removal checkbox in a label of its own; a required field offers no removal and its input is not `required`, so it can be submitted without choosing another file. A widget that allows several files keeps `multiple`. An image field given `ImageInput` shows its image, as [Image input](https://github.com/django-mvp/django-mvp-forms#image-input) describes.
 - `HiddenInput` and `MultipleHiddenInput`, as `<input type="hidden">` and nothing around it, which is described below
 - the parts of a `MultiWidget`, each as the component of its own kind, so a `SplitDateTimeField` is two `input` elements. A part that is hidden has no class
 
@@ -179,11 +218,11 @@ With `{% crispy form %}` the pack follows these `FormHelper` settings:
 
 `help_text_inline` and `error_text_inline` are ignored.
 
-A class, placeholder, input type or row count you give a widget is kept. The pack never changes an input's type, so a date field is a text input unless its widget says otherwise. Fields with any other widget are still drawn in place, without a daisyUI class, except that the parts of a multi-widget are drawn as the inputs they are (see [A multi-widget field](#a-multi-widget-field)).
+A class, placeholder, input type or row count you give a widget is kept. The pack never changes an input's type, so a date field is a text input unless its widget says otherwise. Fields with any other widget are still drawn in place, without a daisyUI class, except that the parts of a multi-widget are drawn as the inputs they are (see [A multi-widget field](https://github.com/django-mvp/django-mvp-forms#a-multi-widget-field)).
 
 ### Disabled and read-only fields
 
-The pack adds no class for either state, and no attribute either, except in one case: `UneditableField` writes `disabled` (see [An uneditable field](#an-uneditable-field)). A field with `disabled=True` is drawn by Django with `disabled` on its input, on every option of a radio or checkbox group, and on the removal checkbox of a file field that holds a file, and daisyUI draws its disabled look from that attribute for every component the pack uses. A disabled field still shows its value, except a password input, which never draws one. The browser does not submit a disabled input, and Django takes the field's initial value instead.
+The pack adds no class for either state, and no attribute either, except in one case: `UneditableField` writes `disabled` (see [An uneditable field](https://github.com/django-mvp/django-mvp-forms#an-uneditable-field)). A field with `disabled=True` is drawn by Django with `disabled` on its input, on every option of a radio or checkbox group, and on the removal checkbox of a file field that holds a file, and daisyUI draws its disabled look from that attribute for every component the pack uses. A disabled field still shows its value, except a password input, which never draws one. The browser does not submit a disabled input, and Django takes the field's initial value instead.
 
 Read-only is the browser's and exists only on text inputs and textareas. Set `readonly` on the widget, `forms.TextInput(attrs={"readonly": True})`, and it reaches the input unchanged, with the input's name and value, so the browser still submits it. The attribute does nothing on a select, a checkbox, a radio or a file input, and the pack does not try to make it: use `disabled` for those.
 
@@ -323,12 +362,12 @@ class SiteFilterForm(forms.Form):
 - `apply_on_change=True` sends the form and closes the panel as soon as a value is chosen in a single-choice field in the panel: a select, a Tom Select holding one value or a radio group. Clearing a Tom Select holding one value with its clear button sends the form too. A multiple-choice Tom Select, a text box and a range keep Apply, because each pick or keystroke would reload the list. It is off by default, and meant for a dropdown holding one single-choice field. In a panel with several fields, a choice in a single-choice one sends the form with the others as they stand.
 - `css_id` is the panel's id. With none, it is built from the form's prefix, the first field's name and `dropdown`, such as `status-dropdown`, so two dropdowns on a page never share one. `css_class` and the other keyword arguments go on the element around the button and the panel.
 - Every field in the panel is drawn with its label, help text and errors, even where the form hides labels in the row. The fields stay part of the form around the dropdown, so the form sends every filter in the row. A field the form does not have is passed by, as django-crispy-forms passes it in any layout object, and a dropdown holding none of the form's fields draws nothing.
-- A dropdown counts as set when any field in it is drawn with a value that is not empty, whether the value comes from the request or from the field's initial value. A multiple-choice field counts each value chosen, a field of several parts counts once when any part holds a value, a choice whose value is empty, such as "Any", does not count, and an initial value of `0` does. A yes/no field (`NullBooleanField`, which is what django-filter's `BooleanFilter` draws) counts when either answer is chosen, "No" as well as "Yes". A set button is drawn in daisyUI's active state with a dot on its corner, and carries the class `toolbar-dropdown-chosen`. Its width does not change. A screen reader hears how many values are chosen.
+- A dropdown counts as set when any field in it is drawn with a value that is not empty, whether the value comes from the request or from the field's initial value. A multiple-choice field counts each value chosen, a field of several parts counts once when any part holds a value, a choice whose value is empty, such as "Any", does not count, and an initial value of `0` does. A yes/no field (`NullBooleanField`, which is what django-filter's `BooleanFilter` draws) counts when either answer is chosen, "No" as well as "Yes". A set button is drawn in daisyUI's active state with a dot on its corner, and carries the class `mvp-toolbar-dropdown-chosen`. Its width does not change. A screen reader hears how many values are chosen.
 - A dropdown holding a field with an error draws its button as daisyUI's error state, outlined with a red dot, marked `aria-invalid`, and never in the set state at once.
-- `toolbar-dropdown-chosen` is the one class on the button the package promises you and never styles, so a project can give a set filter a look of its own. Every other class the dropdown writes belongs to the package.
+- `mvp-toolbar-dropdown-chosen` is the one class on the button the package promises you and never styles, so a project can give a set filter a look of its own. Every other class the dropdown writes belongs to the package. The button also still carries its former name, `toolbar-dropdown-chosen`, which is deprecated and is removed in the next minor version: move a rule written against it to the new name.
 - The panel is a popover, so it opens, closes on Escape and closes on a press outside it with no script.
-- Apply sends the form, with every filter in the row. Closing the panel with Escape or a press outside it sends the form too, once, when a field in the form holds something other than it held when the panel opened, and sends nothing when nothing changed. Clear empties the fields of its own panel, a Tom Select control's chosen values included, leaves every other dropdown as it is, and sends the form. Each press sends the form once, whether it was made with the keyboard or a pointer, and a pointer press acts as it goes down.
-- These behaviours are inline handlers on the panel and its two buttons, and the package writes no script file for them. Under a Content-Security-Policy that forbids inline handlers the panel still opens and closes, and Apply still sends the form. Closing with a change no longer sends it, Clear no longer empties anything, and a button no longer acts as the pointer goes down. A host project that wants them back allows inline handlers for its pages, with `script-src-attr 'unsafe-inline'` or with `'unsafe-inline'` in `script-src`, as it does for the modal and the alert below.
+- Apply sends the form, with every filter in the row. Closing the panel with Escape or a press outside it sends the form too, once, when a field in that panel holds something other than it held when the panel opened, and sends nothing when nothing changed. Clear empties the fields of its own panel, a Tom Select control's chosen values included, leaves every other dropdown as it is, and sends the form. Each press sends the form once, whether it was made with the keyboard or a pointer, and a pointer press acts as it goes down.
+- These behaviours are inline handlers on the panel and its two buttons, and the package writes no script file for them. What a Content Security Policy that forbids inline handlers takes away, and how to allow them, is in [Content Security Policy](https://github.com/django-mvp/django-mvp-forms#content-security-policy).
 - The panel is placed under its button with CSS anchor positioning, so it hangs under the button only in a browser that draws anchored popovers. In a browser that does not, it still opens, closes and sends the form as described, and the stylesheet does not say where it sits.
 - The first dropdown a page draws writes a link to the stylesheet `mvp_forms/toolbar-dropdown.css` straight after itself, and no other dropdown does, so a page needs nothing added and a page without a dropdown links nothing. The stylesheet takes every colour from the theme.
 - `template=` draws the dropdown with a template of your own, and a template at `daisyui/layout/toolbar_dropdown.html` in your project replaces the pack's for every dropdown.
@@ -506,13 +545,7 @@ class ProfileForm(forms.Form):
 - `block=True` is accepted and changes nothing, because daisyUI has no counterpart to the Bootstrap class it adds. `alert-block` is never drawn.
 - The content is trusted. It is written into the page as markup, as django-crispy-forms documents, so a tag in it is a tag in the page, and a context value in it is not filled in. Anything a person typed must be escaped before it is put there, for example with `django.utils.html.escape` or `format_html`.
 
-Two of the buttons above run a line of script written on the button itself, in its `onclick` attribute: the close button of a `Modal` and the dismiss button of an `Alert`. Neither HTML nor daisyUI has another way to do either job that works in every browser daisyUI supports. A page served with a Content Security Policy that forbids inline event handlers, such as `script-src 'self'` with nothing more, draws both buttons and neither does anything:
-
-- Tabs and an accordion use no script and work under any policy, as does everything else the pack draws.
-- A modal your page opened as a modal is still closed with the Escape key. A modal drawn open because a field in it has an error has no other way to close, and an alert stays where it is.
-- Both buttons work when the policy allows inline event handlers, with `script-src-attr 'unsafe-inline'` or with `'unsafe-inline'` in `script-src`. To allow these two handlers and no other, add `'unsafe-hashes'` and the SHA-256 hash of each handler's text to either directive. The text is the value of `onclick` in `daisyui/layout/modal.html` and in `daisyui/layout/alert.html`, and the hash has to be worked out again if a release changes that text.
-- A project that keeps its policy strict can draw the buttons its own way (see [Replacing one template](https://github.com/django-mvp/django-mvp-forms#replacing-one-template)). A close button written as `<button type="button" class="btn daisyui-size" commandfor="{{ modal.css_id }}" command="close">` in your own `daisyui/layout/modal.html` closes the dialog with no script, in a browser that has the `command` and `commandfor` attributes. Chrome, Firefox and Safari all gained them during 2025, and an older browser draws a button that does nothing. `Alert(..., dismiss=False)` draws an alert with no button.
-- The button in the example above that opens the modal is an inline handler too. Under such a policy write it as `<button type="button" commandfor="name-modal" command="show-modal">Edit name</button>`, or open the modal from a script file of your own.
+Two of the buttons above run a line of script written on the button itself, in its `onclick` attribute: the close button of a `Modal` and the dismiss button of an `Alert`. Under a Content Security Policy that forbids inline event handlers both draw and neither does anything. [Content Security Policy](https://github.com/django-mvp/django-mvp-forms#content-security-policy) lists what a strict policy takes away, how to allow these handlers and how to draw the buttons with no script.
 
 Buttons are drawn as daisyUI buttons. `FormActions` and `StrictButton` come from `mvp_forms.layout`:
 
@@ -528,7 +561,7 @@ FormActions(
 )
 ```
 
-- `Submit`, `Reset` and `Button` are `<input>` elements of type `submit`, `reset` and `button`, each carrying `btn` (a `Submit` also `btn-primary`). Their value can read the page's context, as in `Submit("save", "Save {{ user.username }}")`. Pass `disabled=True` to draw one disabled. Seven class names are never drawn, even when you give them yourself, because django-crispy-forms writes them for other template packs: `btn-inverse`, `ctrlHolder`, `blockLabel`, `error`, `tab-pane`, `active` and `alert-block`. Every one of them is dropped from the `css_class` of these buttons, of a `MultiField` (and its `label_class`), of a `Tab` and of an `Alert`, so a class of your own called `active` on any of them is not drawn either.
+- `Submit`, `Reset` and `Button` are `<input>` elements of type `submit`, `reset` and `button`, each carrying `btn` (a `Submit` also `btn-primary`). Their value can read the page's context, as in `Submit("save", "Save {{ user.username }}")`. Pass `disabled=True` to draw one disabled. Eight class names are never drawn, even when you give them yourself, because django-crispy-forms writes them for other template packs: `btn-inverse`, `ctrlHolder`, `blockLabel`, `error`, `tab-pane`, `active`, `alert-block` and `uneditable-input`. Every one of them is dropped from the `css_class` of these buttons, of a `MultiField` (and its `label_class`), of a `Tab` and of an `Alert`, so a class of your own called `active` on any of them is not drawn either.
 - `StrictButton` is a `<button>` of type `button` unless you give another `type=`. Its content may hold markup and context values; the values are escaped.
 - `ButtonHolder` and `FormActions` hold buttons side by side in one container, wrapping on a narrow page. `ButtonHolder` accepts an id and classes; `FormActions` also keeps any other attributes.
 - A button added to the form helper with `self.helper.add_input(Submit("save", "Save"))` is drawn after the fields, inside the form element, in a container of its own. It is the same element as the same button in a layout, with two limits that are django-crispy-forms' own: the value of a `Submit`, `Reset` or `Button` added this way is drawn as written and is not rendered as a template, and `template=` applies to a button in a layout only. A `StrictButton` added to the helper is drawn as it is in a layout. A `Hidden` added to the helper is drawn inside the form, outside the container of the buttons. With `form_tag` off, the buttons of a layout are still drawn.
@@ -648,7 +681,7 @@ class SearchForm(forms.Form):
 
 - The frame holds no `<label>` for the field. The input has an `aria-label` equal to the field's label, and on a text input or a textarea a `placeholder` equal to it as well. A placeholder or an `aria-label` that the widget sets is kept. A label marked safe reaches both as plain text.
 - The help text and the error element are still drawn, still described by the input, and a failing input has `aria-invalid` and its error modifier.
-- A single checkbox keeps its `<label>`, with the checkbox inside it. A select and a radio group get no placeholder; a select is named by an `aria-label` and a group by an `aria-label` on its fieldset, without a legend.
+- A single checkbox keeps its `<label>`, with the checkbox inside it. A select and a radio group get no placeholder; a select is named by an `aria-label` and also shows its label as text inside its frame, as [ADR 0061](https://github.com/django-mvp/django-mvp-forms/blob/main/docs/adr/0061-a-select-with-no-label-above-it-shows-its-label-in-its-frame.md) decides for every select with no label above it, and a group is named by an `aria-label` on its fieldset, without a legend.
 - A field beside it that is not inline keeps its label. `css_class` and extra attributes go to the input, `wrapper_class` reaches the frame's outer element and `template=` draws your own template.
 
 #### A multi-widget field
@@ -1103,7 +1136,7 @@ Every setting is keyword-only. A setting a widget does not have, or a value a se
 | card widgets | `icons` | a mapping from a value to markup | The icon of a choice, drawn as the markup given, so mark it safe. The package names no icon set. |
 | card widgets | `meta` | a mapping from a value to text | A short line above a choice's label. It is escaped unless marked safe. |
 | card widgets | `columns` | `1`, `2` or `3` | The number of cards across on a wide screen, 2 by default. One card sits across on a narrow screen. Any other number raises when the widget is made. |
-| card widgets | `mark` | `"end"` or `"start"` | The side of the card the radio or checkbox is drawn on. With `"end"`, the default, a card draws its icon, its text and then its mark. With `"start"` it draws the mark, the icon and then the text. Any other value raises a `ValueError` naming `mark` when the widget is made. |
+| card widgets | `mark` | `"end"` or `"start"` | The side of the card the radio or checkbox is drawn on. With `"end"`, the default, a card draws its icon, its text and then its mark. With `"start"` it draws the mark, the text and then the icon. Any other value raises a `ValueError` naming `mark` when the widget is made. |
 
 Each mapping is optional for every choice, and a choice a mapping does not name is drawn with its label alone. A mapping is read by the choice's value as text, so a `ModelChoiceField` is keyed by primary key. A mapping keyed by a value the field does not offer is passed over.
 
@@ -1159,7 +1192,7 @@ Three classes in `mvp_forms.widgets` hold what the seven share, for a project th
 - `FoldedChoices` builds on `ChoiceLayout` and adds `show`, `fold_label` and the split of the choices into those on show and those in the fold.
 - `CardChoices` builds on `FoldedChoices` and adds `descriptions`, `icons`, `meta`, `columns` and `mark`.
 
-#### What is not supported
+#### What the choice widgets do not support
 
 - A second tap on a chosen single choice that clears it. The empty choice is the way to clear.
 - Reordering the choices in the browser, and folding by a count of choices instead of by named values.
@@ -1214,7 +1247,7 @@ A choice stated for the form that a kind of input has no modifier for is passed 
 
 A floating label stated for the form is passed over for every field that cannot take one, listed under "Floating labels", with no error. Stated on one of them it raises `InvalidChoice` with `kind="label"`, the field as `target` and nothing allowed, and so does one stated around a button. A name other than `floating` raises it with `floating` allowed.
 
-A `Join` that holds a layout object it cannot join, which is anything but a field name, a `Field`, a `Choice` and a button, or a field it cannot draw as an input or a select, raises `InvalidMember`, from `mvp_forms.layout`, when the form is drawn. It is a `ValueError` carrying `member`: the layout object's class name, or the field's name. Nothing is passed over, because a field is named in the group on purpose. See "Joined groups".
+A `Join` that holds a layout object it cannot join, which is anything but a field name, a `Field`, a `Choice`, a button and an `HTML` (a subclass of `HTML` still raises it), or a field it cannot draw as an input or a select, raises `InvalidMember`, from `mvp_forms.layout`, when the form is drawn. It is a `ValueError` carrying `member`: the layout object's class name, or the field's name. Nothing is passed over, because a field is named in the group on purpose. See "Joined groups".
 
 A name in `FormChoices(fields=...)` that is not a field of the form raises `UnknownField`, a `KeyError` whose `names` lists them, when a field of the form is drawn.
 
@@ -1356,7 +1389,7 @@ Every required field in the project now carries that marker, in its label, in a 
 
 #### The templates
 
-Each row is one template the pack distributes. `Draws` says what it draws. `Handed` lists the names the pack's own template reads from outside itself, which a replacement can read too: a value Django or django-crispy-forms supplies is listed by its name alone, and `drawn` and `table`, which the pack supplies, are listed one level down, by the part read, as `drawn.is_group`. A template that sets `drawn` or `table` itself is not handed it and lists none, and `daisyui/frame.html` and `daisyui/field_body.html` are handed `drawn` by whichever template includes them. `Found by` is the route above.
+Each row is one template the pack distributes, apart from the django-cotton components under `cotton/`, which are documented with their component (see "Toolbar dropdown"). `Draws` says what it draws. `Handed` lists the names the pack's own template reads from outside itself, which a replacement can read too: a value Django or django-crispy-forms supplies is listed by its name alone, and `drawn` and `table`, which the pack supplies, are listed one level down, by the part read, as `drawn.is_group`. A template that sets `drawn` or `table` itself is not handed it and lists none, and `daisyui/frame.html` and `daisyui/field_body.html` are handed `drawn` by whichever template includes them. `Found by` is the route above.
 
 The pack's own template tags also read the page's context, which no template shows. For example `daisyui_field` reads `form_show_labels`, `form_show_errors` and `wrapper_class`, and `daisyui_layout_object` reads `form` and `template_pack`. A replacement that calls a tag gets what the pack's template gets. The list covers what is written in a template and not what the tags read.
 
@@ -1422,7 +1455,7 @@ Two tags carry the form's size to the buttons the pack draws inside a container.
 | `mvp_forms/widgets/image.html` | An image field drawn by `ImageInput`: a thumbnail of the stored image, the file input or, with `show_input=False`, a button over the thumbnail that opens the file picker, the removal checkbox of an optional field, a revert button and a status line, each carrying the `data-image-input-` hook its script reads. | `widget` | `FORM_RENDERER` |
 | `mvp_forms/widgets/point.html` | A point drawn by `PointInput`: a latitude input and a longitude input, each inside its own daisyUI `input` frame that shows its name before it. | `widget` | `FORM_RENDERER` |
 | `mvp_forms/widgets/framed_parts.html` | The parts of a point or a range, each inside its own daisyUI `input` frame that shows its name before it, two to a row from `sm` up. `point.html` is this template alone, and `range.html` includes it when the range is neither joined nor drawn without a label. | `widget` | `FORM_RENDERER` |
-| `mvp_forms/widgets/range.html` | A range drawn by `RangeInput`, `DateRangeInput` or `DateTimeRangeInput`: two inputs, each inside its own daisyUI `input` frame that shows its end's name, the two frames joined when `joined` is set, or both inputs in one frame with the separator between them when `compact` is set. In a form with labels off, the field's label in the first frame. | `widget` | `FORM_RENDERER` |
+| `mvp_forms/widgets/range.html` | A range input drawn by `RangeInput`, `DateRangeInput` or `DateTimeRangeInput`: two inputs, each inside its own daisyUI `input` frame that shows its end's name, the two frames joined when `joined` is set, or both inputs in one frame with the separator between them when `compact` is set. In a form with labels off, the field's label in the first frame. | `widget` | `FORM_RENDERER` |
 | `mvp_forms/widgets/scale.html` | A single choice drawn by `ScaleSelect`: one row of segments, one radio input for each choice, the words for the two ends under the row where they are given, and the choice that clears the field after it, where `widget` also holds `options`, the choices in the order they are drawn without the one that clears, and `clearing`. | `widget` | `FORM_RENDERER` |
 | `mvp_forms/widgets/pills.html` | A choice drawn by `PillSelect` or `PillSelectMultiple`: a wrapping row of toggles, one radio or checkbox input for each choice, where `widget` also holds `options` and `clearing`, which a single choice draws last. | `widget` | `FORM_RENDERER` |
 | `mvp_forms/widgets/choice_input.html` | One input of a scale, pill, chip or card widget, which each of those templates includes for every choice: the radio or checkbox with the name, value and attributes of `option`, marked `data-choice-folded` when `folded` is set. | `folded`, `option` | `FORM_RENDERER` |
@@ -1462,7 +1495,7 @@ Every other tag and filter of the pack is internal: `daisyui_button_size`, `dais
 
 ### django-tomselect
 
-The pack draws the select widgets of [django-tomselect](https://github.com/OmenApps/django-tomselect) so that they sit in a daisyUI form as a stock select does. It covers the single and the multiple widget, over a model and over a list of choices: `TomSelectModelWidget`, `TomSelectModelMultipleWidget`, `TomSelectIterablesWidget` and `TomSelectIterablesMultipleWidget`, which `TomSelectModelChoiceField`, `TomSelectModelMultipleChoiceField`, `TomSelectChoiceField` and `TomSelectMultipleChoiceField` build. django-tomselect is not a dependency of the package and no module of the package imports it, so a project without it is drawn as before.
+The pack draws the select widgets of [django-tomselect](https://github.com/OmenApps/django-tomselect) so that they sit in a daisyUI form as a stock select does. It covers the single and the multiple widget, over a model and over a list of choices: `TomSelectModelWidget`, `TomSelectModelMultipleWidget`, `TomSelectIterablesWidget` and `TomSelectIterablesMultipleWidget`, which `TomSelectModelChoiceField`, `TomSelectModelMultipleChoiceField`, `TomSelectChoiceField` and `TomSelectMultipleChoiceField` build. django-tomselect is not a dependency of the package. Only `mvp_forms.countries` imports it, where it is installed, for its autocomplete view, so a project without it is drawn as before.
 
 `{{ form|crispy }}` and `{% crispy form %}` need nothing from you for these widgets. They write daisyUI's `select` class on the `<select>` with `w-full`, the size, the colour and the variant stated for the form or for the field, and `select-error` in place of the colour on a field in error, exactly as for a stock select. A disabled field carries the `disabled` attribute and its label is tied to the select. Tom Select copies the classes of the element it replaces to the wrapper it builds, so the wrapper is a daisyUI select, and the dropdown sits inside it and takes its size from it. The package ships one stylesheet, `mvp_forms/tomselect.css`, that draws Tom Select controls, whether django-tomselect builds them or this package's own [Tom Select widgets](https://github.com/django-mvp/django-mvp-forms#tom-select-widgets) do. It fits Tom Select's own parts, its tags, its dropdown and its clear button, inside them. Every colour, radius and size in it comes from the daisyUI theme, so a control follows the theme as a stock select does, and the stylesheet styles nothing outside a control, other than the list of a select marked `data-open-list`, which sits beside its select. The pack writes a link to the stylesheet straight after each django-tomselect control it draws, after the markup django-tomselect writes, so a page that draws one loads it with nothing more from you. A browser fetches it once however many links a page holds. A select in error, one that carries `aria-invalid="true"`, has its control drawn in the theme's error colour, as `select-error` draws a stock select.
 
@@ -1621,7 +1654,7 @@ TOMSELECT = {"DEFAULT_CONFIG": {"use_htmx": True}}
 
 Without it a control's script starts the control when the document finishes loading, and a swapped-in form is not a document load. The package changes nothing to make this automatic. Give each form you fetch a prefix of its own, such as one that counts the fetches, so that a second copy swapped in beside or over the first does not repeat its ids. The stylesheet needs nothing more, since it is already loaded by the page that fetches. A page reached by htmx navigation starts its controls in the same way.
 
-#### What is not supported
+#### What of django-tomselect is not supported
 
 - django-tomselect's token widget, `TomSelectTokenWidget`, which the stylesheet does not style.
 - django-tomselect's Bootstrap looks.
@@ -1712,7 +1745,7 @@ The settings arrive in `data-tom-select` under Tom Select's own names. The examp
 
 A widget refuses a setting that cannot be right when the form class is defined, so the mistake shows at import and not on a page. A `ValueError` names the argument for a placeholder, a `none_text` or a `count_text` that is not text or is empty, for `clear_button`, `remove_button` or `counted` that is not `True` or `False`, and for a `max_items` that is a boolean, is not a whole number or is below one. It also names `none_text` or `count_text` given to a widget that is not counted, and `remove_button` on a counted widget, whose values are not shown. `TomSelect` has none of the settings only `TomSelectMultiple` has, and given one it raises `TypeError`.
 
-Tom Select does not search a single control by typing while it holds a value, so a person clears it or clicks an option, and the clear button makes that visible. `max_items=1` makes Tom Select draw the control as a single one while the form still receives a list. The two buttons are Tom Select plugins, which the copy of Tom Select the package ships carries, as [What to load](https://github.com/django-mvp/django-mvp-forms#what-to-load) says.
+Tom Select does not search a single control by typing while it holds a value, so a person clears it or clicks an option, and the clear button makes that visible. `max_items=1` makes Tom Select draw the control as a single one while the form still receives a list. The two buttons are Tom Select plugins, which the copy of Tom Select the package ships carries, as [What to load](https://github.com/django-mvp/django-mvp-forms#what-to-load-for-the-tom-select-widgets) says.
 
 #### A counted control
 
@@ -1742,7 +1775,7 @@ The setting turns on two of Tom Select's plugins, `checkbox_options` and `dropdo
 
 Each chosen value stays in the control, out of sight, so a screen reader is still told each one by name. Backspace in an empty search box removes the value chosen last, as it does in every Tom Select control.
 
-In a form that draws no labels, such as a row of filters above a list, a counted control would read only "2 selected". The pack draws the field's label inside its frame, so it reads "Category" and then "2 selected", in every state. Pressing the label opens the control, and the control is named by the label. A single control and a stock select are drawn the same way: see `form_show_labels` under [Template pack `daisyui`](#template-pack-daisyui).
+In a form that draws no labels, such as a row of filters above a list, a counted control would read only "2 selected". The pack draws the field's label inside its frame, so it reads "Category" and then "2 selected", in every state. Pressing the label opens the control, and the control is named by the label. A single control and a stock select are drawn the same way: see `form_show_labels` under [Template pack `daisyui`](https://github.com/django-mvp/django-mvp-forms#template-pack-daisyui).
 
 #### A list that stays open
 
@@ -1792,7 +1825,7 @@ class OfficesForm(forms.Form):
 
 The same override works on `TomSelect`. The attribute is for the browser. The field still checks a posted value against its choices and does not look at the attribute, as it does for a stock select, so a value that must never be accepted is refused in the field's `clean`.
 
-#### What to load
+#### What to load for the Tom Select widgets
 
 The form's media brings everything a control needs: a copy of [Tom Select](https://tom-select.js.org/) 2.7.0 that the package ships, Tom Select's own stylesheet, the pack's stylesheet `mvp_forms/tomselect.css`, and the script that starts each control. A page that renders the form's media needs nothing else, and a django-mvp page renders it for every form it draws.
 
@@ -1813,21 +1846,21 @@ The widget's media names these files, in this order:
 - The copy runs only on a page that has no Tom Select yet. A page that loads its own Tom Select before the form's media keeps it, and the widgets' controls are started with it. That copy must be a complete build, or one that registers the plugins the widgets name.
 - A page that also draws a django-tomselect field loads Tom Select twice and nothing breaks. django-tomselect's script carries its own copy, with plugins of its own. When its script comes first, the package's copy does not run and django-tomselect's is kept. When it comes after, it replaces the package's copy before any control has started. Either way both kinds of control start, and one stylesheet draws both.
 - `{% crispy form %}` writes the form's media inside the form. `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write none, so render `{{ form.media }}` in the page template.
-- The script waits for the document to finish loading before it starts the controls, with whichever Tom Select the page holds by then. A Tom Select the page loads later than that, with `async` for example, is not used.
+- The script waits until the page has been parsed before it starts the controls, which is after every classic and deferred script has run, and starts them with whichever Tom Select the page holds by then. A Tom Select the page loads later than that, with `async` for example, is not used, and with none by the time the page has loaded the script writes one warning to the browser's console and leaves each select as a stock select. That is what a page with an AMD loader, such as RequireJS, gets, because the loader takes the copy of Tom Select the package ships.
 - The script is a file and the widget writes no inline script and no inline handler. A page whose Content Security Policy allows scripts from its own origin, and forbids inline script, starts every control.
 - A project that uses none of these widgets never loads any of these files. The pack's own templates still need no script.
 
 A page that renders the script and not Tom Select, by loading `{% static 'mvp_forms/controls.js' %}` and `{% static 'mvp_forms/tomselect.js' %}` alone, draws every select as a stock select. Nothing is started, no error is raised in the browser, and the form submits.
 
-#### What the script does
+#### What the Tom Select script does
 
-The script starts a control on each `select[data-tom-select]` on the page once the document has loaded. It starts nothing on a select that lacks the attribute, so a stock select and a select drawn by django-tomselect's widgets are left alone. A page that includes the script more than once still starts one control on each select.
+The script starts a control on each `select[data-tom-select]` on the page once the page has been parsed. It starts nothing on a select that lacks the attribute, so a stock select and a select drawn by django-tomselect's widgets are left alone. A page that includes the script more than once still starts one control on each select.
 
-It then watches the document for elements added afterwards. A select that your own script inserts, a node that holds one, a row added to a formset and a form that a library swaps into the page all get their control with no script of yours, and so does a select in a `Modal`, which is started before the dialog is opened. Each select has one control. A select moved within the page keeps the control it has, and the elements Tom Select adds as it starts a control are not mistaken for new selects. A select inside a `<template>` is inert and is not started until a copy of it is inserted into the page. A select that htmx swaps in, including the page a boosted link brings, is started once the swap has settled, because until then htmx can give it the classes of a select with the same `id` on the page being left.
+It then asks `mvp_forms/controls.js`, which watches the document, for each select that is added afterwards. A select that your own script inserts, a node that holds one, a row added to a formset and a form that a library swaps into the page all get their control with no script of yours, and so does a select in a `Modal`, which is started before the dialog is opened. Each select has one control. A select moved within the page keeps the control it has, and the elements Tom Select adds as it starts a control are not mistaken for new selects. A select inside a `<template>` is inert and is not started until a copy of it is inserted into the page. A select that htmx swaps in, including the page a boosted link brings, is started once the swap has settled, because until then htmx can give it the classes of a select with the same `id` on the page being left.
 
 It destroys the control of a select that leaves the page, alone or inside an element that is removed, as a form swapped out by htmx is. Tom Select keeps listeners on the document and the window for each control until it is destroyed, so a page that swaps forms in and out would otherwise keep the listeners of every control it had shown. The script looks once each batch of changes has been made, so a select moved within the page is back in it by then and keeps its control. A select that is put back after it was removed gets a new control.
 
-The attribute holds a JSON object, and a widget that states no setting writes `{}`. The script reads three names from it and hands them to Tom Select: `placeholder`, `maxItems` and `plugins`. It also hands Tom Select `maxOptions: null`, so that every option of the field can be found by typing however many there are. Nothing else in the attribute is passed on. A plugin named in `plugins` has to be in the Tom Select the page holds. The copy the package ships, Tom Select's complete build, and django-tomselect's script carry `clear_button`, `remove_button`, `checkbox_options` and `dropdown_input`, and Tom Select's base build does not. The script also copies `data-none-text` and `data-count-text`, where the select has them, to the box that holds the chosen values.
+The attribute holds a JSON object, and a widget that states no setting writes `{}`. The script reads four names from it and hands them to Tom Select: `placeholder`, `maxItems`, `plugins` and `lockOptgroupOrder`, and it turns `render.option` and `render.item`, which a widget writes as templates, into functions that put each value of an option in escaped. Those templates are written with double-quoted attributes and with no `</`, because a value is escaped for text and for a double-quoted attribute only. It also hands Tom Select `maxOptions: null`, so that every option of the field can be found by typing however many there are. Nothing else in the attribute is passed on. A plugin named in `plugins` has to be in the Tom Select the page holds. The copy the package ships, Tom Select's complete build, and django-tomselect's script carry `clear_button`, `remove_button`, `checkbox_options` and `dropdown_input`, and Tom Select's base build does not. The script also copies `data-none-text` and `data-count-text`, where the select has them, to the box that holds the chosen values.
 
 Tom Select moves the label's `for` to the control's own input, and the script copies the select's `aria-describedby` to that input, so the label, the help text and the errors name the element that takes focus. A select that Tom Select refuses is left as it is, the error is reported in the browser's console, and the script goes on to the next select.
 
@@ -1875,11 +1908,11 @@ The event is sent once for each select, and never for a select Tom Select refuse
 
 Every option of the field is written into the page each time the form is drawn. The widgets suit a list short enough to send with the page: the days a shop opens, the topics of an article, the members of a small team. A `ModelMultipleChoiceField` over a large table writes every row, and nothing stops it. For a long list, use [django-tomselect](https://github.com/django-mvp/django-mvp-forms#django-tomselect), whose controls fetch their options from a view as a person types.
 
-#### What is not supported
+#### What the Tom Select widgets do not support
 
 - Adding a value that is not among the field's choices. The field would reject it.
 - Options loaded from a view. That is django-tomselect's.
-- A Tom Select setting other than `placeholder`, `maxItems` and `plugins`, including every setting that is a JavaScript function. The event `mvp-forms:tomselect` is the way to reach those.
+- A Tom Select setting other than `placeholder`, `maxItems`, `plugins`, `lockOptgroupOrder` and `render`, including every setting that is a JavaScript function. The event `mvp-forms:tomselect` is the way to reach those.
 
 ### django-controlled-vocabularies
 
@@ -2106,7 +2139,7 @@ This is the public surface:
 
 The widgets are written for IMask 7, and the package's tests run against 7.6.1. IMask is not a dependency of the package and the package does not distribute it.
 
-#### What to load
+#### What to load for the mask widgets
 
 Two things have to be on a page that draws a masked field: IMask, and the form's media, which names the script.
 
@@ -2119,7 +2152,7 @@ Two things have to be on a page that draws a masked field: IMask, and the form's
 
 - `{% crispy form %}` writes the form's media inside the form, so the page template writes only IMask. A page with several forms drawn this way holds the script once for each of them, and the script acts once however often it is included.
 - `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write no media. Render `{{ form.media }}` in the page template, or load `{% static 'mvp_forms/controls.js' %}` and then `{% static 'mvp_forms/imask.js' %}` yourself. A script loaded without `controls.js` before it logs one error in the browser's console and does nothing.
-- The script waits for the document to finish loading before it looks for IMask, so it may be written before or after IMask, as long as IMask is loaded by the time the document has finished loading. An IMask loaded later than that, with `async` for example, is not found for the inputs already on the page. A project that bundles IMask exposes it as `window.IMask`, the name IMask publishes, and the widgets work as they do with the copy from a CDN.
+- The script waits until the page has been parsed before it looks for IMask, so it may be written before or after IMask, as long as IMask is loaded by then. An IMask loaded later than that, with `async` for example, is not found for the inputs already on the page. A project that bundles IMask exposes it as `window.IMask`, the name IMask publishes, and the widgets work as they do with the copy from a CDN.
 - The script is a file and the widgets write no inline script and no inline handler. A page whose Content Security Policy allows scripts from its own origin and from the origin serving IMask, and forbids inline script, masks every field.
 - A project that uses none of these widgets never loads the script. The pack's own templates still need no script.
 
@@ -2311,7 +2344,7 @@ A field with a `display_char` shows that character, and the form receives what w
 
 Options IMask refuses, such as a regular expression JavaScript cannot compile, leave that one input unmasked and are reported in the browser's console. Every other input on the page is masked as usual.
 
-#### What is not supported
+#### What the mask widgets do not support
 
 An option whose value is a JavaScript function cannot be written in Python and is not supported: function masks, `prepare`, `prepareChar`, `commit`, `validate`, `dispatch`, `format` and `parse`. IMask's date mask needs two of them for any format but its default, so none of the four widgets is a date widget: a date is a pattern of range blocks, and a partial date has a widget of its own, [`PartialDateMaskInput`](https://github.com/django-mvp/django-mvp-forms#partial-dates). There are no widgets for one particular format, such as a phone number or an IBAN, because the pattern differs by country and each is one line with `PatternMaskInput`. IMask's pipes, which format a value with no input, are not covered.
 
@@ -2461,8 +2494,8 @@ A date outside the limits that was sent is drawn again as it was sent, in every 
 
 How a person is kept inside the limits depends on the widget:
 
-- `PartialDateMaskInput` refuses the digit that would leave no date inside the limits, as [What the mask does](#what-the-mask-does) describes.
-- `PartialDateInput` and `PartialDateSelect` offer only the months and days inside the limits, as [What the script does](#what-the-script-does) describes.
+- `PartialDateMaskInput` refuses the digit that would leave no date inside the limits, as [What the mask does](https://github.com/django-mvp/django-mvp-forms#what-the-mask-does) describes.
+- `PartialDateInput` and `PartialDateSelect` offer only the months and days inside the limits, as [What the partial-date script does](https://github.com/django-mvp/django-mvp-forms#what-the-partial-date-script-does) describes.
 - With `PartialDateInput` the year is typed, and a text input has no minimum. A typed year outside the limits keeps the month closed, and the field's error says which limit was crossed once the form is sent. Nothing else in the browser says so. `PartialDateSelect` offers only the years inside the limits, so a person cannot choose one outside them.
 
 #### The masked input
@@ -2482,7 +2515,7 @@ class SampleForm(forms.Form):
 
 `PartialDateMaskInput(attrs=None)` takes HTML attributes and nothing else. Every option is a keyword of the field. The input is drawn with the field's name and id, with `inputmode="numeric"` so a touch device offers a numeric keypad unless your `attrs` state an `inputmode`, and with every other attribute you gave kept. Its `data-imask` holds `{"kind": "partial-date", "resolution": "day"}`, with the field's `max_resolution` in place of `"day"` when the field states one, and `min` and `max` when the field states a limit. It carries a `placeholder` of `YYYY-MM-DD`, `YYYY-MM` or `YYYY` for the field's `max_resolution`, unless your `attrs` state one. In the pack it is an `input`, takes the size, colour and variant stated for the form, and is drawn the same way through Django's own rendering.
 
-The page has to load what a page loads for any mask widget: IMask and the form's media, which names `mvp_forms/imask.js`. [What to load](https://github.com/django-mvp/django-mvp-forms#what-to-load) says how, and how a page's Content Security Policy and a project's bundler are met.
+The page has to load what a page loads for any mask widget: IMask and the form's media, which names `mvp_forms/imask.js`. [What to load](https://github.com/django-mvp/django-mvp-forms#what-to-load-for-the-mask-widgets) says how, and how a page's Content Security Policy and a project's bundler are met.
 
 A page that does not load IMask draws the input as an ordinary text input. Nothing is masked, no error is raised in the browser, and the form submits what was typed to the field, which checks it as it does any value.
 
@@ -2533,7 +2566,7 @@ The widget joins the parts with hyphens and leaves out the empty ones from the r
 
 The widgets name `mvp_forms/partial-date.js` in the form's media. The script needs no IMask, and a page that loads the form's media is all it asks for.
 
-##### What the script does
+##### What the partial-date script does
 
 The script keeps the three parts in step with the calendar as the person fills them in.
 
@@ -2664,7 +2697,7 @@ class SiteForm(forms.Form):
 | latitude `51.50`, longitude `0` | `"SRID=4326;POINT(0 51.50)"` |
 | both empty, not required | `None` |
 
-Each number is written as typed, in plain decimal notation. A GeoDjango model's `PointField` takes that text and turns it into a point when the model is saved, so nothing from `django.contrib.gis` is imported and GDAL is not needed. An empty point is `None`, which a model's `null=True` field takes.
+Each number is written as typed, in plain decimal notation. A GeoDjango model's `PointField` takes that text and turns it into a point when the model is saved (Django's [`PointField`](https://docs.djangoproject.com/en/6.1/ref/contrib/gis/model-api/#pointfield) and [GEOSGeometry input formats](https://docs.djangoproject.com/en/6.1/ref/contrib/gis/geos/#django.contrib.gis.geos.GEOSGeometry) pages describe it), so nothing from `django.contrib.gis` is imported and GDAL is not needed. An empty point is `None`, which a model's `null=True` field takes.
 
 The field is two halves, a `LatitudeField` and a `LongitudeField`, each applying its own range and decimal places and refusing with the codes above. A half's error names the half, and `params["limit_value"]` is that half's bound.
 
@@ -2768,7 +2801,7 @@ class ProfileForm(forms.ModelForm):
 
 `height` and `aspect_ratio` are written on the thumbnail as `data-height` and `data-ratio`, and `mvp_forms/image-input.js` sets `height: calc(<height> * 1rem)` and `aspect-ratio: calc(<aspect_ratio>)` on it when the page loads, so the page holds no `style` attribute that a strict Content Security Policy blocks. The browser works out the width from the two. No class has to exist in your stylesheet for any size or shape. Until the script has run, and always on a page without it, the thumbnail has no set size.
 
-The mask classes daisyUI has today are written out in `mvp_forms/widgets/image.py`, so a Tailwind build that imports the package's source file, as [Installation](#installation) describes, finds them. A name daisyUI adds later is drawn the same way, and works once your stylesheet has its class.
+The mask classes daisyUI has today are written out in `mvp_forms/widgets/image.py`, so a Tailwind build that imports the package's source file, as [Installation](https://github.com/django-mvp/django-mvp-forms#installation) describes, finds them. A name daisyUI adds later is drawn the same way, and works once your stylesheet has its class.
 
 #### What the person sees
 
@@ -2779,7 +2812,7 @@ The mask classes daisyUI has today are written out in `mvp_forms/widgets/image.p
 - While a change waits, a line under the input says the form must be saved for it to take effect. It is announced politely to assistive technology.
 - An error on the field marks the file input invalid, as for any file input. With `show_input=False` the thumbnail's border takes the error colour instead.
 
-#### What the script does
+#### What the image-input script does
 
 `mvp_forms/image-input.js` comes with the form's media, with `mvp_forms/controls.js` before it, needs nothing else on the page and acts once however often the page includes it. It listens on the document, so an image input added later, by a formset or by htmx, is covered with nothing to call. Without it the stored image, the file input and the removal checkbox all work, and only the preview, the revert button, the status line and the thumbnail as a picker are missing.
 
@@ -2823,7 +2856,7 @@ The widget writes one phrase for each count from zero up to the smaller of the l
 
 - A value drawn close to its limit shows the line before anything is typed.
 - A value longer than its limit shows how far over it is, with a minus before the number and in the error colour. Nothing cuts it, and the field's own validation refuses it when it is submitted.
-- A control that is disabled or read-only shows the line only when its value is already close to the limit or over it.
+- A control that is disabled or read-only is counted like any other: with `show_from`, its line shows only when its value is already within that many characters of the limit, or over it.
 - The line is drawn from daisyUI's own classes, as the field's help text is, and needs no stylesheet.
 
 #### Line breaks in a textarea
@@ -2836,13 +2869,13 @@ The line counts as the browser's `maxlength` counts, in UTF-16 code units, so a 
 
 The line is hidden from assistive technology, and a separate polite status message carries the number. It is written when the line first appears from typing, a second after the person stops typing, and at once when no characters are left. It is never written for each key.
 
-#### What the script does
+#### What the characters-left script does
 
 `mvp_forms/characters-left.js` comes with the form's media, needs nothing else on the page and acts once however often the page includes it. It listens on the document, so a field added later, by a formset, a modal or htmx, is covered with nothing to call. A form that uses none of the widgets names no script. Without the script the field has its `maxlength`, the `data-` attributes and nothing else, so it still stops at its limit.
 
 `{% crispy form %}` writes the form's media inside the form. `{{ form|crispy }}`, `{{ field|as_crispy_field }}` and Django's own form rendering write none, so render `{{ form.media }}` in the page template or load `{% static 'mvp_forms/controls.js' %}` and then `{% static 'mvp_forms/characters-left.js' %}` yourself.
 
-#### What is not supported
+#### What the characters-left line does not support
 
 The line is for a text input and a textarea. The Tom Select widgets, the masked inputs, number inputs and every other widget do not offer it. The package's masked inputs fix what can be typed, and a Tom Select control's typing box only searches the field's choices.
 

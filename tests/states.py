@@ -123,6 +123,7 @@ TOOLBAR_DROPDOWN = frozenset(
         "mvp-toolbar-dropdown-body",
         "mvp-toolbar-dropdown-foot",
         "toolbar-dropdown-chosen",
+        "mvp-toolbar-dropdown-chosen",
     }
 )
 

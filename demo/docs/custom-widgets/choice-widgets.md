@@ -106,7 +106,7 @@ safe, and the package names no icon set. A description is escaped. `columns` is
 the number of cards across on a wide screen, 1, 2 or 3, and one card sits across
 on a narrow screen. `mark` is the side of the card the radio or checkbox is
 drawn on: `"end"`, the default, or `"start"`, which draws the mark, then the
-icon, then the text.
+text, then the icon.
 
 ```{live-example} /examples/choice-cards/
 :title: Cards in three, two and one column

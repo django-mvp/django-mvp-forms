@@ -128,9 +128,10 @@ in the error colour, so the error is found without opening every panel.
 ## Styling a filter that is set
 
 A button with a value chosen carries daisyUI's `btn-active` and the class
-`toolbar-dropdown-chosen`. The pack draws nothing from that class, so a project
+`mvp-toolbar-dropdown-chosen`. The pack draws nothing from that class, so a project
 can give set filters a look of its own with one rule, such as
-`.toolbar-dropdown-chosen { @apply btn-primary btn-soft; }`. A button holding
+`.mvp-toolbar-dropdown-chosen { @apply btn-primary btn-soft; }`. The former name,
+`toolbar-dropdown-chosen`, is still written and is removed in the next minor version. A button holding
 an error carries `aria-invalid="true"`.
 
 ## Options
