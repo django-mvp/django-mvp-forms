@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from mvp_forms.modifiers import FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 from tests.forms import (
     StockMultipleForm,
     StockSingleForm,
@@ -384,3 +384,24 @@ class TestTheReadmesGroupsExample:
             "France",
         ]
         assert [o["value"] for o in drawn.find_all("option", disabled=True)] == ["lyon"]
+
+
+class TestWhatIsStatedForOneTomSelect:
+    @pytest.mark.parametrize("source", FORM_WIDE)
+    @pytest.mark.parametrize("form_class", [TomSelectSingleForm, TomSelectMultipleForm])
+    @pytest.mark.parametrize(
+        ("choice", "added"),
+        [
+            (Choice(size="lg"), "select-lg"),
+            (Choice(color="primary"), "select-primary"),
+            (Choice(variant="ghost"), "select-ghost"),
+        ],
+        ids=["size", "colour", "variant"],
+    )
+    def test_it_reaches_the_select(self, draw, source, form_class, choice, added):
+        form = form_class()
+        form.helper.daisyui = FormChoices(fields={"fruit": choice})
+
+        soup = draw(source, form=form)
+
+        assert added in soup.find(id="id_fruit")["class"]
