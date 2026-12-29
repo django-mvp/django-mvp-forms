@@ -106,7 +106,10 @@ addopts = [
     "--tb=short",
     "-ra",
 ]
-markers = ["e2e: Tests that drive Chrome through Playwright"]
+markers = [
+    "e2e: Tests that drive Chrome through Playwright",
+    "slow: Tests that take over a second or start a subprocess",
+]
 # pytest-playwright's sync API keeps an event loop on the main thread, which
 # trips Django's async-safety guard as a false positive during a live_server
 # test. Nothing here is asynchronous, so the guard is turned off.

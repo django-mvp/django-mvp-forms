@@ -140,8 +140,6 @@ HOLDERS = [
 ]
 
 
-class TestOwnTemplate:
-
 class TestHolders:
     @pytest.mark.parametrize("holder", HOLDERS)
     def test_the_buttons_are_inside_one_container_in_the_order_given(
