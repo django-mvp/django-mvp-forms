@@ -170,7 +170,10 @@ class OwnId:
         if self.id_made_up:
             drawn.css_id = scoped_id(form, context, str(self.css_id))
         try:
-            return super(OwnId, drawn).render(form, context, template_pack, **kwargs)  # type: ignore[misc]
+            rendered = super(OwnId, drawn).render(  # type: ignore[misc]
+                form, context, template_pack, **kwargs
+            )
+            return rendered
         finally:
             # django-crispy-forms marks a tab active in its class, which its
             # links read after the tab is drawn.

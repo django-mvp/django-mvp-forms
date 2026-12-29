@@ -488,7 +488,8 @@ class FieldInput:
         A drawing stated for the field decides it.
 
         Returns:
-            The daisyUI class of the field's component, such as ``input`` or ``select``, or None.
+            The daisyUI class of the field's component, such as ``input`` or
+            ``select``, or None.
         """
         if self.drawing:
             return Modifiers.drawings[self.drawing]
@@ -523,7 +524,8 @@ class FieldInput:
         A card has no size of its own: its size is its mark's.
 
         Returns:
-            The kinds of modifier the component resolves, such as ``size`` and ``color``.
+            The kinds of modifier the component resolves, such as ``size`` and
+            ``color``.
         """
         if self.component == "choice-card":
             return ("color", "variant")
@@ -1028,7 +1030,8 @@ class FieldInput:
             widget: The widget to look at.
 
         Returns:
-            True when the widget's class, or one it inherits from, is django-tomselect's.
+            True when the widget's class, or one it inherits from, is
+            django-tomselect's.
         """
         return any(
             kind.__module__.startswith("django_tomselect")

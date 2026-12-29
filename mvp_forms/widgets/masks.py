@@ -473,7 +473,8 @@ class NumberMaskInput(MaskInput):
             name: The field's name.
 
         Returns:
-            The number as text with a full stop for its decimal mark, or the text as it was typed.
+            The number as text with a full stop for its decimal mark, or the
+            text as it was typed.
         """
         value = super().value_from_datadict(data, files, name)
         if not value or not isinstance(value, str):
