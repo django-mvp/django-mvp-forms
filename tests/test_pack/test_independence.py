@@ -102,6 +102,10 @@ FORBIDDEN_MODULES = {
     "daisy_cotton",
     "django_tomselect",
     "django_countries",
+    "controlled_vocabularies",
+    "timezone_field",
+    "quantityfield",
+    "pint",
 }
 # The one module that draws a supported package's fields and views may import it.
 SUPPORTED_PACKAGE_MODULES = {"countries.py": {"django_countries", "django_tomselect"}}

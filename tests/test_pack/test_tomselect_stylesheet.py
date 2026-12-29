@@ -194,6 +194,54 @@ class TestTheScopeOfTheStylesheet:
         assert sheet.outside_a_control() == [".btn"]
 
 
+IN_A_SHEET = "html:root .ts-dropdown:is([data-mvp-sheet-body] *)"
+
+
+def declared_in_a_sheet(selector_end):
+    """Return the declarations of the rules for one part of a list in a sheet."""
+    return {
+        (declaration.name, declaration.value)
+        for rule in Stylesheet().rules
+        for selector in rule.selectors
+        if selector == IN_A_SHEET + selector_end
+        for declaration in rule.declarations
+    }
+
+
+class TestAListInASheetsBody:
+    def test_the_padding_of_a_menu_row_is_set_for_a_list_inside_a_sheet_only(self):
+        selectors = [
+            selector
+            for rule in Stylesheet().rules
+            for selector in rule.selectors
+            if ("--option-px", "4") in {(d.name, d.value) for d in rule.declarations}
+        ]
+
+        assert selectors
+        assert all("[data-mvp-sheet-body]" in selector for selector in selectors)
+
+    def test_the_options_are_padded_as_a_menu_row_is(self):
+        assert ("--option-px", "4") in declared_in_a_sheet("")
+
+    def test_the_lists_content_has_no_padding_of_its_own(self):
+        assert ("padding", "0") in declared_in_a_sheet(" .ts-dropdown-content")
+
+    @pytest.mark.parametrize(
+        "part",
+        [
+            ".option",
+            ".create",
+            ".no-results",
+            ".not-loading",
+            ".no-more-results",
+            ".loading-more-results",
+            ".optgroup-header",
+        ],
+    )
+    def test_the_rows_have_square_corners(self, part):
+        assert ("border-radius", "0") in declared_in_a_sheet(f" {part}")
+
+
 class TestTheColoursOfTheStylesheet:
     def test_no_declaration_names_a_colour_of_its_own(self):
         found = [
