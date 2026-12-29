@@ -26,6 +26,7 @@ from tests.forms import (
     CountriesPageForm,
     CountriesPageLineFormSet,
     ImagePageForm,
+    LayoutPageForm,
     MaskedDialogForm,
     MaskedLineFormSet,
     MaskedPageForm,
@@ -383,6 +384,27 @@ class ToolbarComponentPage(TemplateView):
         )
 
 
+class LayoutPage(TemplateView):
+    """A form laid out in collapsible fieldsets, tabs, accordions, a modal, an alert.
+
+    The page answers a post with the fields it was sent, as JSON.
+    """
+
+    template_name = "tests/layout_page.html"
+
+    def get_context_data(self, **kwargs):
+        """Draw the form."""
+        form = LayoutPageForm()
+        if "invalid" in self.request.GET:
+            form = LayoutPageForm({"modal_field": "too long"})
+            form.is_valid()
+        return super().get_context_data(form=form, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        """Answer with the names and values sent."""
+        return JsonResponse(request.POST.dict())
+
+
 # The demo's pages answer every address nothing before them claims, so the
 # suite's own routes come first.
 
@@ -407,6 +429,7 @@ class VocabulariesPage(TemplateView):
 
 
 urlpatterns = [
+    path("layout-page/", LayoutPage.as_view(), name="layout-page"),
     path("toolbar-page/", ToolbarPage.as_view(), name="toolbar-page"),
     path(
         "toolbar-component-page/",

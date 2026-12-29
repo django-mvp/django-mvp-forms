@@ -7,9 +7,16 @@ from controlled_vocabularies.forms import (
     ConceptsByVocabularyField,
     MultiConceptChoiceField,
 )
-from crispy_forms.bootstrap import Modal
+from crispy_forms.bootstrap import (
+    Accordion,
+    AccordionGroup,
+    Alert,
+    Modal,
+    Tab,
+    TabHolder,
+)
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Field, Layout
+from crispy_forms.layout import Field, Layout, Submit
 from django import forms
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
@@ -35,7 +42,7 @@ from quantityfield.fields import QuantityFormField
 
 from mvp_forms.countries import CountrySelect, CountrySelectMultiple
 from mvp_forms.fields import PartialDateField
-from mvp_forms.layout import Join, ToolbarDropdown
+from mvp_forms.layout import Fieldset, Join, ToolbarDropdown
 from mvp_forms.widgets import (
     CardSelect,
     CardSelectMultiple,
@@ -891,6 +898,12 @@ class DrawnBooleansForm(forms.Form):
             self.helper.layout = Layout(*layout)
         if choices is not None:
             self.helper.daisyui = choices
+
+
+class RoledSwitchForm(DrawnBooleansForm):
+    publish = forms.BooleanField(
+        required=False, widget=forms.CheckboxInput(attrs={"role": "checkbox"})
+    )
 
 
 class DrawnBooleanLineForm(forms.Form):
@@ -2040,4 +2053,47 @@ class ToolbarPageForm(forms.Form):
             ToolbarDropdown("quick_place", apply_on_change=True),
             ToolbarDropdown("quick_tags", apply_on_change=True),
             ToolbarDropdown("quick_depth", apply_on_change=True),
+        )
+
+
+class LayoutPageForm(forms.Form):
+    """Fields laid out in every interactive layout object, for a browser to use."""
+
+    closed_field = forms.CharField(required=False)
+    open_field = forms.CharField(required=False)
+    tab_a1 = forms.CharField(required=False)
+    tab_a2 = forms.CharField(required=False)
+    tab_b1 = forms.CharField(required=False)
+    group_a1 = forms.CharField(required=False)
+    group_a2 = forms.CharField(required=False)
+    group_b1 = forms.CharField(required=False)
+    modal_field = forms.CharField(required=False, max_length=3)
+    typed = forms.CharField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_id = "layout-form"
+        self.helper.layout = Layout(
+            Fieldset("Closed", "closed_field", css_id="closed", collapsible=True),
+            Fieldset("Open", "open_field", css_id="open", collapsible=True, open=True),
+            TabHolder(
+                Tab("One", "tab_a1", css_id="tab-a1"),
+                Tab("Two", "tab_a2", css_id="tab-a2"),
+                css_id="tabs-a",
+            ),
+            TabHolder(Tab("Other", "tab_b1", css_id="tab-b1"), css_id="tabs-b"),
+            Accordion(
+                AccordionGroup("First", "group_a1", css_id="group-a1"),
+                AccordionGroup("Second", "group_a2", css_id="group-a2"),
+                css_id="accordion-a",
+            ),
+            Accordion(
+                AccordionGroup("Third", "group_b1", css_id="group-b1"),
+                css_id="accordion-b",
+            ),
+            Modal("modal_field", css_id="box", title="Details"),
+            Alert("Heads up", css_id="notice", dismiss=True),
+            "typed",
+            Submit("send", "Send"),
         )

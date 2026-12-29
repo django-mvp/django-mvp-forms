@@ -11,6 +11,7 @@ from tests.forms import (
     DrawnBooleansForm,
     KeptBooleansForm,
     RequiredDrawnBooleanForm,
+    RoledSwitchForm,
     formset_helper,
 )
 
@@ -102,6 +103,16 @@ class TestDrawings:
         assert "toggle" in tag["class"]
         assert "checkbox" not in tag["class"]
         assert tag["role"] == "switch"
+
+    @pytest.mark.parametrize("source", SOURCES)
+    def test_a_switch_replaces_a_role_written_on_the_widget(self, draw, source):
+        form = RoledSwitchForm(choices=stating(publish="switch"))
+
+        soup = draw(source, form=form)
+
+        tags = soup.find_all(id="id_publish")
+        assert [tag["role"] for tag in tags] == ["switch"]
+        assert 'role="checkbox"' not in str(soup)
 
     @pytest.mark.parametrize("source", SOURCES)
     @pytest.mark.parametrize(
