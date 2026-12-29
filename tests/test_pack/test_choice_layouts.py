@@ -1124,3 +1124,82 @@ class TestScript:
     @pytest.mark.parametrize("widget_class", CHIP_AND_CARDS)
     def test_the_script_is_a_file_of_the_package(self, widget_class):
         assert finders.find(self.SCRIPT)
+
+
+SEVEN_WIDGETS = [
+    ScaleSelect,
+    PillSelect,
+    PillSelectMultiple,
+    ChipSelect,
+    ChipSelectMultiple,
+    CardSelect,
+    CardSelectMultiple,
+]
+FOLDING = [ChipSelect, ChipSelectMultiple, CardSelect, CardSelectMultiple]
+SUBCLASSED = [ScaleSelect, PillSelect, ChipSelect, CardSelect]
+
+
+def row_of(choice):
+    """Return the row or grid that holds a choice, whatever the widget."""
+    return (
+        choice.find_parent(attrs={"data-choice-row": True})
+        or choice.find_parent(class_="join")
+        or choice.find_parent(id="id_field")
+    )
+
+
+class TestChoiceWidgetsWithUnusualChoices:
+    @pytest.mark.parametrize("widget_class", SEVEN_WIDGETS)
+    def test_a_field_with_no_choices_draws_its_frame_and_no_inputs(
+        self, drawn, widget_class
+    ):
+        soup = drawn(widget_class(), choices=[])
+
+        assert soup.find("div", id="id_field") is not None
+        assert soup.find("input") is None
+
+    @pytest.mark.parametrize("widget_class", FOLDING)
+    def test_a_field_with_no_choices_draws_no_button_for_more_options(
+        self, drawn, widget_class
+    ):
+        soup = drawn(widget_class(show=["1"]), choices=[])
+
+        assert soup.find(attrs={"data-choice-more": True}) is None
+
+    @pytest.mark.parametrize("widget_class", SEVEN_WIDGETS)
+    def test_a_choice_whose_value_is_zero_is_drawn_among_the_others(
+        self, drawn, widget_class
+    ):
+        soup = drawn(widget_class(), choices=[(0, "Zero"), (1, "One"), (2, "Two")])
+
+        zero = soup.find("input", attrs={"value": "0"})
+        one = soup.find("input", attrs={"value": "1"})
+        assert zero is not None
+        assert row_of(zero) is row_of(one)
+        assert zero.find_next("input") is one
+
+    @pytest.mark.parametrize("widget_class", [*SINGLES, ChipSelect, CardSelect])
+    def test_a_choice_whose_value_is_zero_is_not_the_clearing_choice(
+        self, widget_class
+    ):
+        widget = widget_class(choices=[(0, "Zero"), (1, "One")])
+
+        context = widget.get_context("field", None, {"id": "id_field"})["widget"]
+
+        assert context["clearing"] is None
+        assert [option["value"] for option in context["options"]] == [0, 1]
+
+    @pytest.mark.parametrize("source", ["{{ form|crispy }}", "{% crispy form %}"])
+    @pytest.mark.parametrize("parent", SUBCLASSED)
+    def test_a_subclass_is_drawn_as_its_parent_is(self, draw, parent, source):
+        child = type("Child", (parent,), {})
+
+        def drawn_with(widget):
+            class OneChoice(forms.Form):
+                field = forms.ChoiceField(
+                    choices=WITH_CLEARING, widget=widget, required=False
+                )
+
+            return str(draw(source, form=OneChoice()))
+
+        assert drawn_with(child()) == drawn_with(parent())
