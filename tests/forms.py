@@ -7,14 +7,7 @@ from controlled_vocabularies.forms import (
     ConceptsByVocabularyField,
     MultiConceptChoiceField,
 )
-from crispy_forms.bootstrap import (
-    Accordion,
-    AccordionGroup,
-    Alert,
-    Modal,
-    Tab,
-    TabHolder,
-)
+from crispy_forms.bootstrap import Alert, Modal
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Field, Layout, Submit
 from django import forms
