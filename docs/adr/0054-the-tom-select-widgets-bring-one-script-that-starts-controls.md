@@ -28,8 +28,9 @@ to finish loading. Beyond that it:
 
 - starts a control only on a `select[data-tom-select]` that has none, so a stock select and a
   select django-tomselect drew are left alone
-- reads `placeholder`, `maxItems` and `plugins` from the attribute and passes those to Tom
-  Select with `maxOptions: null`, and passes nothing else
+- reads `placeholder`, `maxItems`, `plugins` and `lockOptgroupOrder` from the attribute, and
+  `render.option` and `render.item`, which it turns into functions that escape each value, and
+  passes those to Tom Select with `maxOptions: null`, and passes nothing else
 - copies the select's `aria-describedby` to the input Tom Select builds
 - watches the document for added elements and starts a control on any marked select among them
 - destroys the control of a marked select that is out of the page once a batch of changes has
@@ -70,8 +71,8 @@ not the description. The pack ties help text and errors to a field through `aria
 so without the copy assistive technology would stop announcing them.
 
 Passing the whole attribute to Tom Select would make every one of its settings reachable from
-markup, including the ones it reads as HTML. The widgets write three settings, so the script
-reads three. A developer who needs another takes the instance from the event.
+markup, including the ones it reads as HTML. The widgets write a few settings, so the script
+reads those few. A developer who needs another takes the instance from the event.
 
 Projects built on this package add formset rows in the browser and load forms with htmx. A
 control that started only on selects present when the page loaded would be missing in most of
