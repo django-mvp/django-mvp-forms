@@ -893,6 +893,12 @@ class DrawnBooleansForm(forms.Form):
             self.helper.daisyui = choices
 
 
+class RoledSwitchForm(DrawnBooleansForm):
+    publish = forms.BooleanField(
+        required=False, widget=forms.CheckboxInput(attrs={"role": "checkbox"})
+    )
+
+
 class DrawnBooleanLineForm(forms.Form):
     name = forms.CharField(required=False)
     done = forms.BooleanField(required=False)
