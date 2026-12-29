@@ -893,7 +893,19 @@ class DynamicMaskInput(MaskInput):
         super().__init__(attrs, mask=[each.mask_options() for each in masks])
 
 
-SHAPES = {"year": "YYYY", "month": "YYYY-MM", "day": "YYYY-MM-DD"}
+# The shape of a date a person types, shown in the empty input. Each letter
+# stands for a digit. The comments before each string go to the translator.
+SHAPES = {
+    # Translators: the shape of a year typed as digits. Y stands for a digit of
+    # the year. Translate the three shapes with one letter for each of the year,
+    # the month and the day, and the same hyphens.
+    "year": _("YYYY"),
+    # Translators: the shape of a year and a month. M stands for a digit of the month.
+    "month": _("YYYY-MM"),
+    # Translators: the shape of a full date. D stands for a digit of the day.
+    "day": _("YYYY-MM-DD"),
+}
+LETTERS = ["Y", "M", "D"]
 
 
 class PartialDateMaskInput(MaskInput):
@@ -923,12 +935,25 @@ class PartialDateMaskInput(MaskInput):
             "kind": self.kind,
             "resolution": self.max_resolution,
             **{name: value for name, value in limits.items() if value},
+            **self.write_letters(),
         }
+
+    @staticmethod
+    def write_letters():
+        """Return the letters the shape is spelled with, when they are not Y, M, D.
+
+        The mask shows them in the positions a person has not filled in.
+        """
+        parts = str(SHAPES["day"]).split("-")
+        letters = [part[:1] for part in parts]
+        if len(letters) != len(LETTERS) or not all(letters) or letters == LETTERS:
+            return {}
+        return {"letters": letters}
 
     def build_attrs(self, base_attrs, extra_attrs=None):
         """Show the shape of the date the field accepts, unless attrs state one."""
         attrs = super().build_attrs(base_attrs, extra_attrs)
-        attrs.setdefault("placeholder", SHAPES[self.max_resolution])
+        attrs.setdefault("placeholder", str(SHAPES[self.max_resolution]))
         return attrs
 
 

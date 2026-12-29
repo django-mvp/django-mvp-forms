@@ -127,10 +127,15 @@ class PartialDateField(forms.CharField):
         raise ValidationError(self.error_messages[code], code=code, params=params)
 
     def to_python(self, value):
-        """Return the padded ISO text of what was entered."""
-        value = super().to_python(value)
+        """Return the padded ISO text of what was entered.
+
+        A date or a datetime, as a disabled field is given for its initial
+        value, is read as its date. Nothing entered is the field's
+        ``empty_value``.
+        """
+        value = super().to_python(self.prepare_value(value))
         if value in self.empty_values:
-            return ""
+            return self.empty_value
         value = self.parse(value)
         given = value.count("-") + 1
         if given <= RESOLUTIONS.index(self.min_resolution):

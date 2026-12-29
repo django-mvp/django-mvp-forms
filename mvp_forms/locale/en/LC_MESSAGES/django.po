@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-mvp-forms\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 15:11-0600\n"
+"POT-Creation-Date: 2026-12-29 12:37+0100\n"
 "PO-Revision-Date: 2026-10-03 18:41+0200\n"
 "Last-Translator: django-mvp-forms\n"
 "Language-Team: English\n"
@@ -18,99 +18,99 @@ msgstr ""
 msgid "Forms"
 msgstr ""
 
-#: fields.py:20
+#: fields.py:21
 msgid "Enter a date as YYYY, YYYY-MM or YYYY-MM-DD."
 msgstr ""
 
-#: fields.py:21
+#: fields.py:22
 msgid "Enter the year with four digits."
 msgstr ""
 
-#: fields.py:22
+#: fields.py:23
 msgid "Enter a month from 1 to 12."
 msgstr ""
 
-#: fields.py:23
+#: fields.py:24
 msgid "That month has no such day."
 msgstr ""
 
-#: fields.py:24
+#: fields.py:25
 msgid "A month needs a year."
 msgstr ""
 
-#: fields.py:25
+#: fields.py:26
 msgid "A day needs a month."
 msgstr ""
 
-#: fields.py:26
+#: fields.py:27
 msgid "Enter at least a year and a month."
 msgstr ""
 
-#: fields.py:27
+#: fields.py:28
 msgid "Enter a full date."
 msgstr ""
 
-#: fields.py:28
+#: fields.py:29
 msgid "Enter the year only."
 msgstr ""
 
-#: fields.py:29
-msgid "Enter a year and a month, with no day."
-msgstr ""
-
 #: fields.py:30
-#, python-format
-msgid "Enter a date no earlier than %(limit)s."
+msgid "Enter a year and a month, with no day."
 msgstr ""
 
 #: fields.py:31
 #, python-format
+msgid "Enter a date no earlier than %(limit)s."
+msgstr ""
+
+#: fields.py:32
+#, python-format
 msgid "Enter a date no later than %(limit)s."
 msgstr ""
 
-#: fields.py:251
+#: fields.py:293
 msgid "Enter a latitude in decimal degrees."
 msgstr ""
 
-#: fields.py:252
+#: fields.py:294
 #, python-format
 msgid "Enter a latitude of %(limit_value)s or more."
 msgstr ""
 
-#: fields.py:253
+#: fields.py:295
 #, python-format
 msgid "Enter a latitude of %(limit_value)s or less."
 msgstr ""
 
-#: fields.py:255
+#: fields.py:297
 #, python-format
 msgid "Enter a latitude with no more than %(max)s decimal places."
 msgstr ""
 
-#: fields.py:265
+#: fields.py:307
 msgid "Enter a longitude in decimal degrees."
 msgstr ""
 
-#: fields.py:266
+#: fields.py:308
 #, python-format
 msgid "Enter a longitude of %(limit_value)s or more."
 msgstr ""
 
-#: fields.py:267
+#: fields.py:309
 #, python-format
 msgid "Enter a longitude of %(limit_value)s or less."
 msgstr ""
 
-#: fields.py:269
+#: fields.py:311
 #, python-format
 msgid "Enter a longitude with no more than %(max)s decimal places."
 msgstr ""
 
-#: fields.py:284
+#: fields.py:326
 msgid "Enter the latitude as well as the longitude."
 msgstr ""
 
-#: fields.py:285
+#: fields.py:327
 msgid "Enter the longitude as well as the latitude."
 msgstr ""
 
@@ -128,22 +128,22 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: templates/daisyui/layout/toolbar_dropdown.html:22
+#: templates/daisyui/layout/toolbar_dropdown.html:26
 msgid "has an error"
 msgstr ""
 
-#: templates/daisyui/layout/toolbar_dropdown.html:24
+#: templates/daisyui/layout/toolbar_dropdown.html:28
 #, python-format
 msgid "%(chosen)s chosen"
 msgid_plural "%(chosen)s chosen"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/daisyui/layout/toolbar_dropdown.html:52
+#: templates/daisyui/layout/toolbar_dropdown.html:61
 msgid "Clear"
 msgstr ""
 
-#: templates/daisyui/layout/toolbar_dropdown.html:53
+#: templates/daisyui/layout/toolbar_dropdown.html:65
 msgid "Apply"
 msgstr ""
 
@@ -189,76 +189,93 @@ msgstr ""
 msgid "This file cannot be shown as an image."
 msgstr ""
 
-#: templatetags/daisyui.py:44 widgets.py:977 widgets.py:978 widgets.py:1032
-#: widgets.py:1055
+#: templatetags/daisyui.py:47 widgets.py:1016 widgets.py:1017 widgets.py:1071
+#: widgets.py:1094
 msgid "Year"
 msgstr ""
 
-#: templatetags/daisyui.py:45 widgets.py:947 widgets.py:951
+#: templatetags/daisyui.py:48 widgets.py:986 widgets.py:990
 msgid "Month"
 msgstr ""
 
-#: templatetags/daisyui.py:46 widgets.py:958 widgets.py:962
+#: templatetags/daisyui.py:49 widgets.py:997 widgets.py:1001
 msgid "Day"
 msgstr ""
 
-#: templatetags/daisyui.py:49
+#: templatetags/daisyui.py:52
 msgid "Date"
 msgstr ""
 
-#: templatetags/daisyui.py:49
+#: templatetags/daisyui.py:52
 msgid "Time"
 msgstr ""
 
-#: widgets.py:659
+#: widgets.py:673
 msgid "Latitude"
 msgstr ""
 
-#: widgets.py:660
+#: widgets.py:674
 msgid "Longitude"
 msgstr ""
 
-#: widgets.py:752
+#: widgets.py:766
 msgid "Min"
 msgstr ""
 
-#: widgets.py:752
+#: widgets.py:766
 msgid "Max"
 msgstr ""
 
-#: widgets.py:827 widgets.py:837
+#: widgets.py:841 widgets.py:851
 msgid "From"
 msgstr ""
 
-#: widgets.py:827 widgets.py:837
+#: widgets.py:841 widgets.py:851
 msgid "To"
 msgstr ""
 
-#: widgets.py:1218
+#. Translators: the shape of a year typed as digits. Y stands for a digit of
+#. the year. Translate the three shapes with one letter for each of the year,
+#. the month and the day, and the same hyphens.
+#: widgets.py:902
+msgid "YYYY"
+msgstr ""
+
+#. Translators: the shape of a year and a month. M stands for a digit of the month.
+#: widgets.py:904
+msgid "YYYY-MM"
+msgstr ""
+
+#. Translators: the shape of a full date. D stands for a digit of the day.
+#: widgets.py:906
+msgid "YYYY-MM-DD"
+msgstr ""
+
+#: widgets.py:1257
 msgid "Nothing selected"
 msgstr ""
 
-#: widgets.py:1219
+#: widgets.py:1258
 msgid "selected"
 msgstr ""
 
-#: widgets.py:1279
+#: widgets.py:1318
 msgid "Other"
 msgstr ""
 
-#: widgets.py:1302
+#: widgets.py:1341
 msgid "Remove image"
 msgstr ""
 
-#: widgets.py:1303
+#: widgets.py:1342
 msgid "Current image"
 msgstr ""
 
-#: widgets.py:1546
+#: widgets.py:1585
 msgid "More options"
 msgstr ""
 
-#: widgets.py:1851
+#: widgets.py:1890
 #, python-format
 msgid "%(n)s character remaining"
 msgid_plural "%(n)s characters remaining"

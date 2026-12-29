@@ -1195,3 +1195,28 @@ class TestCoordinatesWithMoreDecimalPlacesThanAllowed:
         form = point_form(disabled=True)({}, initial={"place": initial})
 
         assert form.is_valid()
+
+
+class TestPartialDateFieldGaps:
+    def test_a_disabled_field_with_a_datetime_initial_value_is_valid(self):
+        initial = datetime.datetime(2024, 3, 5, 10, 0)
+        form = partial_date_form(disabled=True)({}, initial={"born": initial})
+
+        assert form.is_valid()
+        assert form.cleaned_data["born"] == "2024-03-05"
+
+    def test_a_disabled_field_with_a_date_initial_value_is_valid(self):
+        form = partial_date_form(disabled=True)(
+            {}, initial={"born": datetime.date(2024, 3, 5)}
+        )
+
+        assert form.is_valid()
+        assert form.cleaned_data["born"] == "2024-03-05"
+
+    def test_an_empty_value_cleans_to_the_empty_value_the_field_was_given(self):
+        field = PartialDateField(empty_value=None, required=False)
+
+        assert field.clean("") is None
+
+    def test_an_empty_value_cleans_to_an_empty_string_by_default(self):
+        assert PartialDateField(required=False).clean("") == ""

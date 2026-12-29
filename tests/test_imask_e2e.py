@@ -746,6 +746,22 @@ class TestPartialDateMaskedInputOpenPositions:
 
         assert type_into(page, "born", typed) == shown
 
+    def test_the_letters_the_widget_writes_are_the_ones_shown_and_left_off(
+        self, masked_page
+    ):
+        page = masked_page()
+        page.evaluate(
+            INSERT_INPUT,
+            {"kind": "partial-date", "resolution": "day", "letters": ["A", "M", "J"]},
+        )
+
+        assert type_into(page, "later", "20") == "20AA-MM-JJ"
+        assert type_into(page, "later", "21") == "2021-MM-JJ"
+
+        with page.expect_navigation():
+            page.click("button[type=submit]")
+        assert '"later": ["2021"]' in page.inner_text("body")
+
     @pytest.mark.parametrize(
         ("name", "shown"), [("born_month", "YYYY-MM"), ("born_year", "YYYY")]
     )

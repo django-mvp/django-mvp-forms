@@ -22,6 +22,7 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy
 from timezone_field import TimeZoneFormField
 
+from mvp_forms import widgets
 from mvp_forms.fields import LatitudeField, LongitudeField, PartialDateField, PointField
 from mvp_forms.widgets import (
     CardSelect,
@@ -831,6 +832,22 @@ class TestPartialDateMaskInput:
         soup = BeautifulSoup(str(Form()["born"]), "html.parser")
 
         assert soup.input["placeholder"] == shape
+
+    def test_a_language_with_other_letters_has_them_shown_as_the_placeholder(
+        self, monkeypatch
+    ):
+        monkeypatch.setitem(widgets.SHAPES, "day", "AAAA-MM-JJ")
+
+        class Form(forms.Form):
+            born = PartialDateField(widget=PartialDateMaskInput())
+
+        soup = BeautifulSoup(str(Form()["born"]), "html.parser")
+
+        assert soup.input["placeholder"] == "AAAA-MM-JJ"
+        assert json.loads(soup.input["data-imask"])["letters"] == ["A", "M", "J"]
+
+    def test_it_writes_no_letters_while_the_shape_is_spelled_with_y_m_and_d(self):
+        assert "letters" not in written(PartialDateMaskInput())
 
     def test_a_field_that_is_not_a_partial_date_field_shows_a_full_date_placeholder(
         self,
