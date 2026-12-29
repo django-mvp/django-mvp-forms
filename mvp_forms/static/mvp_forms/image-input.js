@@ -160,6 +160,11 @@
     if (PREPARED.has(group)) return;
     PREPARED.add(group);
     const p = parts(group);
+    // The size of the thumbnail is set here, since a style attribute is blocked
+    // by a policy that allows no inline style and a style written by a script
+    // is not.
+    p.frame.style.height = "calc(" + p.frame.dataset.height + " * 1rem)";
+    p.frame.style.aspectRatio = "calc(" + p.frame.dataset.ratio + ")";
     if (p.open) {
       p.open.hidden = false;
       p.file.parentElement.classList.add("sr-only");

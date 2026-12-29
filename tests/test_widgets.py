@@ -2649,16 +2649,17 @@ class TestImageInput:
             attrs={"data-image-input-frame": True}
         )
 
-        assert "height: calc(6 * 1rem)" in frame["style"]
-        assert "aspect-ratio: calc(1)" in frame["style"]
+        assert frame["data-height"] == "6"
+        assert frame["data-ratio"] == "1"
+        assert not frame.has_attr("style")
 
-    def test_aspect_ratio_and_height_are_written_into_the_thumbnails_style(self):
+    def test_aspect_ratio_and_height_are_written_on_the_thumbnail_for_the_script(self):
         frame = image_input_of(ImageInput(aspect_ratio=2.5, height=8)).find(
             attrs={"data-image-input-frame": True}
         )
 
-        assert "height: calc(8 * 1rem)" in frame["style"]
-        assert "aspect-ratio: calc(2.5)" in frame["style"]
+        assert frame["data-height"] == "8"
+        assert frame["data-ratio"] == "2.5"
 
     def test_a_ratio_is_written_with_a_point_under_any_language(self):
         with translation.override("de"):
@@ -2666,8 +2667,8 @@ class TestImageInput:
                 attrs={"data-image-input-frame": True}
             )
 
-        assert "aspect-ratio: calc(2.5)" in frame["style"]
-        assert "height: calc(1.5 * 1rem)" in frame["style"]
+        assert frame["data-ratio"] == "2.5"
+        assert frame["data-height"] == "1.5"
 
     def test_a_stated_ratio_fills_the_thumbnail_and_none_shows_the_whole_image(self):
         filled = image_input_of(ImageInput(aspect_ratio=3), StoredImage("a.jpg"))

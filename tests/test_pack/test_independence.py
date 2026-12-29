@@ -132,6 +132,17 @@ TOOLBAR_DROPDOWN = frozenset(
 # Tailwind utilities the pack writes where daisyUI has no class for the job.
 # Each is named here so that adding one is a reviewed change.
 LAYOUT_UTILITIES = {
+    # A range input's frames and separator: proportions and a divider that no
+    # daisyUI class carries, written as classes so a policy that blocks inline
+    # styles leaves them as they are.
+    "[contain:inline-size]",
+    "border-current/10",
+    "border-solid",
+    "border-x-(length:--border)",
+    "flex-[2_1_0%]",
+    "flex-[3_1_0%]",
+    "grid-cols-[3fr_2fr]",
+    "mx-3",
     "w-full",
     "flex",
     "flex-col",

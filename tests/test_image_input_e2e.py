@@ -97,6 +97,17 @@ class TestChoosingAFile:
         expect(hook(page, "photo", "status")).to_be_visible()
 
 
+class TestTheThumbnailsSize:
+    def test_the_script_gives_the_thumbnail_the_height_and_ratio_it_was_told(
+        self, images_page
+    ):
+        page = images_page()
+        frame = hook(page, "photo", "frame")
+
+        expect(frame).to_have_css("height", "96px")
+        expect(frame).to_have_css("aspect-ratio", "1 / 1")
+
+
 class TestRemovingTheStoredImage:
     def test_ticking_remove_drops_a_chosen_file(self, images_page):
         page = images_page()
