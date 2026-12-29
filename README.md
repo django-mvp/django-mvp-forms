@@ -2697,7 +2697,7 @@ class SiteForm(forms.Form):
 | latitude `51.50`, longitude `0` | `"SRID=4326;POINT(0 51.50)"` |
 | both empty, not required | `None` |
 
-Each number is written as typed, in plain decimal notation. A GeoDjango model's `PointField` takes that text and turns it into a point when the model is saved (Django's [Geometry Field Types](https://docs.djangoproject.com/en/6.1/ref/contrib/gis/model-api/#geometry-field-types) and [GEOSGeometry input formats](https://docs.djangoproject.com/en/6.1/ref/contrib/gis/geos/#django.contrib.gis.geos.GEOSGeometry) pages describe it), so nothing from `django.contrib.gis` is imported and GDAL is not needed. An empty point is `None`, which a model's `null=True` field takes.
+Each number is written as typed, in plain decimal notation. A GeoDjango model's `PointField` takes that text and turns it into a point when the model is saved (Django's [`PointField`](https://docs.djangoproject.com/en/6.1/ref/contrib/gis/model-api/#pointfield) and [GEOSGeometry input formats](https://docs.djangoproject.com/en/6.1/ref/contrib/gis/geos/#django.contrib.gis.geos.GEOSGeometry) pages describe it), so nothing from `django.contrib.gis` is imported and GDAL is not needed. An empty point is `None`, which a model's `null=True` field takes.
 
 The field is two halves, a `LatitudeField` and a `LongitudeField`, each applying its own range and decimal places and refusing with the codes above. A half's error names the half, and `params["limit_value"]` is that half's bound.
 
