@@ -337,6 +337,33 @@ class TestResolution:
         parts = soup.find_all(attrs={"data-partial-date-part": True})
         assert [part["data-partial-date-part"] for part in parts] == ["year", "month"]
 
+    @pytest.mark.parametrize("source", SOURCES)
+    @pytest.mark.parametrize("widget", [PartialDateInput, PartialDateSelect])
+    def test_a_field_that_wants_a_month_still_draws_every_part_up_to_the_day(
+        self, draw, source, widget
+    ):
+        form = partial_date_form(min_resolution="month", widget=widget())()
+
+        soup = draw(source, form=form)
+
+        parts = soup.find_all(attrs={"data-partial-date-part": True})
+        assert [part["data-partial-date-part"] for part in parts] == [
+            "year",
+            "month",
+            "day",
+        ]
+
+    @pytest.mark.parametrize("widget", [PartialDateInput, PartialDateSelect])
+    def test_a_year_alone_from_the_parts_is_refused_when_a_month_is_wanted(
+        self, widget
+    ):
+        form = partial_date_form(min_resolution="month", widget=widget())(
+            {"born_year": "2021", "born_month": "", "born_day": ""}
+        )
+
+        assert not form.is_valid()
+        assert form.has_error("born", code="needs_month")
+
     @pytest.mark.parametrize("source", FORM_WIDE)
     @pytest.mark.parametrize("widget", [PartialDateInput, PartialDateSelect])
     def test_the_empty_form_of_a_formset_is_drawn_to_the_resolution_too(
