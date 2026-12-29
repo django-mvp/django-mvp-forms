@@ -5,7 +5,7 @@ import json
 import pytest
 from django.forms import formset_factory
 
-from mvp_forms.modifiers import FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 from mvp_forms.widgets import PartialDateInput, PartialDateMaskInput, PartialDateSelect
 from tests.forms import (
     PartialDateForm,
@@ -337,6 +337,33 @@ class TestResolution:
         parts = soup.find_all(attrs={"data-partial-date-part": True})
         assert [part["data-partial-date-part"] for part in parts] == ["year", "month"]
 
+    @pytest.mark.parametrize("source", SOURCES)
+    @pytest.mark.parametrize("widget", [PartialDateInput, PartialDateSelect])
+    def test_a_field_that_wants_a_month_still_draws_every_part_up_to_the_day(
+        self, draw, source, widget
+    ):
+        form = partial_date_form(min_resolution="month", widget=widget())()
+
+        soup = draw(source, form=form)
+
+        parts = soup.find_all(attrs={"data-partial-date-part": True})
+        assert [part["data-partial-date-part"] for part in parts] == [
+            "year",
+            "month",
+            "day",
+        ]
+
+    @pytest.mark.parametrize("widget", [PartialDateInput, PartialDateSelect])
+    def test_a_year_alone_from_the_parts_is_refused_when_a_month_is_wanted(
+        self, widget
+    ):
+        form = partial_date_form(min_resolution="month", widget=widget())(
+            {"born_year": "2021", "born_month": "", "born_day": ""}
+        )
+
+        assert not form.is_valid()
+        assert form.has_error("born", code="needs_month")
+
     @pytest.mark.parametrize("source", FORM_WIDE)
     @pytest.mark.parametrize("widget", [PartialDateInput, PartialDateSelect])
     def test_the_empty_form_of_a_formset_is_drawn_to_the_resolution_too(
@@ -434,3 +461,41 @@ class TestLimits:
                 shown.append(part.find("option", selected=True)["value"])
         assert form.has_error("born", code="max_value")
         assert shown == ["2005", "02", "11"]
+
+
+class TestWhatIsStatedForOnePartialDateField:
+    CHOICES = [
+        (Choice(size="lg"), "lg"),
+        (Choice(color="primary"), "primary"),
+        (Choice(variant="ghost"), "ghost"),
+    ]
+
+    @pytest.mark.parametrize("source", FORM_WIDE)
+    @pytest.mark.parametrize(
+        ("choice", "added"), CHOICES, ids=["size", "colour", "variant"]
+    )
+    @pytest.mark.parametrize("form_class", [PartialDateForm, PartialDateMaskForm])
+    def test_it_reaches_the_text_input(self, draw, source, choice, added, form_class):
+        form = form_class()
+        form.helper.daisyui = FormChoices(fields={"born": choice})
+
+        soup = draw(source, form=form)
+
+        assert f"input-{added}" in soup.find(id="id_born")["class"]
+
+    @pytest.mark.parametrize("source", FORM_WIDE)
+    @pytest.mark.parametrize(
+        ("choice", "added"), CHOICES, ids=["size", "colour", "variant"]
+    )
+    @pytest.mark.parametrize(
+        "form_class", [PartialDatePartsForm, PartialDateSelectPartsForm]
+    )
+    def test_it_reaches_each_part(self, draw, source, choice, added, form_class):
+        form = form_class()
+        form.helper.daisyui = FormChoices(fields={"born": choice})
+
+        soup = draw(source, form=form)
+
+        for name in ("year", "month", "day"):
+            part = soup.find(attrs={"data-partial-date-part": name})
+            assert f"{part.name}-{added}" in part["class"]

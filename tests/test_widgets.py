@@ -2285,6 +2285,33 @@ class TestTimeZoneSelect:
         assert result.returncode == 0, result.stderr
 
 
+class TestPointInputAttrs:
+    def drawn(self, **attrs):
+        html = PointInput(attrs=attrs).render("place", None, attrs={"id": "id_place"})
+        return BeautifulSoup(html, "html.parser").find_all("input")
+
+    def test_the_attrs_reach_both_inputs(self):
+        latitude, longitude = self.drawn(**{"data-role": "spot"})
+
+        assert latitude["data-role"] == "spot"
+        assert longitude["data-role"] == "spot"
+
+    def test_each_part_keeps_its_own_name_for_a_reader_without_attrs_to_say_otherwise(
+        self,
+    ):
+        latitude, longitude = self.drawn(**{"data-role": "spot"})
+
+        assert latitude["aria-label"] != longitude["aria-label"]
+        assert latitude["aria-label"]
+        assert longitude["aria-label"]
+
+    def test_a_name_the_developer_states_replaces_each_parts_own(self):
+        latitude, longitude = self.drawn(**{"aria-label": "Spot"})
+
+        assert latitude["aria-label"] == "Spot"
+        assert longitude["aria-label"] == "Spot"
+
+
 class TestPointInput:
     @pytest.mark.parametrize(
         "value",
@@ -2686,6 +2713,41 @@ class TestImageInput:
 
         for hook in ("frame", "preview", "empty", "status", "revert", "actions"):
             assert group.find(attrs={f"data-image-input-{hook}": True}) is not None
+
+    @pytest.mark.parametrize(
+        ("options", "drawn", "absent"),
+        [
+            ({}, {"flex-col", "items-start"}, {"flex-row", "flex-wrap"}),
+            (
+                {"horizontal": True},
+                {"flex-row", "flex-wrap", "items-center"},
+                {"flex-col"},
+            ),
+            (
+                {"horizontal": True, "align": "top"},
+                {"flex-row", "flex-wrap", "items-start"},
+                {"flex-col", "items-center", "items-end"},
+            ),
+            (
+                {"horizontal": True, "align": "bottom"},
+                {"flex-row", "flex-wrap", "items-end"},
+                {"flex-col", "items-center", "items-start"},
+            ),
+        ],
+        ids=["stacked", "horizontal", "top", "bottom"],
+    )
+    def test_the_thumbnail_sits_above_or_beside_the_rest(self, options, drawn, absent):
+        group = image_input_of(ImageInput(**options))
+
+        classes = set(group["class"])
+        assert drawn <= classes
+        assert not absent & classes
+
+    def test_align_is_ignored_while_the_thumbnail_sits_above_the_rest(self):
+        group = image_input_of(ImageInput(align="bottom"))
+
+        assert {"flex-col", "items-start"} <= set(group["class"])
+        assert "items-end" not in group["class"]
 
 
 SINGLE_CHOICE_WIDGETS = [ScaleSelect, PillSelect, ChipSelect, CardSelect]

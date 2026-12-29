@@ -1238,3 +1238,14 @@ class TestACoordinateTooLargeToRound:
         form = place_form(field_class)(initial={"place": initial})
 
         assert form["place"].value() == initial
+
+
+class TestPartialDateResolutionBeforeLimits:
+    def test_a_day_the_field_does_not_allow_is_refused_for_that_before_its_limit(self):
+        form = partial_date_form(max_resolution="month", min_value="2000")(
+            {"born": "1999-03-04"}
+        )
+
+        assert not form.is_valid()
+        assert form.has_error("born", code="day_not_allowed")
+        assert not form.has_error("born", code="min_value")

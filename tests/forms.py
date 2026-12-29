@@ -31,7 +31,11 @@ from django.forms import (
 from django.utils.safestring import mark_safe
 from django_countries.fields import CountryField
 from django_countries.widgets import CountrySelectWidget
-from django_tomselect.app_settings import PluginClearButton, TomSelectConfig
+from django_tomselect.app_settings import (
+    PluginClearButton,
+    PluginRemoveButton,
+    TomSelectConfig,
+)
 from django_tomselect.forms import (
     TomSelectChoiceField,
     TomSelectModelChoiceField,
@@ -39,10 +43,19 @@ from django_tomselect.forms import (
     TomSelectMultipleChoiceField,
 )
 from quantityfield.fields import QuantityFormField
+from timezone_field import TimeZoneFormField
 
 from mvp_forms.countries import CountrySelect, CountrySelectMultiple
 from mvp_forms.fields import PartialDateField
-from mvp_forms.layout import Fieldset, Join, ToolbarDropdown
+from mvp_forms.layout import (
+    Accordion,
+    AccordionGroup,
+    Fieldset,
+    Join,
+    Tab,
+    TabHolder,
+    ToolbarDropdown,
+)
 from mvp_forms.widgets import (
     CardSelect,
     CardSelectMultiple,
@@ -67,6 +80,7 @@ from mvp_forms.widgets import (
     RangeInput,
     RegexMaskInput,
     ScaleSelect,
+    TimeZoneSelect,
     TomSelect,
     TomSelectMultiple,
 )
@@ -1337,6 +1351,26 @@ class MaskedDialogForm(forms.Form):
         )
 
 
+class MaskedPanelsForm(forms.Form):
+    tabbed = forms.CharField(required=False, widget=PatternMaskInput("000"))
+    folded = forms.CharField(required=False, widget=PatternMaskInput("000"))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            TabHolder(
+                Tab("First", css_id="first-tab"),
+                Tab("Second", "tabbed", css_id="second-tab"),
+            ),
+            Accordion(
+                AccordionGroup("Open", css_id="open-group"),
+                AccordionGroup("Folded", "folded", css_id="folded-group"),
+            ),
+        )
+
+
 class MaskedPageForm(forms.Form):
     phone = forms.CharField(
         required=False, widget=PatternMaskInput("+{49} 000 0000000")
@@ -1512,6 +1546,20 @@ class PartialDatePageForm(forms.Form):
 
 
 PartialDatePageLineFormSet = formset_factory(PartialDatePageForm, extra=1)
+
+
+class PartialDateDialogForm(forms.Form):
+    dialog_typed = PartialDateField(required=False, widget=PartialDateInput())
+    dialog_listed = PartialDateField(required=False, widget=PartialDateSelect())
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.include_media = False
+        self.helper.layout = Layout(
+            Modal("dialog_typed", "dialog_listed", css_id="date-dialog", title="Dates")
+        )
 
 
 def partial_date_form(**options):
@@ -1703,6 +1751,7 @@ class TomSelectPageForm(forms.Form):
         ),
         required=False,
     )
+    zone = TimeZoneFormField(widget=TimeZoneSelect, required=False)
 
 
 class TomSelectLineForm(forms.Form):
@@ -1736,6 +1785,107 @@ class TomSelectDialogForm(forms.Form):
         self.helper.layout = Layout(
             Modal("nearby", css_id="nearby-dialog", title="Nearby")
         )
+
+
+FRUITS_MORE = [(name[0].lower() * 2, name) for name in ("Elderberry", "Fig", "Grape")]
+FRUITS = [(name[0].lower(), name) for name in ("Apple", "Banana", "Cherry", "Date")]
+
+
+class TomSelectPanelsForm(forms.Form):
+    """Controls where a stylesheet and a layout meet: panels, counts and lists."""
+
+    tabbed = forms.MultipleChoiceField(
+        choices=FRUITS, widget=TomSelectMultiple, required=False
+    )
+    folded = forms.MultipleChoiceField(
+        choices=FRUITS, widget=TomSelectMultiple, required=False
+    )
+    counted = forms.MultipleChoiceField(
+        choices=FRUITS,
+        widget=TomSelectMultiple(
+            counted=True, none_text="None yet", count_text="chosen"
+        ),
+        required=False,
+    )
+    searched = forms.ChoiceField(choices=GROUPED, widget=TomSelect, required=False)
+    first = forms.ChoiceField(choices=FRUITS, widget=TomSelect)
+    none = forms.ChoiceField(choices=[], widget=TomSelect, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            TabHolder(
+                Tab("First", css_id="first-tab"),
+                Tab("Second", "tabbed", css_id="second-tab"),
+            ),
+            Accordion(
+                AccordionGroup("Open", css_id="open-group"),
+                AccordionGroup("Folded", "folded", css_id="folded-group"),
+            ),
+            "counted",
+            "searched",
+            "first",
+            "none",
+        )
+
+
+class TomSelectOpenListForm(forms.Form):
+    """A list that stays open, drawn alone as a form of its own."""
+
+    listed = forms.ChoiceField(
+        choices=[("", ""), *FRUITS],
+        widget=TomSelect(open_list=True),
+        required=False,
+    )
+    filled = forms.ChoiceField(
+        choices=[("", ""), *FRUITS],
+        widget=TomSelect(open_list="fill"),
+        required=False,
+    )
+    failing = forms.ChoiceField(
+        choices=[("", ""), *FRUITS], widget=TomSelect(open_list=True)
+    )
+
+    def __init__(self, *args, field, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in [name for name in self.fields if name != field]:
+            del self.fields[name]
+
+
+class TomSelectLowDialogForm(forms.Form):
+    """A control in a dialog whose box is hardly taller than the control."""
+
+    low = forms.ChoiceField(choices=[*FRUITS, *FRUITS_MORE], widget=TomSelect)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.layout = Layout(Modal("low", css_id="low-dialog", title="Low"))
+
+
+def django_tomselect_config(url, **options):
+    """Return the settings of a django-tomselect control fetching from the url."""
+    return TomSelectConfig(url=url, value_field="value", label_field="label", **options)
+
+
+class DjangoTomSelectPageForm(forms.Form):
+    """django-tomselect controls the browser tests answer the requests of."""
+
+    tags = TomSelectMultipleChoiceField(
+        config=django_tomselect_config(
+            "ac-countries", create=True, plugin_remove_button=PluginRemoveButton()
+        ),
+        required=False,
+    )
+    grouped = TomSelectChoiceField(
+        config=django_tomselect_config("ac-languages"), required=False
+    )
+    slow = TomSelectChoiceField(
+        config=django_tomselect_config("ac-keywords"), required=False
+    )
 
 
 class UnlabelledSelectsForm(forms.Form):
@@ -1926,6 +2076,20 @@ class CharactersLeftPageForm(forms.Form):
     choice = forms.MultipleChoiceField(
         choices=FRUIT, widget=TomSelectMultiple, required=False
     )
+    frozen = forms.CharField(
+        required=False,
+        disabled=True,
+        max_length=20,
+        widget=CharactersLeftInput(show_from=8),
+    )
+    fixed = forms.CharField(
+        required=False,
+        max_length=20,
+        widget=CharactersLeftInput(attrs={"readonly": True}, show_from=8),
+    )
+    near = forms.CharField(
+        required=False, max_length=20, widget=CharactersLeftInput(show_from=30)
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -1939,6 +2103,9 @@ class CharactersLeftPageForm(forms.Form):
             "long",
             Join("first", "second", label="Pair"),
             "choice",
+            "frozen",
+            "fixed",
+            "near",
         )
 
 

@@ -2,6 +2,8 @@
 
 import json
 
+from crispy_forms.helper import FormHelper
+from crispy_forms.utils import render_crispy_form
 from django.contrib.auth.models import Group
 from django.http import HttpResponse, JsonResponse
 from django.urls import path
@@ -25,17 +27,23 @@ from tests.forms import (
     ConceptsForm,
     CountriesPageForm,
     CountriesPageLineFormSet,
+    DjangoTomSelectPageForm,
     ImagePageForm,
     LayoutPageForm,
     MaskedDialogForm,
     MaskedLineFormSet,
     MaskedPageForm,
+    MaskedPanelsForm,
+    PartialDateDialogForm,
     PartialDatePageForm,
     PartialDatePageLineFormSet,
     TomSelectDialogForm,
     TomSelectForm,
     TomSelectLineFormSet,
+    TomSelectLowDialogForm,
+    TomSelectOpenListForm,
     TomSelectPageForm,
+    TomSelectPanelsForm,
     TomSelectTagsForm,
     ToolbarPageForm,
     UnlabelledSelectsForm,
@@ -75,13 +83,17 @@ class MaskedPage(TemplateView):
     copies = 1
     policy = ""
     cleaned = False
+    htmx = False
 
     def get_context_data(self, **kwargs):
         """Draw the form, with its initial values taken from the query string."""
         return super().get_context_data(
             form=MaskedPageForm(initial=self.request.GET.dict()),
             dialog=MaskedDialogForm(),
+            panels=MaskedPanelsForm(),
             line=MaskedLineFormSet().empty_form,
+            htmx=self.htmx,
+            htmx_url=HTMX_URL,
             imask=self.imask,
             imask_url=IMASK_URL,
             copies=range(self.copies),
@@ -104,6 +116,11 @@ class MaskedPage(TemplateView):
                 {name: str(value) for name, value in form.cleaned_data.items()}
             )
         return JsonResponse({name: request.POST.getlist(name) for name in request.POST})
+
+
+def masked_fragment(request):
+    """Return a masked field, as a form that htmx swaps in would hold it."""
+    return HttpResponse(MaskedDialogForm(prefix="later").as_div())
 
 
 @method_decorator(csrf_exempt, name="dispatch")
@@ -181,6 +198,7 @@ class PartialDatePage(TemplateView):
             form.initial = entries
         return super().get_context_data(
             form=form,
+            dialog=PartialDateDialogForm(),
             line=PartialDatePageLineFormSet().empty_form,
             script=self.script,
             copies=range(self.copies),
@@ -294,6 +312,48 @@ class ChoicesPage(TemplateView):
     def post(self, request, *args, **kwargs):
         """Return each entry of the post as JSON."""
         return JsonResponse({name: request.POST.getlist(name) for name in request.POST})
+
+
+class StyledPage(TemplateView):
+    """Controls drawn with daisyUI and the package's stylesheet, as a project has."""
+
+    template_name = "tests/tomselect_daisyui_page.html"
+
+    def get_context_data(self, **kwargs):
+        """Draw the panels, the lists that stay open and a dialog."""
+        invalid = "invalid" in self.request.GET
+        return super().get_context_data(
+            panels=TomSelectPanelsForm(initial=self.request.GET.dict()),
+            listed=TomSelectOpenListForm(field="listed"),
+            own=TomSelectOpenListForm(field="listed", prefix="own"),
+            filled=TomSelectOpenListForm(field="filled", prefix="tall"),
+            short=TomSelectOpenListForm(field="filled", prefix="short"),
+            failing=TomSelectOpenListForm(
+                {"failing": ""} if invalid else None, field="failing"
+            ),
+            dialog=TomSelectLowDialogForm(),
+            **kwargs,
+        )
+
+
+class DjangoTomSelectPage(TemplateView):
+    """django-tomselect controls drawn with daisyUI, where htmx swaps more in."""
+
+    template_name = "tests/django_tomselect_page.html"
+
+    def get_context_data(self, **kwargs):
+        """Draw the form."""
+        return super().get_context_data(
+            form=DjangoTomSelectPageForm(), htmx_url=HTMX_URL, **kwargs
+        )
+
+
+def django_tomselect_fragment(request):
+    """Return a form of django-tomselect controls under the prefix it is asked for."""
+    form = DjangoTomSelectPageForm(prefix=request.GET["prefix"])
+    form.helper = FormHelper(form)
+    form.helper.form_tag = False
+    return HttpResponse(render_crispy_form(form))
 
 
 class TemplatedPage(TemplateView):
@@ -439,6 +499,8 @@ urlpatterns = [
     path("vocabularies-page/", VocabulariesPage.as_view(), name="vocabularies-page"),
     path("autocomplete/groups/", GroupAutocomplete.as_view(), name="ac-groups"),
     path("masked/", MaskedPage.as_view(), name="masked"),
+    path("masked/htmx/", MaskedPage.as_view(htmx=True), name="masked-htmx"),
+    path("masked/fragment/", masked_fragment, name="masked-fragment"),
     path("characters-left/", CharactersLeftPage.as_view(), name="characters-left"),
     path(
         "characters-left/two-scripts/",
@@ -562,6 +624,13 @@ urlpatterns = [
             foreign=True,
         ),
         name="choices-page-styled",
+    ),
+    path("choices-page/daisyui/", StyledPage.as_view(), name="choices-page-daisyui"),
+    path("django-tomselect/", DjangoTomSelectPage.as_view(), name="django-tomselect"),
+    path(
+        "django-tomselect/fragment/",
+        django_tomselect_fragment,
+        name="django-tomselect-fragment",
     ),
     path("choices-page/unlabelled/", UnlabelledPage.as_view(), name="unlabelled"),
     path(
