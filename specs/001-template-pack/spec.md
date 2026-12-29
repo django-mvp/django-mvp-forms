@@ -130,7 +130,9 @@ Delivered before this spec was written; described from the code in https://githu
 2. **Given** a widget setting that takes words, such as a Tom Select placeholder, a scale's end labels or a range's separator, **When** it is given a lazy translation, **Then** the words are turned into text when the form is drawn, in the language of the request.
 3. **Given** words that come from Django, such as the hidden-field message or the words of a clearable file input, **When** they are drawn, **Then** they are Django's and translated by Django's catalogues.
 
-### US-11 — A developer is told when the pack is not selected
+### US-11 — A developer is told when the pack is not selected — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp-forms/pull/372
 
 Issue: https://github.com/django-mvp/django-mvp-forms/issues/341
 
