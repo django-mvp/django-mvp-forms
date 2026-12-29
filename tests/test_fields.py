@@ -1220,3 +1220,21 @@ class TestPartialDateFieldGaps:
 
     def test_an_empty_value_cleans_to_an_empty_string_by_default(self):
         assert PartialDateField(required=False).clean("") == ""
+
+
+class TestACoordinateTooLargeToRound:
+    @pytest.mark.parametrize(("field_class", "limit"), [*EACH_FIELD])
+    @pytest.mark.parametrize("fraction", ["1000000", "1234567"])
+    def test_it_is_refused_with_an_error_and_not_a_crash(
+        self, field_class, limit, fraction
+    ):
+        form = submit_place(field_class, "1" * 30 + "." + fraction)
+
+        assert place_codes(form)
+
+    @pytest.mark.parametrize(("field_class", "limit"), [*EACH_FIELD])
+    def test_an_initial_value_that_large_is_drawn_as_it_is(self, field_class, limit):
+        initial = Decimal("1" * 30 + ".1234567")
+        form = place_form(field_class)(initial={"place": initial})
+
+        assert form["place"].value() == initial

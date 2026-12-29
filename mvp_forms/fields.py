@@ -3,7 +3,7 @@
 import calendar
 import datetime
 import re
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -260,14 +260,30 @@ class CoordinateField(forms.DecimalField):
             A ``Decimal`` rounded half to even for a number, otherwise the value.
         """
         if isinstance(value, int | float | Decimal) and not isinstance(value, bool):
-            number = Decimal(str(value))
-            if self.has_extra_places(number):
-                return number.quantize(self.places(), rounding=ROUND_HALF_EVEN)
+            return self.quantized(Decimal(str(value)), ROUND_HALF_EVEN)
         return value
 
-    def has_extra_places(self, number):
-        """Return whether a number has more decimal places than the field takes."""
-        return number.is_finite() and number.as_tuple().exponent < -self.decimal_places
+    def quantized(self, number, rounding=None):
+        """Return a number cut to the decimal places the field takes.
+
+        A number with no more places, one that is not finite and one too large
+        to be cut to those places are returned as they are, for the field's own
+        validators to refuse.
+
+        Args:
+            number: The number to cut.
+            rounding: The ``decimal`` rounding to cut with, the context's by
+                default.
+
+        Returns:
+            The number with the field's decimal places, or the number.
+        """
+        if not number.is_finite() or number.as_tuple().exponent >= -self.decimal_places:
+            return number
+        try:
+            return number.quantize(self.places(), rounding=rounding)
+        except InvalidOperation:
+            return number
 
     def has_changed(self, initial, data):
         """Compare what was sent with the initial value as it was drawn."""
@@ -285,8 +301,8 @@ class CoordinateField(forms.DecimalField):
             if value and not self.plain_number.fullmatch(value):
                 raise ValidationError(self.error_messages["invalid"], code="invalid")
         number = super().to_python(value)
-        if number is not None and self.has_extra_places(number):
-            rounded = number.quantize(self.places())
+        if number is not None:
+            rounded = self.quantized(number)
             if rounded == number:
                 number = rounded
         if number is not None and number == 0:
