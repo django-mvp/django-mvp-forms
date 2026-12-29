@@ -1,6 +1,6 @@
 """How a formset is laid out: its panels, and its forms as the rows of a table."""
 
-from typing import Any
+from typing import Any, cast
 
 from django.forms.boundfield import BoundField
 from django.forms.formsets import BaseFormSet
@@ -56,7 +56,9 @@ def draw_fieldset(
         "fieldset_open": fieldset.open or in_error,
     }
     with context.push(names):
-        return SafeString(render_to_string(template, context.flatten()))
+        return SafeString(
+            render_to_string(template, cast(dict[str, Any], context.flatten()))
+        )
 
 
 class FormsetPanel:
