@@ -25,7 +25,7 @@ from tests.forms import (
 )
 from tests.legibility.pairings import Measurement
 from tests.legibility.reader import Reader
-from tests.test_pack.test_independence import STATES
+from tests.states import STATES
 
 TAG = "{% crispy form %}"
 FILTER = "{{ form|crispy }}"

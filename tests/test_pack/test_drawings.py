@@ -5,6 +5,7 @@ from crispy_forms.layout import Submit
 from django.http import QueryDict
 
 from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice
+from tests.daisyui import COLORS, SIZES
 from tests.forms import (
     DrawnBooleanLineFormSet,
     DrawnBooleansForm,
@@ -19,17 +20,6 @@ NAMES = ("remember", "notify", "publish")
 DRAWINGS = ["checkbox", "toggle", "switch"]
 TABLE = "daisyui/table_inline_formset.html"
 TOGGLES = ["toggle", "switch"]
-SIZES = ("xs", "sm", "md", "lg", "xl")
-COLORS = (
-    "neutral",
-    "primary",
-    "secondary",
-    "accent",
-    "info",
-    "success",
-    "warning",
-    "error",
-)
 ERROR_MODIFIERS = {
     "checkbox": "checkbox-error",
     "toggle": "toggle-error",

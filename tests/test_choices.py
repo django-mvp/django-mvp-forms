@@ -20,19 +20,9 @@ from mvp_forms.modifiers import (
     Modifiers,
     write_size,
 )
+from tests.daisyui import COLORS, SIZES
 
 INPUT_COMPONENTS = ["input", "textarea", "select", "file-input", "checkbox", "radio"]
-SIZES = ("xs", "sm", "md", "lg", "xl")
-COLORS = (
-    "neutral",
-    "primary",
-    "secondary",
-    "accent",
-    "info",
-    "success",
-    "warning",
-    "error",
-)
 INPUT_VARIANTS = ("ghost",)
 BUTTON_VARIANTS = ("outline", "dash", "soft", "ghost", "link")
 

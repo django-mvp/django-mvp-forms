@@ -28,6 +28,7 @@ from mvp_forms.widgets import (
     PillSelectMultiple,
     ScaleSelect,
 )
+from tests.daisyui import COLORS, SIZES
 from tests.forms import (
     ChoiceWidgetLineFormSet,
     ChoiceWidgetsForm,
@@ -683,17 +684,6 @@ class TestFold:
 SOURCES = ["{{ form|crispy }}", "{% crispy form %}"]
 TAG = "{% crispy form %}"
 TABLE = "daisyui/table_inline_formset.html"
-SIZES = ("xs", "sm", "md", "lg", "xl")
-COLORS = (
-    "neutral",
-    "primary",
-    "secondary",
-    "accent",
-    "info",
-    "success",
-    "warning",
-    "error",
-)
 BUTTON_FIELDS = ["scale", "pill", "pills", "chip", "chips", "locked"]
 CARD_MARKS = {"card": "radio", "cards": "checkbox"}
 EVERY_FIELD = [*BUTTON_FIELDS, *CARD_MARKS]

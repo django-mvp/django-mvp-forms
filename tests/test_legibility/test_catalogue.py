@@ -5,7 +5,7 @@ from mvp_forms.modifiers import Modifiers
 from tests.legibility.catalogue import Catalogue
 from tests.legibility.pairings import Ink
 from tests.legibility.reader import Reader
-from tests.test_pack.test_independence import STATES
+from tests.states import STATES
 
 
 def written(states):

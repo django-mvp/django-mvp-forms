@@ -5,6 +5,7 @@ from crispy_forms.bootstrap import PrependedText
 from django.http import QueryDict
 
 from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice
+from tests.daisyui import COLORS, SIZES
 from tests.forms import (
     DevelopersRangeForm,
     KeptRangesForm,
@@ -19,17 +20,6 @@ from tests.forms import (
 SOURCES = ["{{ form|crispy }}", "{% crispy form %}"]
 TAG = "{% crispy form %}"
 TABLE = "daisyui/table_inline_formset.html"
-SIZES = ("xs", "sm", "md", "lg", "xl")
-COLORS = (
-    "neutral",
-    "primary",
-    "secondary",
-    "accent",
-    "info",
-    "success",
-    "warning",
-    "error",
-)
 
 
 def stating(*names):

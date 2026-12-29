@@ -14,6 +14,7 @@ from django.contrib.auth.models import Group
 from django.http import QueryDict
 
 from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice
+from tests.daisyui import COLORS, SIZES
 from tests.forms import (
     STAR_CHOICES,
     DevelopersRatingForm,
@@ -31,17 +32,6 @@ from tests.forms import (
 SOURCES = ["{{ form|crispy }}", "{% crispy form %}"]
 TAG = "{% crispy form %}"
 TABLE = "daisyui/table_inline_formset.html"
-SIZES = ("xs", "sm", "md", "lg", "xl")
-COLORS = (
-    "neutral",
-    "primary",
-    "secondary",
-    "accent",
-    "info",
-    "success",
-    "warning",
-    "error",
-)
 VALUES = [choice[0] for choice in STAR_CHOICES]
 LABELS = [choice[1] for choice in STAR_CHOICES]
 
@@ -629,7 +619,9 @@ class TestRatingSizeAndColour:
 
         soup = draw(source, form=RatingsForm(choices=choices))
 
-        assert "rating" in wrapper_classes(soup, "score")
+        classes = wrapper_classes(soup, "score")
+        assert "rating" in classes
+        assert not {name for name in classes if "ghost" in name}
 
     def test_a_variant_stated_on_the_field_raises_naming_it(self, draw):
         form = RatingsForm(layout=[Choice("score", drawing="rating", variant="ghost")])
