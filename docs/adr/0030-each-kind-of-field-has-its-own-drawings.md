@@ -18,8 +18,8 @@ A multiple select, a checkbox group and a null-boolean select hold no single cho
 none. A select or a radio group that names a template of its own takes none either, because a
 rating is drawn through the pack's template.
 
-`FieldInput.drawings_of` in `mvp_forms/templatetags/daisyui.py` is that table.
-`Modifiers.drawings` in `mvp_forms/choices.py` still maps each drawing to the daisyUI class it is
+`FieldInput.drawings_of` in `mvp_forms/drawing.py` is that table.
+`Modifiers.drawings` in `mvp_forms/modifiers.py` still maps each drawing to the daisyUI class it is
 drawn with.
 
 A drawing stated for a field that does not take it raises `InvalidChoice` when the form is

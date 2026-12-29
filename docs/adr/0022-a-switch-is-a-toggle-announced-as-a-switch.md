@@ -5,7 +5,7 @@
 ## Decision
 
 A boolean field has three drawings, stated with `Choice(drawing=...)`: `checkbox`, `toggle` and
-`switch`. `Modifiers.drawings` in `mvp_forms/choices.py` maps each to the daisyUI class it is
+`switch`. `Modifiers.drawings` in `mvp_forms/modifiers.py` maps each to the daisyUI class it is
 drawn with. A toggle and a switch are both daisyUI's toggle, the same checkbox input with the
 class `toggle`. The one difference is that a switch carries `role="switch"`.
 

@@ -208,7 +208,7 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 ## Code
 
 - `mvp_forms/apps.py` (`MvpFormsConfig`, `tailwind_css`), `mvp_forms/tailwind/index.css`, `mvp_forms/locale/en/LC_MESSAGES/django.po`, `pyproject.toml` (dependencies, extras, classifiers, `requires-python`)
-- `mvp_forms/templatetags/daisyui.py` (`FieldInput`, `daisyui_field`, `error_modifiers`)
+- `mvp_forms/drawing.py`, `mvp_forms/templatetags/daisyui.py` (`FieldInput`, `daisyui_field`, `error_modifiers`)
 - `mvp_forms/templates/daisyui/`: `uni_form.html`, `whole_uni_form.html`, `display_form.html`, `errors.html`, `field.html`, `frame.html`, `field_body.html`, `field_messages.html`, `required_marker.html`
 - Tests: `tests/test_pack/test_field_frame.py`, `tests/test_pack/test_form.py`, `tests/test_pack/test_wrapping.py`, `tests/test_pack/test_independence.py` (`TestEmittedClasses`, `TestModifierTables`, `TestWithoutDjangoMvp`, `TestDistributedFiles`, `LAYOUT_UTILITIES`), `tests/test_pack/test_tailwind_source.py`, `tests/test_smoke.py`, `tests/test_templatetags/test_daisyui.py` (`TestFieldInputLabelsOff`, `TestFieldInputErrorsOff`, `TestDaisyuiInputSwitches`, `TestDaisyuiInputFalsySwitches`, `TestFieldInputEntityLabel`, `TestFieldInputLiteralLabel`), `tests/daisyui_classes/`, `tests/test_daisyui_classes/`, `tests/data/daisyui-classes-5.0.txt`, `tests/data/daisyui-classes-5.8.txt`, `tests/conftest.py` (`daisyui_classes`)
 - `.github/workflows/tests.yml` (the test matrix)

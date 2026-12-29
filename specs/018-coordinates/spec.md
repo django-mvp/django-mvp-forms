@@ -146,7 +146,7 @@ Delivered before this spec was written; described from the code in https://githu
 
 ### The masked input
 
-- `CoordinateMaskInput(attrs=None)` (`mvp_forms/widgets.py`) is a `NumberMaskInput` with the kind `coordinate`, a full stop as its radix and no thousands separator, so it is drawn, loaded and started as every mask widget of FS-016 is, and its value is written and read by `NumberMaskInput`'s rule. It carries class defaults, six decimal places and no bounds. `mask_options` writes the kind, `scale`, the options and `min` and `max` for each bound it was told. It removes the `inputmode` its parent sets, because the decimal keypad of a phone has no minus key, unless `attrs` state one.
+- `CoordinateMaskInput(attrs=None)` (`mvp_forms/widgets/masks.py`) is a `NumberMaskInput` with the kind `coordinate`, a full stop as its radix and no thousands separator, so it is drawn, loaded and started as every mask widget of FS-016 is, and its value is written and read by `NumberMaskInput`'s rule. It carries class defaults, six decimal places and no bounds. `mask_options` writes the kind, `scale`, the options and `min` and `max` for each bound it was told. It removes the `inputmode` its parent sets, because the decimal keypad of a phone has no minus key, unless `attrs` state one.
 - The script's `coordinate` builds IMask's `Number` mask with the scale and radix and `normalizeZeros: false`, and checks the bounds in its own `validate`, which refuses a value when nothing that can still be typed after it lies between them, counting in units of 10^-scale. The bounds are never handed to IMask as `min` and `max`, which would change a value outside them on every commit (ADR 0056). An empty value is always taken, and a lone `-` while the lower bound is below zero.
 - An input drawn holding a value the mask would cut or refuse waits unmasked (`takes`, `wait`) until the person types into it, as a partial date's does.
 - The masks refuse only what cannot be inside the field's rules. The fields check the value whatever drew it: a check in the browser is never the only check.
@@ -202,7 +202,7 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 ## Code
 
 - `mvp_forms/fields.py` (`CoordinateField` with `limit`, `plain_number`, `get_bound_field` and `to_python`, `LatitudeField`, `LongitudeField`, `PointField` with `half`, `get_bound_field`, `clean`, `blank`, `fail` and `compress`)
-- `mvp_forms/widgets.py` (`CoordinateMaskInput` with `mask_options`, `PointInput` with `get_context`, `decompress`, `check_srid` and `well_known_text`; `Check`, `NumberMaskInput`)
+- `mvp_forms/widgets/masks.py`, `mvp_forms/widgets/parts.py`, `mvp_forms/options.py` (`CoordinateMaskInput` with `mask_options`, `PointInput` with `get_context`, `decompress`, `check_srid` and `well_known_text`; `Check`, `NumberMaskInput`)
 - `mvp_forms/templates/mvp_forms/widgets/point.html`
 - `mvp_forms/static/mvp_forms/imask.js` (`coordinate`, `takes`, `wait`; the `coordinate` kind in `build` and `apply`)
 - `mvp_forms/locale/en/LC_MESSAGES/django.po` (the fields' messages and the half names)

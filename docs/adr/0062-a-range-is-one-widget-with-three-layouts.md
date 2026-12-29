@@ -1,6 +1,6 @@
 # ADR 0062 — A range is one widget with three layouts, and no field
 
-**Status:** accepted
+**Status:** accepted; amended by [ADR 0082](0082-the-widget-scripts-share-one-start-up-and-the-templates-write-no-inline-style.md): the proportions are Tailwind classes, not inline styles
 
 ## Decision
 

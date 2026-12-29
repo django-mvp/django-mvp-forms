@@ -104,8 +104,8 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 
 ## Code
 
-- `mvp_forms/choices.py` (`Choice`, `FormChoices`, `Modifiers.labels`, `InvalidChoice`)
-- `mvp_forms/templatetags/daisyui.py` (`FieldInput.resolve_label`, `can_float`, `is_floating`, `is_disabled`, `requires_placeholder`, `placeholder_text`, `label_text`; `DrawnButton.resolve_modifiers`)
+- `mvp_forms/modifiers.py` (`Choice`, `FormChoices`, `Modifiers.labels`, `InvalidChoice`)
+- `mvp_forms/drawing.py` (`FieldInput.resolve_label`, `can_float`, `is_floating`, `is_disabled`, `requires_placeholder`, `placeholder_text`, `label_text`; `DrawnButton.resolve_modifiers`)
 - Templates in `mvp_forms/templates/daisyui/`: `field_body.html`, `frame.html`, `field_messages.html`, `required_marker.html`
 - Tests: `tests/test_pack/test_floating_labels.py`, `tests/test_templatetags/test_daisyui.py` (`TestFieldInputLabel`, `TestFieldInputLabelDrawings`), `tests/test_pack/test_independence.py` (the floating states)
 - Demo: `demo/docs/crispy-forms/modifiers/floating-labels.md`; `demo/examples/modifiers/floating_labels.py`, `demo/examples/modifiers/floating_field.py`

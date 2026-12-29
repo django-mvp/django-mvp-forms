@@ -1,6 +1,6 @@
 # ADR 0051 — The three-part partial date widgets bring a script that needs no IMask
 
-**Status:** accepted
+**Status:** accepted; amended by [ADR 0082](0082-the-widget-scripts-share-one-start-up-and-the-templates-write-no-inline-style.md): the script starts through a shared start-up
 
 ## Decision
 
