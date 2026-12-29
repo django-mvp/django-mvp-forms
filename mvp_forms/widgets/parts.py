@@ -14,7 +14,30 @@ from mvp_forms.widgets.masks import CoordinateMaskInput
 from mvp_forms.widgets.media import scripts
 
 
-class PointInput(forms.MultiWidget):
+class FramedParts:
+    """What the widgets that draw their parts in frames share.
+
+    The frame is the daisyUI ``input``, so the size, colour, variant and error
+    state the pack gives a part belong on it, not on the input inside. Each part
+    is drawn in its frame under its name, by ``mvp_forms/widgets/framed_parts.html``.
+    """
+
+    def frame_parts(self, context):
+        """Move each part's classes onto its frame and name the frame.
+
+        Args:
+            context: The context of the widget, as ``MultiWidget`` makes it.
+
+        Returns:
+            The same context, each part holding ``frame_class`` and ``frame_name``.
+        """
+        for part in context["widget"]["subwidgets"]:
+            part["frame_class"] = part["attrs"].pop("class", "")
+            part["frame_name"] = part["attrs"].get("aria-label", "")
+        return context
+
+
+class PointInput(FramedParts, forms.MultiWidget):
     """A latitude and a longitude as two masked inputs that make one point.
 
     Each input is drawn inside its own daisyUI ``input`` frame, a ``<label>``
@@ -42,16 +65,8 @@ class PointInput(forms.MultiWidget):
         super().__init__(parts, attrs)
 
     def get_context(self, name, value, attrs):
-        """Move each part's classes onto the frame drawn around it.
-
-        The frame is the daisyUI ``input``, so the size, colour, variant and
-        error state the pack gives a part belong on it, not on the input inside.
-        """
-        context = super().get_context(name, value, attrs)
-        for part in context["widget"]["subwidgets"]:
-            part["frame_class"] = part["attrs"].pop("class", "")
-            part["frame_name"] = part["attrs"].get("aria-label", "")
-        return context
+        """Move each part's classes onto the frame drawn around it."""
+        return self.frame_parts(super().get_context(name, value, attrs))
 
     def decompress(self, value):
         """Split a point into its latitude and longitude.
@@ -118,7 +133,7 @@ class PointInput(forms.MultiWidget):
             )
 
 
-class RangeInput(forms.MultiWidget):
+class RangeInput(FramedParts, forms.MultiWidget):
     """A low and a high number, drawn as one field.
 
     By default each end is drawn inside its own daisyUI ``input`` frame, a
@@ -173,9 +188,8 @@ class RangeInput(forms.MultiWidget):
         context["widget"]["joined"] = self.joined
         context["widget"]["compact"] = self.compact
         context["widget"]["separator"] = str(self.separator)
+        self.frame_parts(context)
         for part in context["widget"]["subwidgets"]:
-            part["frame_class"] = part["attrs"].pop("class", "")
-            part["frame_name"] = part["attrs"].get("aria-label", "")
             if self.compact:
                 part["attrs"].setdefault("placeholder", part["frame_name"])
             if self.joined or self.compact:

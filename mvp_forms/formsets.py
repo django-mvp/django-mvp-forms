@@ -9,6 +9,56 @@ from django.template.loader import render_to_string
 from django.utils.safestring import SafeString
 
 
+def render_legend(fieldset: Any, context: Context) -> str:
+    """Render a fieldset's legend, which is a template, against the context.
+
+    Args:
+        fieldset: A ``Fieldset`` or a ``FormsetPanel``.
+        context: The template context, as it stands.
+
+    Returns:
+        The legend's markup, empty when there is none.
+    """
+    return Template(str(fieldset.legend)).render(context) if fieldset.legend else ""
+
+
+def draw_fieldset(
+    template: str,
+    context: Context,
+    fieldset: Any,
+    legend: str,
+    fields: SafeString,
+    fieldset_id: str,
+    in_error: bool,
+) -> SafeString:
+    """Draw a fieldset or a formset's panel with the names its template reads.
+
+    Args:
+        template: The template that draws the fieldset.
+        context: The template context.
+        fieldset: A ``Fieldset`` or a ``FormsetPanel``, which hold whether it
+            collapses and whether it is first drawn open.
+        legend: The legend, rendered.
+        fields: What the fieldset holds, already drawn.
+        fieldset_id: The id the fieldset's ids start with.
+        in_error: Whether what the fieldset holds has an error. It is then
+            drawn open whatever ``open`` says, with the error mark.
+
+    Returns:
+        The fieldset's markup.
+    """
+    names = {
+        "fieldset": fieldset,
+        "legend": SafeString(legend),
+        "fields": fields,
+        "fieldset_id": fieldset_id,
+        "fieldset_in_error": in_error,
+        "fieldset_open": fieldset.open or in_error,
+    }
+    with context.push(names):
+        return SafeString(render_to_string(template, context.flatten()))
+
+
 class FormsetPanel:
     """How a formset's panels are set out: their legend, and whether they collapse.
 
@@ -62,17 +112,14 @@ class FormsetPanel:
         Returns:
             The panel's markup.
         """
-        legend = Template(self.legend).render(context) if self.legend else ""
-        return render_to_string(
+        return draw_fieldset(
             "daisyui/layout/fieldset.html",
-            {
-                "fieldset": self,
-                "legend": SafeString(legend),
-                "fields": SafeString(drawn),
-                "fieldset_id": panel_id,
-                "fieldset_in_error": in_error,
-                "fieldset_open": self.open or in_error,
-            },
+            context,
+            self,
+            render_legend(self, context),
+            SafeString(drawn),
+            panel_id,
+            in_error,
         )
 
 

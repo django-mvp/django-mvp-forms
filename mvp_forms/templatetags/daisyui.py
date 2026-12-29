@@ -507,6 +507,28 @@ def daisyui_toolbar_inline(
 
 
 @register.simple_tag
+def daisyui_in_error(container: Any, fields: str) -> bool:
+    """Return whether a container of fields holds one that is in error.
+
+    The pack's own tabs, accordion groups and modals know it from the fields
+    they hold. A container the pack does not draw, from django-crispy-forms,
+    does not, so the fields it drew are searched for the attribute that marks a
+    field in error.
+
+    Args:
+        container: The ``div`` or ``modal`` a container's template is handed.
+        fields: What the container drew for its fields.
+
+    Returns:
+        True when a visible field in it is in error.
+    """
+    in_error = getattr(container, "in_error", None)
+    if in_error is None:
+        return 'aria-invalid="true"' in fields
+    return bool(in_error)
+
+
+@register.simple_tag
 def daisyui_formset_table(formset: BaseFormSet) -> FormsetTable:
     """Return a formset's forms laid out as the rows and columns of a table.
 

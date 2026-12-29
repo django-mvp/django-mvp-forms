@@ -1,0 +1,8 @@
+{% comment %}The alert that holds the errors of a whole form or formset. Needs errors, and takes title.{% endcomment %}{% if errors %}
+  <div role="alert" class="alert alert-error alert-soft text-base-content">
+    <div>
+      {% if title %}<p>{{ title }}</p>{% endif %}
+      {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  </div>
+{% endif %}

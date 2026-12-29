@@ -1,0 +1,11 @@
+{% comment %}
+  The help text and the errors of one field or one box, drawn where a field is. Needs help_text, errors and
+  id, the id the field's elements start with. Help text is left out of a toolbar row.
+{% endcomment %}{% if help_text and daisyui_toolbar_inline is not True %}
+  <p{% if id %} id="{{ id }}_helptext"{% endif %} class="label text-base-content text-wrap">{{ help_text }}</p>
+{% endif %}
+{% if errors and form_show_errors != False %}
+  <div{% if id %} id="{{ id }}_error"{% endif %}>
+    {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+{% endif %}

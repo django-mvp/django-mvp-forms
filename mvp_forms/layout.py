@@ -47,6 +47,7 @@ from django.utils.html import strip_tags
 from django.utils.safestring import SafeData, SafeString
 from django.utils.text import slugify
 
+from mvp_forms.formsets import draw_fieldset, render_legend
 from mvp_forms.modifiers import (
     INHERIT,
     Choice,
@@ -137,6 +138,29 @@ def scoped(layout_object: Any, form: Any, context: Context, *names: str) -> Any:
             setattr(layout_object, name, value)
 
 
+def holds_invalid_field(layout_object: Any, form: Any, *, hidden: bool = False) -> bool:
+    """Return whether a layout object holds a field that is in error.
+
+    An error on a hidden field is shown above the form, so a tab, an accordion
+    group or a modal holding only that does not carry a mark for it. A
+    collapsible fieldset opens for it all the same.
+
+    Args:
+        layout_object: A layout object that holds fields.
+        form: The form it is drawn in.
+        hidden: Whether a hidden field in error counts.
+
+    Returns:
+        True when one of its fields has an error.
+    """
+    return any(
+        pointer.name in form.errors
+        and pointer.name in form.fields
+        and (hidden or not form[pointer.name].is_hidden)
+        for pointer in layout_object.get_field_names()
+    )
+
+
 class Tab(CrispyTab):
     """A tab, whose id carries the form's prefix when the developer gave none."""
 
@@ -153,8 +177,9 @@ class Tab(CrispyTab):
         template_pack: str = TEMPLATE_PACK,
         **kwargs: Any,
     ) -> Any:
-        """Draw the tab under an id of its own."""
+        """Draw the tab under an id of its own, marked when it holds an error."""
         names = ("css_id",) if self.id_made_up else ()
+        self.in_error = holds_invalid_field(self, form)
         with scoped(self, form, context, *names):
             return super().render(form, context, template_pack, **kwargs)
 
@@ -192,8 +217,9 @@ class AccordionGroup(CrispyAccordionGroup):
         template_pack: str = TEMPLATE_PACK,
         **kwargs: Any,
     ) -> Any:
-        """Draw the group under an id of its own."""
+        """Draw the group under an id of its own, marked when it holds an error."""
         names = ("css_id",) if self.id_made_up else ()
+        self.in_error = holds_invalid_field(self, form)
         with scoped(self, form, context, *names):
             return super().render(form, context, template_pack, **kwargs)
 
@@ -261,7 +287,8 @@ class Modal(CrispyModal):
         template_pack: str = TEMPLATE_PACK,
         **kwargs: Any,
     ) -> Any:
-        """Draw the dialog under ids of its own."""
+        """Draw the dialog under ids of its own, open when it holds an error."""
+        self.in_error = holds_invalid_field(self, form)
         try:
             with scoped(self, form, context, *self.ids_made_up):
                 self.name_title()
@@ -748,24 +775,19 @@ class Fieldset(CrispyFieldset):
         forms of a formset do not share them.
         """
         fields = self.get_rendered_fields(form, context, template_pack, **kwargs)
-        legend = Template(str(self.legend)).render(context) if self.legend else ""
-        in_error = any(
-            pointer.name in form.errors for pointer in self.get_field_names()
-        )
+        legend = render_legend(self, context)
         name = self.css_id or slugify(
             strip_tags(legend) or self.description, allow_unicode=True
         )
-        names = {
-            "fieldset": self,
-            "legend": SafeString(legend),
-            "fields": fields,
-            "fieldset_id": scoped_id(form, context, name or "fieldset"),
-            "fieldset_in_error": in_error,
-            "fieldset_open": self.open or in_error,
-        }
-        template = self.get_template_name(template_pack)
-        with context.push(names):
-            return render_to_string(template, cast(dict[str, Any], context.flatten()))
+        return draw_fieldset(
+            self.get_template_name(template_pack),
+            context,
+            self,
+            legend,
+            fields,
+            scoped_id(form, context, name or "fieldset"),
+            holds_invalid_field(self, form, hidden=True),
+        )
 
 
 class FormText(LayoutObject):
