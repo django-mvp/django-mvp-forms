@@ -178,6 +178,9 @@ class FormsetTable:
         A cell is the form's bound field with the column's name, or None when
         the form has no field of that name. With no columns each row has one
         None cell, so the row's hidden fields have a cell to sit in.
+
+        Returns:
+            A list of dicts, each with ``form`` and ``cells``.
         """
         names = [column.name for column in self.columns]
         return [

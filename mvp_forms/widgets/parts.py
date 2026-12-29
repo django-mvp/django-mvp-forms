@@ -324,6 +324,14 @@ class PartialDateInput(forms.MultiWidget):
 
         A part holding a hyphen would be read as two, so the parts are returned
         as sent and the field refuses them.
+
+        Args:
+            data: The submitted data.
+            files: The submitted files.
+            name: The field's name.
+
+        Returns:
+            The parts joined by hyphens, or the parts as sent when one holds a hyphen.
         """
         parts = super().value_from_datadict(data, files, name)
         if any("-" in (part or "") for part in parts):

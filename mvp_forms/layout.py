@@ -127,6 +127,9 @@ def scoped(layout_object: Any, form: Any, context: Context, *names: str) -> Any:
         form: The form the layout object is drawn in.
         context: The template context of the render.
         *names: The attributes holding ids that the layout object made up.
+
+    Yields:
+        Nothing: the layout object is drawn inside the ``with`` block.
     """
     held = {name: getattr(layout_object, name) for name in names}
     for name, value in held.items():

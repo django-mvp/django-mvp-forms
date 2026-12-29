@@ -502,6 +502,9 @@ class Choice(LayoutObject):
         Args:
             context: The template context.
             values: The names and values the layer holds.
+
+        Yields:
+            Nothing: the layout object is drawn inside the ``with`` block.
         """
         layer = context.push(values)
         try:

@@ -466,6 +466,14 @@ class NumberMaskInput(MaskInput):
         is not written as the widget's options write a number is returned as it
         was typed, as it is when the person types it without IMask running, for
         the field to read or refuse as it is.
+
+        Args:
+            data: The submitted data.
+            files: The submitted files.
+            name: The field's name.
+
+        Returns:
+            The number as text with a full stop for its decimal mark, or the text as it was typed.
         """
         value = super().value_from_datadict(data, files, name)
         if not value or not isinstance(value, str):
@@ -480,6 +488,12 @@ class NumberMaskInput(MaskInput):
         The number is not localised, since the widget's own options say how it
         is written. IMask adds the separators, and without IMask the text reads
         back as the same number.
+
+        Args:
+            value: The value to draw.
+
+        Returns:
+            The number as text with the widget's decimal mark, or None when it is empty.
         """
         if value is None or value == "":
             return None

@@ -413,6 +413,9 @@ class FieldInput:
 
         One with attached text, joined buttons or an inline drawing has its
         own frame, and a group or a multi-widget is several inputs.
+
+        Returns:
+            True for a lone input, textarea or select.
         """
         return (
             self.component in {"input", "textarea", "select"}
@@ -439,6 +442,9 @@ class FieldInput:
 
         This is about a field among several in a group. ``is_joined`` is about
         the buttons joined to one field. A hidden field is never a member.
+
+        Returns:
+            True when the field is drawn as a member of a ``Join``.
         """
         return self.member and not self.field.is_hidden
 
@@ -449,6 +455,9 @@ class FieldInput:
         Not with the form's labels off, where the input is named by an
         ``aria-label``, nor for a disabled field, which keeps its ordinary
         label, nor for a field with no label text.
+
+        Returns:
+            True when the label is drawn as daisyUI's floating label.
         """
         return (
             self.floats
@@ -477,6 +486,9 @@ class FieldInput:
         """The daisyUI class for the field's widget, or None when it has none.
 
         A drawing stated for the field decides it.
+
+        Returns:
+            The daisyUI class of the field's component, such as ``input`` or ``select``, or None.
         """
         if self.drawing:
             return Modifiers.drawings[self.drawing]
@@ -509,6 +521,9 @@ class FieldInput:
         """The kinds the field's own component resolves.
 
         A card has no size of its own: its size is its mark's.
+
+        Returns:
+            The kinds of modifier the component resolves, such as ``size`` and ``color``.
         """
         if self.component == "choice-card":
             return ("color", "variant")
@@ -530,6 +545,9 @@ class FieldInput:
         A widget that names a template of its own, or an option template of its
         own, is drawn by that template, so the pack's applies only while the
         widget has its class's templates.
+
+        Returns:
+            The path of the pack's template for the widget, or None.
         """
         widget = self.field.field.widget
         templates = {**self.templates, **(self.inline_templates if self.inline else {})}
@@ -549,6 +567,9 @@ class FieldInput:
         input is a copy whose context carries what the pack resolved for it. A
         rating is a radio group and a range is a copy whose input type is
         ``range``.
+
+        Returns:
+            The widget to draw, which is never the field's own when the pack changed it.
         """
         widget: forms.Widget = self.field.field.widget
         if isinstance(widget, ChoiceLayout):
@@ -692,6 +713,9 @@ class FieldInput:
         A button takes its size and its colour. A card's input is its mark,
         which takes the size and the colour of a radio or a checkbox. A field
         in error takes the error colour and no other.
+
+        Returns:
+            The class names for each input, in order.
         """
         if not self.mark_component:
             sizes = self.resolve_modifiers(
@@ -778,6 +802,9 @@ class FieldInput:
         """The classes a star takes besides its shape: the colour, or the error's.
 
         A field in error takes the error colour and not the chosen one.
+
+        Returns:
+            The class names for each star, in order.
         """
         colors = self.resolve_modifiers(
             self.choices, self.own, self.component, ("color",)
@@ -846,6 +873,9 @@ class FieldInput:
         """Whether the field is several inputs that share one label.
 
         A rating is one, whatever widget it is drawn from.
+
+        Returns:
+            True when the field is several inputs that share one label.
         """
         return self.drawing == "rating" or self.field.use_fieldset
 
@@ -859,6 +889,9 @@ class FieldInput:
         """Whether the field is one checkbox, which sits inside its own label.
 
         A toggle and a switch are one too.
+
+        Returns:
+            True when the field is one checkbox, toggle or switch.
         """
         return self.component in {"checkbox", "toggle"} and not self.is_group
 
@@ -868,6 +901,9 @@ class FieldInput:
 
         Only the class ``UneditableField`` writes onto the widget is dropped. Any
         other name is the developer's and is kept.
+
+        Returns:
+            The widget's own class names, without the one ``UneditableField`` wrote.
         """
         return self.own_names(self.field.field.widget)
 
@@ -937,6 +973,9 @@ class FieldInput:
         """Whether text is drawn beside an input or a select that can hold it.
 
         A group is several inputs, so it never holds attached text.
+
+        Returns:
+            True when text is drawn before or after the input.
         """
         return (
             bool(self.prepended or self.appended)
@@ -950,6 +989,9 @@ class FieldInput:
 
         A select has no placeholder to hold its label, so in a form that draws
         no labels it would show only its value.
+
+        Returns:
+            True when the select's frame shows its label.
         """
         return (
             not self.show_labels
@@ -967,6 +1009,9 @@ class FieldInput:
 
         A click anywhere in a label is passed to the select it holds, which Tom
         Select has hidden, so a click in its list would leave the control.
+
+        Returns:
+            ``label`` or ``div``.
         """
         widget = self.field.field.widget
         script = isinstance(widget, TomSelect) or self.is_django_tomselect(widget)
@@ -978,6 +1023,12 @@ class FieldInput:
 
         Read from the modules of its classes, since the package never imports
         django-tomselect.
+
+        Args:
+            widget: The widget to look at.
+
+        Returns:
+            True when the widget's class, or one it inherits from, is django-tomselect's.
         """
         return any(
             kind.__module__.startswith("django_tomselect")
@@ -991,6 +1042,9 @@ class FieldInput:
         A django-tomselect widget, or a multi-widget with one among its parts,
         brings one. The package's own Tom Select widgets name the stylesheet in
         their media, so they bring none.
+
+        Returns:
+            A ``<link>`` element for the stylesheet, or an empty string.
         """
         widget = self.field.field.widget
         parts = widget.widgets if isinstance(widget, forms.MultiWidget) else [widget]
@@ -1045,6 +1099,9 @@ class FieldInput:
 
         A label marked safe is markup, so its tags are dropped and its entities
         read as characters. Any other label is shown as written.
+
+        Returns:
+            The label as text.
         """
         return self.plain_text(self.field.label)
 
@@ -1072,6 +1129,9 @@ class FieldInput:
         daisyUI hides a floating label while its field is empty and hides the
         placeholder once the label has floated, so the marker shows in the
         placeholder until then and is never drawn twice.
+
+        Returns:
+            The text to write as the placeholder.
         """
         if self.is_floating and self.field.field.required:
             return f"{self.label_text} *"
@@ -1094,6 +1154,9 @@ class FieldInput:
 
         Django writes ``required`` itself unless the form turns it off, and a
         grouped widget copies its attributes onto every option.
+
+        Returns:
+            True when ``aria-required`` is written.
         """
         return (
             self.field.field.required
@@ -1135,6 +1198,9 @@ class FieldInput:
         """The ids a group's fieldset is described by, or an empty string.
 
         Names the help text, then the error element, for whichever is drawn.
+
+        Returns:
+            The space-separated ids, or an empty string.
         """
         ids = [self.description] if self.description else []
         if self.error_description:
@@ -1285,6 +1351,9 @@ class DrawnButton:
         The colour a ``Submit`` is given by default is left out when a colour
         resolved, so that one colour is written. The same class given by the
         developer as ``css_class`` is kept.
+
+        Returns:
+            The class string, empty when there is none.
         """
         names = self.button.field_classes.split()
         if (
@@ -1304,6 +1373,9 @@ class DrawnButton:
         adds no class. Otherwise they are added inside the ``class`` attribute,
         found by its leading space so that an attribute whose name ends in
         ``class`` is left alone.
+
+        Returns:
+            The attributes as one string, each after a space.
         """
         attrs: str = self.button.flat_attrs
         if not self.modifiers:

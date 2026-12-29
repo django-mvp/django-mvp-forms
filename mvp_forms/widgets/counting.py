@@ -63,6 +63,14 @@ class CharactersLeft:
         Raises:
             ValueError: The control has no ``maxlength``, because its field has
                 no ``max_length``.
+
+        Args:
+            name: The field's name.
+            value: The value to draw.
+            attrs: The control's attributes.
+
+        Returns:
+            The widget's context, with the words and the number the line appears from.
         """
         context = super().get_context(name, value, attrs)
         written = context["widget"]["attrs"]
@@ -87,6 +95,14 @@ class CharactersLeft:
 
         The browser counts a line break as one character, so the field has to
         count it as one too, or a text the line says fits is refused.
+
+        Args:
+            data: The submitted data.
+            files: The submitted files.
+            name: The field's name.
+
+        Returns:
+            The submitted text with every line break as ``\n``, or None.
         """
         value = super().value_from_datadict(data, files, name)
         return None if value is None else normalize_newlines(value)
