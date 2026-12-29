@@ -146,3 +146,18 @@ class TestTheSelect:
         }
         assert form.is_valid()
         assert form.cleaned_data == POSTED
+
+
+@pytest.mark.parametrize("source", SOURCES)
+class TestDjangoCountriesOwnWidget:
+    def test_its_flag_directly_follows_its_select_inside_the_same_parent(
+        self, draw, source
+    ):
+        soup = draw(source, form=CountriesForm({"flagged": "NZ"}))
+
+        select = soup.find(id="id_flagged")
+        flag = select.find_next_sibling()
+
+        assert flag.name == "img"
+        assert "country-select-flag" in flag["class"]
+        assert flag.parent is select.parent
