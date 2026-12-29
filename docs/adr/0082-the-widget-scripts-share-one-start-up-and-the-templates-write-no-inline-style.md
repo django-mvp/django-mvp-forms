@@ -1,6 +1,6 @@
 # ADR 0082 — The widget scripts share one start-up, and the templates write no inline style
 
-**Status:** accepted, amends [ADR 0045](0045-mask-widgets-bring-one-script-that-acts-once.md), [ADR 0051](0051-the-three-part-widgets-bring-a-script-that-needs-no-imask.md), [ADR 0054](0054-the-tom-select-widgets-bring-one-script-that-starts-controls.md), [ADR 0060](0060-an-image-input-draws-its-thumbnail-from-its-options.md) and [ADR 0062](0062-a-range-is-one-widget-with-three-layouts.md), and the tab group name in [ADR 0015](0015-a-tabs-radio-is-drawn-with-its-pane.md)
+**Status:** accepted, amends [ADR 0008](0008-layouts-use-django-crispy-forms-own-layout-objects.md) for the id subclasses, [ADR 0045](0045-mask-widgets-bring-one-script-that-acts-once.md), [ADR 0051](0051-the-three-part-widgets-bring-a-script-that-needs-no-imask.md), [ADR 0054](0054-the-tom-select-widgets-bring-one-script-that-starts-controls.md), [ADR 0060](0060-an-image-input-draws-its-thumbnail-from-its-options.md) and [ADR 0062](0062-a-range-is-one-widget-with-three-layouts.md), and the tab group name in [ADR 0015](0015-a-tabs-radio-is-drawn-with-its-pane.md)
 
 ## Decision
 
@@ -29,6 +29,8 @@ the reason ADR 0054 gave for waiting. With no `TomSelect` by `load`, one warning
 source lists. The thumbnail's height and ratio are written as `data-height` and `data-ratio`, and
 `image-input.js` sets them with the CSSOM, which a policy does not block. The dropdown's panel is
 anchored through the popover's implicit anchor, which `toolbar-dropdown.css` places it against.
+
+**The id subclasses.** `Tab`, `TabHolder`, `AccordionGroup`, `Accordion` and `Modal`, which `mvp_forms.layout` exports in place of django-crispy-forms' own, are subclasses of them (amending ADR 0008) that draw a copy of themselves under the ids described next, so a layout shared by every request is never written. A project that imports the originals from `crispy_forms.bootstrap` is drawn as before, with the ids crispy-forms makes.
 
 **A tab holder's radio group** is named from the form's prefix and a count over the drawing, and so
 is each id a tab, accordion group, accordion, modal or collapsible fieldset makes up. It was a random

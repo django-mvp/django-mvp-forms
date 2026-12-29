@@ -12,7 +12,7 @@ any hidden parts follow it, outside the join. The pack writes the template for t
 
 Each joined part takes `join-item` and the width of a member of a `Join`: an input takes `flex-1`
 and a select takes `w-auto`, in place of `w-full`. The size, colour, variant and error modifier
-reach every part as before. A select's `step="any"` attribute is left alone.
+reach every part as before. A number part's `step="any"` attribute is left alone.
 
 A widget with a template of its own is not joined, and neither is one with a visible part that is
 not an input or a select. That leaves the split date and time, the partial date, the point, the
