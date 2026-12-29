@@ -127,7 +127,7 @@ See `docs/agents/domain.md`.
 ### CI checks
 
 CI runs from the shared reusable workflows in `django-mvp/shared`, pinned at
-`v0.6.0`. Because they are called rather than inlined,
+`v0.8.0`. Because they are called rather than inlined,
 their status checks carry the calling job as a prefix. The required checks are:
 
 - `call-build / Code Quality`

@@ -24,7 +24,6 @@ class MvpFormsConfig(AppConfig):
     label = "mvp_forms"
     verbose_name = _("Forms")
     tailwind_css = "tailwind/index.css"
-    default_auto_field = "django.db.models.BigAutoField"
 
     def ready(self) -> None:
         """Register the system checks."""
