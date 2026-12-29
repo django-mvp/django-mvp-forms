@@ -47,7 +47,7 @@ When two reasonable designs conflict, stock daisyUI markup wins over custom styl
 pip install django-mvp-forms
 ```
 
-The `timezone` extra adds [django-timezone-field](https://github.com/django-mvp/django-mvp-forms#django-timezone-field) at the release the package is tested against: `pip install "django-mvp-forms[timezone]"`. The `countries` extra adds django-countries, which `mvp_forms.countries` imports, at the release the package is tested against: `pip install "django-mvp-forms[countries]"`. The `tomselect` extra adds django-tomselect, which `mvp_forms.countries` imports for its autocomplete view: `pip install "django-mvp-forms[tomselect]"`.
+The `timezone` extra adds [django-timezone-field](https://github.com/django-mvp/django-mvp-forms#django-timezone-field) at the release the package is tested against: `pip install "django-mvp-forms[timezone]"`. The `countries` extra adds django-countries, which `mvp_forms.countries` imports, at the release the package is tested against: `pip install "django-mvp-forms[countries]"`. The `tomselect` extra adds django-tomselect, which `mvp_forms.countries` imports for its autocomplete view: `pip install "django-mvp-forms[tomselect]"`. Importing `mvp_forms.countries` without django-countries raises an `ImportError` that names the extra to install. There is no extra for django-pint or django-controlled-vocabularies, because no module of the package imports them: the pack draws what their fields and widgets already produce, and your project installs them as it would anyway.
 
 Then add it to `INSTALLED_APPS` alongside crispy-forms:
 
@@ -69,10 +69,16 @@ The host project supplies daisyUI itself. The pack's templates are markup and ne
 A host project with its own Tailwind build has to make that build produce the classes the pack writes. Tailwind only generates a class it finds in the files it scans, and the package ships `mvp_forms/tailwind/index.css`, a Tailwind source file that scans the installed `mvp_forms` package for them. `MvpFormsConfig.tailwind_css` names it. There are two ways to use it:
 
 - A project built with django-mvp names the package to django-mvp's `mvp_tailwind`, which finds the file through the app's `tailwind_css`.
-- Any other project imports the file from its own Tailwind entry stylesheet, with the path from that stylesheet to the installed package:
+- Any other project imports the file from its own Tailwind entry stylesheet, with the path from that stylesheet to the installed package. This command prints the path of the file in the environment it runs in:
+
+```bash
+python -c "import mvp_forms, pathlib; print(pathlib.Path(mvp_forms.__file__).parent / 'tailwind' / 'index.css')"
+```
+
+Write the path it prints, relative to the stylesheet, as the `@import`. For a virtualenv beside the stylesheet's folder, the output and the line look like this:
 
 ```css
-@import "../.venv/lib/python3.12/site-packages/mvp_forms/tailwind/index.css";
+@import "../.venv/lib/python3.13/site-packages/mvp_forms/tailwind/index.css";
 ```
 
 The file lists classes and defines no rules of its own, and it carries no daisyUI or theme: your build supplies both.
@@ -83,7 +89,7 @@ The test suite runs on Python 3.12, 3.13 and 3.14, Django 5.2, 6.0 and 6.1, djan
 
 ## Quickstart
 
-Select the pack in your settings. Both settings are needed: crispy-forms refuses a pack that is not allowed.
+Select the pack in your settings. `CRISPY_TEMPLATE_PACK` selects the pack. crispy-forms also checks `CRISPY_ALLOWED_TEMPLATE_PACKS` when a template names a pack, as in `{% crispy form "daisyui" %}`, so set both.
 
 ```python
 CRISPY_ALLOWED_TEMPLATE_PACKS = ["daisyui"]
@@ -127,6 +133,12 @@ Draw it in a template of a page that loads daisyUI:
   </body>
 </html>
 ```
+
+If nothing is drawn, or crispy-forms raises a template error:
+
+- `CRISPY_TEMPLATE_PACK` is `"daisyui"`, in lower case. `manage.py check` warns when the setting is missing or is a case variant of that name.
+- `crispy_forms` and `mvp_forms` are both in `INSTALLED_APPS`.
+- The page loads daisyUI 5, from the CDN build or from a Tailwind build that scans the package, as described above.
 
 ## Public surface
 

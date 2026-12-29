@@ -245,6 +245,20 @@ class TestWithoutDjangoTomselect:
         assert not hasattr(module, "country_config")
 
 
+class TestWithoutDjangoCountries:
+    def test_importing_the_module_says_what_to_install(self, monkeypatch):
+        monkeypatch.setattr(mvp_forms, "countries", countries_module)
+        monkeypatch.delitem(sys.modules, "mvp_forms.countries")
+        monkeypatch.setitem(sys.modules, "django_countries", None)
+        monkeypatch.setitem(sys.modules, "django_countries.fields", None)
+
+        with pytest.raises(ImportError) as caught:
+            importlib.import_module("mvp_forms.countries")
+
+        assert "django-mvp-forms[countries]" in str(caught.value)
+        assert "django-countries" in str(caught.value)
+
+
 def ask(view=CountryAutocomplete, **query):
     """Return the JSON the autocomplete view answers to a request."""
     request = RequestFactory().get("/countries/", query)

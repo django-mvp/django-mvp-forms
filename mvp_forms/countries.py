@@ -20,8 +20,15 @@ import json
 
 from django import forms
 from django.db.models.fields import BLANK_CHOICE_DASH
-from django_countries import countries
-from django_countries.fields import Country
+
+try:
+    from django_countries import countries
+    from django_countries.fields import Country
+except ImportError as error:
+    raise ImportError(
+        "mvp_forms.countries needs django-countries: "
+        "pip install 'django-mvp-forms[countries]'"
+    ) from error
 
 from mvp_forms.widgets import TomSelect, TomSelectMultiple
 
