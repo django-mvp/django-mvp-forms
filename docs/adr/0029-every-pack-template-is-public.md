@@ -15,8 +15,10 @@ request.
 **What "handed" means.** The names the pack's own template reads from outside itself. A value
 Django or django-crispy-forms supplies, such as `field`, `form` or `widget`, is promised by its
 name. `drawn` and `table` are the pack's own objects, so each part of them that a template reads
-is promised too, one level down, as `drawn.is_group`. A property of `FieldInput` or
-`FormsetTable` that a pack template reads is therefore public in the same sense as a path.
+is promised too, one level down, as `drawn.is_group`. A property of `FieldInput`,
+`DrawnButton` (both in `mvp_forms.drawing`) or `FormsetTable` (in `mvp_forms.formsets`) that a pack
+template reads is therefore public in the same sense as a path. Those classes are in the `__all__`
+of their modules for that reason, and no other member of the three is promised.
 
 **How a replacement is found.** By Django's template loading and nothing else. The pack has no
 setting, registry or hook for it. Templates outside `daisyui/widgets/` are found through

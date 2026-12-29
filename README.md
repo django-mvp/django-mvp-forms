@@ -142,6 +142,8 @@ If nothing is drawn, or crispy-forms raises a template error:
 
 ## Public surface
 
+Each module of the package lists in `__all__` the names this README documents, and those names are what a project may rely on across releases. A name a module defines and does not list is internal: any release may change it or remove it. A name `mvp_forms.widgets` imported from one of its modules before this list was written, such as `Check`, can still be imported from there. Every tag and filter of the `daisyui` tag library other than `daisyui_field` and `daisyui_button` is internal, whichever tags the pack adds.
+
 ### Template pack `daisyui`
 
 Selected with the two settings above. Every field is drawn inside a daisyUI `fieldset`. A field of one input has a label and its input, except a single checkbox, whose label holds the checkbox and is tied to it by `for`. A field of several inputs that share one label, such as a radio group, a checkbox group or a date drawn as three selects, is drawn as a `<fieldset>` with a `<legend>`, which is described by the field's help text and errors, and which is named by an `aria-label` when the form draws no labels.
@@ -338,7 +340,7 @@ class SiteFilterForm(forms.Form):
 
 ```python
 from crispy_forms.layout import Layout
-from mvp_forms.choices import Choice
+from mvp_forms.modifiers import Choice
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
 
 self.helper.layout = Layout(
@@ -725,7 +727,7 @@ A group can hold buttons as well as fields, so a select, a text input and a butt
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout
 from django import forms
-from mvp_forms.choices import FormChoices
+from mvp_forms.modifiers import FormChoices
 from mvp_forms.layout import Join, StrictButton
 
 
@@ -830,7 +832,7 @@ State a size, a colour and a variant once, in Python, and the pack adds daisyUI'
 ```python
 from crispy_forms.helper import FormHelper
 from django import forms
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 
 
 class SettingsForm(forms.Form):
@@ -861,7 +863,7 @@ For buttons, the same sizes and colours and these variants:
 
 - variant: `outline`, `dash`, `soft`, `ghost`, `link`
 
-The classes the names mean are written out in the tables of `Modifiers`, in `mvp_forms.choices`, one for sizes, one for colours and one for variants. The keyword is spelt `color`, as daisyUI spells it. The three are independent: changing one leaves the other two as they were. Every one is optional, and a form that states nothing is drawn exactly as it was before.
+The classes the names mean are written out in the tables of `Modifiers`, in `mvp_forms.modifiers`, one for sizes, one for colours and one for variants. The keyword is spelt `color`, as daisyUI spells it. The three are independent: changing one leaves the other two as they were. Every one is optional, and a form that states nothing is drawn exactly as it was before.
 
 - `fields` gives one field a `Choice` of its own, by the field's name. Each of size, colour and variant that the `Choice` states wins over the form's for that field, and each it leaves out, which is `INHERIT` and the default, falls back to the form's. A `Choice` also states a drawing, which the form has no statement of: see "Checkbox, toggle and switch" and "Rating and range" below. `None` is the pack's ordinary drawing, so `Choice(color=None)` undoes the form's colour for that field, as `notes` does above. `INHERIT` is the one value of the type `Inherit`.
 - Every input of a field takes the choices: each option of a radio or checkbox group, each select of a date, and the removal checkbox of a file field that holds a file, which takes the size and the colour.
@@ -881,7 +883,7 @@ In a layout, wrap the field in a `Choice`. It draws what it holds, with its choi
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Column, Layout, Row
 from django import forms
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 
 
 class SearchForm(forms.Form):
@@ -915,7 +917,7 @@ A `Submit`, `Reset`, `Button` or `StrictButton` takes the form's `size`, `button
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Reset, Submit
 from django import forms
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 from mvp_forms.layout import StrictButton
 
 
@@ -951,7 +953,7 @@ A boolean field, which is any field whose widget is a `CheckboxInput` or a subcl
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout
 from django import forms
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 
 
 class SettingsForm(forms.Form):
@@ -997,7 +999,7 @@ A field that holds one choice can be drawn as daisyUI's rating, with one star fo
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout
 from django import forms
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 
 STARS = [(count, f"{count} stars") for count in range(1, 6)]
 
@@ -1173,7 +1175,7 @@ A floating label is daisyUI's own: the label sits inside the field and takes the
 ```python
 from crispy_forms.helper import FormHelper
 from django import forms
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 
 
 class SignInForm(forms.Form):
@@ -1257,10 +1259,11 @@ The two templates are `daisyui/whole_uni_formset.html`, which `{% crispy formset
 
 #### A legend for each form, and forms that collapse
 
-How each form's panel is drawn is stated on the helper, with `StackedForms` from `mvp_forms.choices` as the `forms` of the helper's `FormChoices`:
+How each form's panel is drawn is stated on the helper, with `StackedForms` from `mvp_forms.formsets` as the `forms` of the helper's `FormChoices`:
 
 ```python
-from mvp_forms.choices import FormChoices, StackedForms
+from mvp_forms.formsets import StackedForms
+from mvp_forms.modifiers import FormChoices
 
 helper.daisyui = FormChoices(
     forms=StackedForms(legend="Line {{ number }}", collapsible=True)
@@ -1293,10 +1296,11 @@ What is drawn:
 - the table inside one panel, drawn as a `Fieldset` is, which carries Tailwind's `min-w-0` so the table can still scroll inside it
 - no table and no panel at all for a formset with no forms, though the management form is still drawn so the formset can be posted back
 
-Every form stays one row, so it is the whole table that takes a legend and collapses. State it with `TablePanel` from `mvp_forms.choices` as the `table` of the helper's `FormChoices`:
+Every form stays one row, so it is the whole table that takes a legend and collapses. State it with `TablePanel` from `mvp_forms.formsets` as the `table` of the helper's `FormChoices`:
 
 ```python
-from mvp_forms.choices import FormChoices, TablePanel
+from mvp_forms.formsets import TablePanel
+from mvp_forms.modifiers import FormChoices
 
 helper.daisyui = FormChoices(
     table=TablePanel(
@@ -1495,7 +1499,7 @@ from django import forms
 from django_tomselect.app_settings import PluginClearButton, TomSelectConfig
 from django_tomselect.forms import TomSelectChoiceField
 
-from mvp_forms.choices import FormChoices
+from mvp_forms.modifiers import FormChoices
 
 
 class TripForm(forms.Form):

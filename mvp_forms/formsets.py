@@ -10,6 +10,7 @@ from django.utils.safestring import SafeString
 
 __all__ = [
     "FormsetPanel",
+    "FormsetTable",
     "StackedForms",
     "TablePanel",
 ]
