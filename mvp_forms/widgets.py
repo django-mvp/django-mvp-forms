@@ -201,13 +201,14 @@ class RangeBlock(MaskBlock):
             minimum: The smallest number the block takes.
             maximum: The largest number the block takes.
             max_length: The number of digits the block holds.
-            autofix: Correct a number outside the bounds to the nearest one.
+            autofix: ``True`` corrects a number outside the bounds to the nearest
+                one, and ``"pad"`` also pads a short number with zeros.
             placeholder_char: The character shown in each open position.
 
         Raises:
             ValueError: A bound or the length is not a whole number, the minimum
-                is above the maximum, or the placeholder character is not one
-                character.
+                is above the maximum, ``autofix`` is not ``True``, ``False`` or
+                ``"pad"``, or the placeholder character is not one character.
         """
         Check.whole_number("minimum", minimum)
         Check.whole_number("maximum", maximum)
@@ -219,6 +220,8 @@ class RangeBlock(MaskBlock):
             )
         if placeholder_char is not None:
             Check.character("placeholder_char", placeholder_char)
+        if autofix is not None:
+            Check.one_of("autofix", autofix, (True, False, "pad"))
         super().__init__(
             {
                 "from": minimum,
@@ -270,10 +273,15 @@ class PatternBlock(MaskBlock):
             placeholder_char: The character shown in each open position.
 
         Raises:
-            ValueError: The pattern is empty or not text, or the placeholder
-                character is not one character.
+            ValueError: The pattern is empty or not text, ``repeat`` is not a
+                whole number of at least one, or the placeholder character is
+                not one character.
         """
         Check.text("mask", mask)
+        if repeat is not None:
+            Check.whole_number("repeat", repeat)
+            if repeat < 1:
+                raise ValueError(f"repeat must be at least one, not {repeat!r}.")
         if placeholder_char is not None:
             Check.character("placeholder_char", placeholder_char)
         super().__init__(
@@ -359,6 +367,8 @@ class PatternMaskInput(MaskInput):
             Check.character("placeholder_char", placeholder_char)
         if display_char is not None:
             Check.character("display_char", display_char)
+        if lazy is not None:
+            Check.one_of("lazy", lazy, (True, False))
         if overwrite is not None:
             Check.one_of("overwrite", overwrite, (True, False, "shift"))
         if eager is not None:
@@ -513,16 +523,25 @@ class NumberMaskInput(MaskInput):
             min_value: The smallest value, an ``int``, a ``float`` or a
                 ``Decimal``.
             max_value: The largest value, of the same kinds.
-            autofix: Correct a value outside the bounds to the nearest one.
+            autofix: ``True`` corrects a value outside the bounds to the nearest
+                one, and ``"pad"`` also pads a short value with zeros.
 
         Raises:
             ValueError: An option holds a value that cannot be right. The
                 message names the option.
         """
         if scale is not None:
-            Check.of_type("scale", scale, int, "a whole number")
+            Check.whole_number("scale", scale)
             if scale < 0:
                 raise ValueError(f"scale must not be negative, not {scale!r}.")
+        for option, value in (
+            ("pad_fractional_zeros", pad_fractional_zeros),
+            ("normalize_zeros", normalize_zeros),
+        ):
+            if value is not None:
+                Check.one_of(option, value, (True, False))
+        if autofix is not None:
+            Check.one_of("autofix", autofix, (True, False, "pad"))
         if radix is not None:
             Check.character("radix", radix)
         if thousands_separator is not None:

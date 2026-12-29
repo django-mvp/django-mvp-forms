@@ -2136,7 +2136,7 @@ class BookingForm(forms.Form):
 
 A mapping for `placeholder_char` may name `0`, `a`, `*` and any definition you state. For one of IMask's three own definitions the script reads the expression from IMask, so the package holds no copy of it.
 
-A value that cannot be right raises `ValueError` when the form class is defined, and its message names the option: an empty or non-text pattern, a definition that is not one character and text, a placeholder or display character that is not one character, a block that is not one of the three classes, and an `overwrite` or `eager` that is not one of the values above. An option the widget does not have is Python's own `TypeError`.
+A value that cannot be right raises `ValueError` when the form class is defined, and its message names the option: an empty or non-text pattern, a definition that is not one character and text, a placeholder or display character that is not one character, a block that is not one of the three classes, a `lazy` that is not `True` or `False`, an `overwrite` or `eager` that is not one of the values above, a `RangeBlock` `autofix` that is not `True`, `False` or `"pad"`, and a `PatternBlock` `repeat` that is not a whole number of at least one. An option the widget does not have is Python's own `TypeError`.
 
 Your own `attrs` are kept. A pattern holding a quote or an angle bracket is escaped as any attribute value is.
 
@@ -2223,7 +2223,7 @@ class InvoiceForm(forms.Form):
 | `max_value` | `max` | The largest value, of the same kinds |
 | `autofix` | `autofix` | `True` corrects a value outside the bounds to the nearest one |
 
-A value that cannot be right raises `ValueError` when the form class is defined, and its message names the option: a negative `scale`, a `thousands_separator` or `radix` that is more than one character, a `thousands_separator` that is the decimal mark (a comma when you state no `radix`, so `NumberMaskInput(thousands_separator=",")` is refused until you state `radix="."`), a `map_to_radix` that is not a list of single characters, a `min_value` or `max_value` that is not a finite number, and a `min_value` above the `max_value`.
+A value that cannot be right raises `ValueError` when the form class is defined, and its message names the option: a `scale` that is negative, not a whole number or a boolean, an `autofix` that is not `True`, `False` or `"pad"`, a `pad_fractional_zeros` or `normalize_zeros` that is not `True` or `False`, a `thousands_separator` or `radix` that is more than one character, a `thousands_separator` that is the decimal mark (a comma when you state no `radix`, so `NumberMaskInput(thousands_separator=",")` is refused until you state `radix="."`), a `map_to_radix` that is not a list of single characters, a `min_value` or `max_value` that is not a finite number, and a `min_value` above the `max_value`.
 
 The input is a text input, since IMask masks no other type, and it asks a touch device for a decimal keypad, or a numeric one when `scale=0`. An `inputmode` in your `attrs` replaces that.
 

@@ -190,6 +190,8 @@ class TestPatternMaskInput:
                 "placeholder_char",
                 id="mapping to two characters",
             ),
+            pytest.param({"lazy": "no"}, "lazy", id="lazy as text"),
+            pytest.param({"lazy": 0}, "lazy", id="lazy as a number"),
             pytest.param({"display_char": "ab"}, "display_char", id="display two"),
             pytest.param({"display_char": ""}, "display_char", id="display none"),
             pytest.param(
@@ -281,6 +283,17 @@ class TestRangeBlock:
         with pytest.raises(ValueError, match="max_length"):
             RangeBlock(1, 31, max_length="2")
 
+    @pytest.mark.parametrize("autofix", [3, "yes", "Pad"])
+    def test_an_autofix_that_is_not_true_false_or_pad_is_refused_naming_it(
+        self, autofix
+    ):
+        with pytest.raises(ValueError, match="autofix"):
+            RangeBlock(1, 5, autofix=autofix)
+
+    @pytest.mark.parametrize("autofix", [True, False, "pad"])
+    def test_an_autofix_imask_documents_is_written(self, autofix):
+        assert RangeBlock(1, 5, autofix=autofix).options["autofix"] == autofix
+
 
 class TestEnumBlock:
     @pytest.mark.parametrize(
@@ -311,6 +324,13 @@ class TestPatternBlock:
     def test_a_placeholder_character_of_two_characters_is_refused_naming_it(self):
         with pytest.raises(ValueError, match="placeholder_char"):
             PatternBlock("aa", placeholder_char="aa")
+
+    @pytest.mark.parametrize("repeat", [-1, 0, "x", 1.5, True])
+    def test_a_repeat_that_is_not_a_whole_number_of_at_least_one_is_refused(
+        self, repeat
+    ):
+        with pytest.raises(ValueError, match="repeat"):
+            PatternBlock("0", repeat=repeat)
 
 
 class TestRegexMaskInput:
@@ -443,6 +463,11 @@ class TestNumberMaskInput:
             pytest.param({"scale": -1}, "scale", id="negative scale"),
             pytest.param({"scale": "2"}, "scale", id="scale not a number"),
             pytest.param({"scale": 1.5}, "scale", id="scale not whole"),
+            pytest.param({"scale": True}, "scale", id="scale a boolean"),
+            pytest.param({"autofix": "yes"}, "autofix", id="autofix as text"),
+            pytest.param({"autofix": 1}, "autofix", id="autofix as a number"),
+            pytest.param({"pad_fractional_zeros": "x"}, "pad_fractional_zeros", id="pad"),
+            pytest.param({"normalize_zeros": "x"}, "normalize_zeros", id="normalise"),
             pytest.param(
                 {"thousands_separator": "  "}, "thousands_separator", id="two spaces"
             ),
