@@ -164,13 +164,18 @@ def holds_invalid_field(layout_object: Any, form: Any, *, hidden: bool = False) 
     )
 
 
-class Tab(CrispyTab):
-    """A tab, whose id carries the form's prefix when the developer gave none."""
+class OwnId:
+    """What a container that makes up its own id shares.
 
-    def __init__(
-        self, name: str, *fields: Any, css_id: str | None = None, **kwargs: Any
-    ) -> None:
-        super().__init__(name, *fields, css_id=css_id, **kwargs)
+    The id it was not given is prefixed with the form's prefix and numbered
+    while the container is drawn, and the container knows whether it holds a
+    field in error. An id the developer gave is left as it is.
+    """
+
+    id_made_up = False
+
+    def __init__(self, *args: Any, css_id: str | None = None, **kwargs: Any) -> None:
+        super().__init__(*args, css_id=css_id, **kwargs)  # type: ignore[call-arg]
         self.id_made_up = css_id is None
 
     def render(
@@ -180,11 +185,14 @@ class Tab(CrispyTab):
         template_pack: str = TEMPLATE_PACK,
         **kwargs: Any,
     ) -> Any:
-        """Draw the tab under an id of its own, marked when it holds an error."""
-        names = ("css_id",) if self.id_made_up else ()
+        """Draw the container under an id of its own, marked when it holds an error."""
         self.in_error = holds_invalid_field(self, form)
-        with scoped(self, form, context, *names):
-            return super().render(form, context, template_pack, **kwargs)
+        with scoped(self, form, context, *(("css_id",) if self.id_made_up else ())):
+            return super().render(form, context, template_pack, **kwargs)  # type: ignore[misc]
+
+
+class Tab(OwnId, CrispyTab):
+    """A tab, whose id carries the form's prefix when the developer gave none."""
 
 
 class TabHolder(CrispyTabHolder):
@@ -204,47 +212,12 @@ class TabHolder(CrispyTabHolder):
         return super().render(form, context, template_pack, **kwargs)
 
 
-class AccordionGroup(CrispyAccordionGroup):
+class AccordionGroup(OwnId, CrispyAccordionGroup):
     """An accordion group, whose id carries the form's prefix when none was given."""
 
-    def __init__(
-        self, name: str, *fields: Any, css_id: str | None = None, **kwargs: Any
-    ) -> None:
-        super().__init__(name, *fields, css_id=css_id, **kwargs)
-        self.id_made_up = css_id is None
 
-    def render(
-        self,
-        form: Any,
-        context: Context,
-        template_pack: str = TEMPLATE_PACK,
-        **kwargs: Any,
-    ) -> Any:
-        """Draw the group under an id of its own, marked when it holds an error."""
-        names = ("css_id",) if self.id_made_up else ()
-        self.in_error = holds_invalid_field(self, form)
-        with scoped(self, form, context, *names):
-            return super().render(form, context, template_pack, **kwargs)
-
-
-class Accordion(CrispyAccordion):
+class Accordion(OwnId, CrispyAccordion):
     """An accordion, whose id carries the form's prefix when none was given."""
-
-    def __init__(self, *groups: Any, css_id: str | None = None, **kwargs: Any) -> None:
-        super().__init__(*groups, css_id=css_id, **kwargs)
-        self.id_made_up = css_id is None
-
-    def render(
-        self,
-        form: Any,
-        context: Context,
-        template_pack: str = TEMPLATE_PACK,
-        **kwargs: Any,
-    ) -> Any:
-        """Draw the accordion under an id of its own."""
-        names = ("css_id",) if self.id_made_up else ()
-        with scoped(self, form, context, *names):
-            return super().render(form, context, template_pack, **kwargs)
 
 
 class Modal(CrispyModal):

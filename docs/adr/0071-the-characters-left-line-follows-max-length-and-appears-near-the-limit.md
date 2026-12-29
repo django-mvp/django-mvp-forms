@@ -30,6 +30,13 @@ written.
 The script counts as the browser's `maxlength` counts, in UTF-16 code units, so the field stops
 taking characters exactly when the line says none are left.
 
+Every control writes its own copy of these sentences, up to 200 of them, in
+`data-characters-left-words`. A page of several such controls therefore carries the sentences
+once for each. The cost is accepted: the sentences are short, a page rarely holds more than a few
+of these controls, and writing them once for each language of a page needs a second element and a
+lookup that the control's own attribute avoids. Revisit it if a page of many controls is measured
+and found heavy.
+
 ## Why
 
 A second limit stated on the widget would let the line and the browser promise more or less than

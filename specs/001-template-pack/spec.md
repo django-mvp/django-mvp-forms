@@ -130,12 +130,25 @@ Delivered before this spec was written; described from the code in https://githu
 2. **Given** a widget setting that takes words, such as a Tom Select placeholder, a scale's end labels or a range's separator, **When** it is given a lazy translation, **Then** the words are turned into text when the form is drawn, in the language of the request.
 3. **Given** words that come from Django, such as the hidden-field message or the words of a clearable file input, **When** they are drawn, **Then** they are Django's and translated by Django's catalogues.
 
+### US-11 — A developer is told when the pack is not selected
+
+Issue: https://github.com/django-mvp/django-mvp-forms/issues/341
+
+**Acceptance scenarios**
+
+1. **Given** a project whose settings have no `CRISPY_TEMPLATE_PACK`, **When** Django's checks run, **Then** a warning with the id `mvp_forms.W001` names the setting and the value to give it.
+2. **Given** a project whose `CRISPY_TEMPLATE_PACK` is `DaisyUI` or any other case variant of `daisyui`, **When** Django's checks run, **Then** a warning with the id `mvp_forms.W002` says the pack is named in lower case.
+3. **Given** a project whose `CRISPY_TEMPLATE_PACK` names another pack, **When** Django's checks run, **Then** nothing is reported, because a form may ask for this pack by name.
+4. **Given** a project without django-countries, **When** `mvp_forms.countries` is imported, **Then** an `ImportError` names django-countries and the `countries` extra to install.
+5. **Given** the README's Quickstart, **When** nothing is drawn, **Then** it lists what to check, and it states that `CRISPY_TEMPLATE_PACK` selects the pack and `CRISPY_ALLOWED_TEMPLATE_PACKS` is checked when a template names a pack.
+
 ## Behaviour
 
 ### Selecting the pack
 
 - The pack is the set of templates under `mvp_forms/templates/daisyui/`, which django-crispy-forms selects by the name `daisyui` (ADR 0001). The app is `MvpFormsConfig` (`mvp_forms/apps.py`), label `mvp_forms`. The package ships no models, URLs or migrations.
 - django-crispy-forms looks up `daisyui/uni_form.html` for `|crispy`, `daisyui/whole_uni_form.html` for `{% crispy form %}`, `daisyui/field.html` for `|as_crispy_field` and for each field of a laid-out form, and `daisyui/errors.html` for `|as_crispy_errors`. A form drawn through the filter and the tag with no layout comes out the same (FS-002 US-1).
+- `mvp_forms/checks.py` registers `check_template_pack` from `MvpFormsConfig.ready`. It returns a warning, `mvp_forms.W001` for a missing `CRISPY_TEMPLATE_PACK` and `mvp_forms.W002` for a case variant of `daisyui`, and nothing for any other value. `mvp_forms.countries` re-raises a missing django-countries as an `ImportError` naming the extra.
 - The extras `timezone`, `countries` and `tomselect` add django-timezone-field, django-countries and django-tomselect (FS-024, FS-023, FS-021). django-pint and django-controlled-vocabularies have no extra (FS-025, FS-022).
 
 ### The field frame
