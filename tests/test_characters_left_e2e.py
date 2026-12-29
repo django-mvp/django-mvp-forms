@@ -344,6 +344,53 @@ class TestFieldsAddedLater:
         assert shown_text(page, "id_code") is not None
 
 
+class TestTheLineForOtherControls:
+    def test_a_value_set_by_a_script_is_counted_when_the_field_next_takes_focus(
+        self, characters_page
+    ):
+        page = characters_page()
+        page.evaluate("document.getElementById('id_title').value = 'x'.repeat(15)")
+        before = shown_text(page, "id_title")
+
+        page.locator("#id_title").focus()
+
+        assert before is None
+        assert shown_text(page, "id_title") == words_of(page, "id_title")[5]
+
+    def test_a_disabled_control_is_counted_like_any_other(self, characters_page):
+        page = characters_page(frozen="x" * 15)
+
+        assert page.locator("#id_frozen").is_disabled()
+        assert shown_text(page, "id_frozen") == words_of(page, "id_frozen")[5]
+
+    def test_a_read_only_control_is_counted_like_any_other(self, characters_page):
+        page = characters_page(fixed="x" * 15)
+
+        assert page.locator("#id_fixed").get_attribute("readonly") is not None
+        assert shown_text(page, "id_fixed") == words_of(page, "id_fixed")[5]
+
+    def test_a_disabled_control_far_from_its_limit_shows_no_line(self, characters_page):
+        page = characters_page(frozen="x" * 5)
+
+        assert shown_text(page, "id_frozen") is None
+
+    def test_a_read_only_control_far_from_its_limit_shows_no_line(
+        self, characters_page
+    ):
+        page = characters_page(fixed="x" * 5)
+
+        assert shown_text(page, "id_fixed") is None
+
+    def test_a_limit_below_the_number_to_show_from_shows_the_line_at_once(
+        self, characters_page
+    ):
+        page = characters_page()
+
+        assert shown_text(page, "id_near") == words_of(page, "id_near")[20]
+        type_into(page, "#id_near", "x")
+        assert shown_text(page, "id_near") == words_of(page, "id_near")[19]
+
+
 class TestOneLineForEachInput:
     def test_the_script_twice_on_a_page_gives_one_line_to_each_input(
         self, characters_page

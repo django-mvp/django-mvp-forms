@@ -1913,6 +1913,20 @@ class CharactersLeftPageForm(forms.Form):
     choice = forms.MultipleChoiceField(
         choices=FRUIT, widget=TomSelectMultiple, required=False
     )
+    frozen = forms.CharField(
+        required=False,
+        disabled=True,
+        max_length=20,
+        widget=CharactersLeftInput(show_from=8),
+    )
+    fixed = forms.CharField(
+        required=False,
+        max_length=20,
+        widget=CharactersLeftInput(attrs={"readonly": True}, show_from=8),
+    )
+    near = forms.CharField(
+        required=False, max_length=20, widget=CharactersLeftInput(show_from=30)
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -1926,6 +1940,9 @@ class CharactersLeftPageForm(forms.Form):
             "long",
             Join("first", "second", label="Pair"),
             "choice",
+            "frozen",
+            "fixed",
+            "near",
         )
 
 

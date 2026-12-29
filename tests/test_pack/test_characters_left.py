@@ -20,6 +20,16 @@ SOURCES = [
 FORM_WIDE = SOURCES[:2]
 SCRIPT = "mvp_forms/characters-left.js"
 MARKED = ["data-characters-left-from", "data-characters-left-words"]
+OTHER_PACK_SOURCES = [
+    '{{ form|crispy:"plain" }}',
+    "{% crispy form %}",
+    '{{ form.title|as_crispy_field:"plain" }}',
+]
+PLAIN_PACK = {
+    "plain/uni_form.html": "{% for field in form %}{{ field }}{% endfor %}",
+    "plain/whole_uni_form.html": "{% for field in form %}{{ field }}{% endfor %}",
+    "plain/field.html": "{{ field }}",
+}
 
 
 def form_of(widget, **options):
@@ -58,6 +68,26 @@ class TestCharactersLeft:
         assert {name: control[name] for name in MARKED} == written
         assert control["data-characters-left-from"] == "5"
         assert control["maxlength"] == "40"
+
+    @pytest.mark.parametrize("widget", [CharactersLeftInput, CharactersLeftTextarea])
+    @pytest.mark.parametrize("source", OTHER_PACK_SOURCES)
+    def test_the_same_attributes_are_drawn_through_another_template_pack(
+        self, draw, replace, settings, widget, source
+    ):
+        form = form_of(widget(show_from=5))
+        written = {
+            name: control_of(draw("{{ form.as_div }}", form=form))[name]
+            for name in MARKED
+        }
+        settings.CRISPY_ALLOWED_TEMPLATE_PACKS = ["daisyui", "plain"]
+        form.helper.template_pack = "plain"
+
+        with replace(PLAIN_PACK):
+            control = control_of(draw(source, form=form))
+
+        assert "input" not in control.get("class", [])
+        assert {name: control[name] for name in MARKED} == written
+        assert control["data-characters-left-from"] == "5"
 
     @pytest.mark.parametrize("widget", [CharactersLeftInput, CharactersLeftTextarea])
     @pytest.mark.parametrize("source", FORM_WIDE)
