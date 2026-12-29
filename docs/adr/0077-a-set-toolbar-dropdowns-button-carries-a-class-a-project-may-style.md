@@ -1,6 +1,6 @@
 # ADR 0077 — A set toolbar dropdown's button carries a class a project may style
 
-**Status:** accepted
+**Status:** accepted; amended by [ADR 0083](0083-the-chosen-class-of-a-toolbar-dropdown-carries-the-mvp-prefix.md): the class is `mvp-toolbar-dropdown-chosen`
 
 ## Decision
 

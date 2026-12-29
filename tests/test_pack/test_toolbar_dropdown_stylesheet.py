@@ -19,7 +19,7 @@ STYLESHEET = (
 OWN_CLASS = re.compile(r"\.mvp-toolbar-dropdown(?![\w-])|\.mvp-toolbar-dropdown-")
 CLASS = re.compile(r"\.(-?[a-zA-Z_][\w-]*)")
 VARIABLE = re.compile(r"--[\w-]+")
-PROMISED = "toolbar-dropdown-chosen"
+PROMISED = "mvp-toolbar-dropdown-chosen"
 
 
 def stylesheet_text():
