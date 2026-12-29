@@ -31,7 +31,8 @@ _Avoid_: override, fork, theme, skin.
 The README's record of every template the pack distributes: its path, what it
 draws, the names it is handed and where a replacement is found, and in a second
 table the templates it distributes for a supported package. It is the statement
-of what is public, and a test fails when it and the package differ.
+of what is public, and a test fails when it and the package differ. The django-cotton
+components under `cotton/` are not on it: each is documented with its component.
 _Avoid_: registry, manifest.
 
 **Supported package**:
@@ -109,7 +110,7 @@ _Avoid_: checkbox select, summary select.
 **Form's media**:
 The scripts and stylesheets Django collects from a form's widgets, which the host
 project's template renders with `{{ form.media }}`, or which `{% crispy form %}`
-writes beside the form. A Tom Select widget names its script here.
+writes beside the form. A widget that needs a script, such as a mask widget or a Tom Select widget, names it here.
 _Avoid_: assets, static files.
 
 **Layout object**:
@@ -198,8 +199,10 @@ _Avoid_: animated label, placeholder label.
 **Joined group**:
 Several fields a developer names in a layout with `Join`, drawn as one daisyUI
 join under one label. It is the package's own layout object. Its inputs sit side
-by side as the direct children of one element, in one fieldset whose legend is
-the group's label, and only an input or a select can be one. It can hold buttons
+by side as the direct children of one element, and only an input or a select can
+be one. A group of several fields is one fieldset whose legend is the group's
+label; a group of one field is drawn in that field's own frame, with a label for
+its input. It can hold buttons
 and text as well, each drawn in its place in the join.
 _Avoid_: input group (that is Bootstrap's name), compound field, field group.
 
@@ -237,6 +240,11 @@ A field whose widget is a Django `NumberInput`, or a subclass of one, such as an
 `IntegerField`, a `FloatField` or a `DecimalField`. It takes the drawing
 `range`. A localised number field has a text input, so it is not a number field.
 _Avoid_: numeric field, slider field.
+
+**Range input**:
+`RangeInput`, `DateRangeInput` or `DateTimeRangeInput`: a low and a high end of one
+field, drawn as two inputs, either of which can be left empty.
+_Avoid_: range (that is the slider drawing), slider.
 
 **Range**:
 The drawing of a number field as daisyUI's range: one input of type `range`,
@@ -323,6 +331,12 @@ be typed and how it is shown. A mask lives in the browser: the widgets only
 write its options on the input and the package's script hands them to IMask.
 _Avoid_: format, filter, validator (a mask never validates on the server).
 
+**Kind of mask**:
+One of the masks the package has a widget for: a pattern, a regular expression, a
+number, or a list of masks from which IMask applies the best fit. The widget writes
+it into `data-imask` as `kind`, and the script builds IMask's options from it.
+_Avoid_: type of mask, mask class.
+
 **Pattern**:
 A mask written as text in which some characters stand for what may be typed at
 that position and the rest are fixed. `PatternMaskInput` takes it as IMask's
@@ -399,8 +413,9 @@ _Avoid_: segment, unit, field (the field is the whole partial date).
 
 **Characters-left line**:
 The line under a text input or a textarea that says how many characters the
-field has left before its limit. It is hidden until only a few are left, and
-says by how many characters a value is over its limit.
+field has left before its limit. It is shown from the start, or once `show_from`
+or fewer characters are left when a widget states it, and says by how many
+characters a value is over its limit.
 _Avoid_: counter, character count, remaining text.
 
 **Limit**:

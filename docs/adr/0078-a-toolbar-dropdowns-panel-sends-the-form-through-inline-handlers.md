@@ -8,8 +8,8 @@ A toolbar dropdown's panel opens, closes on Escape and closes on a press outside
 `popover` attribute, with no script. Three things beyond that have no mechanism in HTML, and the
 panel does them with inline handlers on its own elements, each written once:
 
-- Closing the panel with a different form from the one it opened with sends the form. Closing it
-  with the same form sends nothing.
+- Closing the panel with different values in its own fields from those it opened with sends the
+  form. Closing it with the same values sends nothing, whatever another panel holds.
 - Clear empties the fields of its own panel, a Tom Select control's chosen values included, and sends
   the form.
 - Apply is a submit button and sends the form.
