@@ -11,8 +11,8 @@ from django.apps import apps
 
 import mvp_forms
 from mvp_forms import widgets
-from mvp_forms.choices import Modifiers
-from mvp_forms.templatetags.daisyui import FieldInput
+from mvp_forms.drawing import FieldInput
+from mvp_forms.modifiers import Modifiers
 from tests.test_pack.test_independence import STATES, TOOLBAR_DROPDOWN, classes_in
 
 TAILWIND_VERSION = "4.3.2"

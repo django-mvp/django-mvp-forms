@@ -6,7 +6,7 @@ from django import forms
 from django.forms import formset_factory
 from django.utils.safestring import mark_safe
 
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 from mvp_forms.widgets import (
     CardSelect,
     CardSelectMultiple,

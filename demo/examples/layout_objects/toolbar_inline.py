@@ -8,8 +8,8 @@ from crispy_forms.layout import Div, Field, Layout, Submit
 from django import forms
 
 from demo.examples.layout_objects.toolbar_dropdown import STATUSES, SiteToolbarForm
-from mvp_forms.choices import Choice
 from mvp_forms.layout import ToolbarDropdown, ToolbarInline
+from mvp_forms.modifiers import Choice
 
 
 class SiteInlineForm(SiteToolbarForm):

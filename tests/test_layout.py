@@ -14,7 +14,6 @@ from crispy_forms.layout import (
 )
 from django.utils.safestring import mark_safe
 
-from mvp_forms.choices import INHERIT, Choice
 from mvp_forms.layout import (
     Fieldset,
     FormText,
@@ -24,6 +23,7 @@ from mvp_forms.layout import (
     Join,
     Member,
 )
+from mvp_forms.modifiers import INHERIT, Choice
 from tests.forms import StructureForm, StructureHiddenForm
 
 LEGEND = "Account"

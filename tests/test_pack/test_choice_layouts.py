@@ -18,7 +18,7 @@ from django.contrib.staticfiles import finders
 from django.http import QueryDict
 from django.utils.safestring import mark_safe
 
-from mvp_forms.choices import Choice, FormChoices, InvalidChoice, Modifiers
+from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice, Modifiers
 from mvp_forms.widgets import (
     CardSelect,
     CardSelectMultiple,

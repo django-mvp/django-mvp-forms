@@ -3365,7 +3365,7 @@ def russian_plurals(monkeypatch):
             form = 2
         return f"{singular} {form}"
 
-    monkeypatch.setattr("mvp_forms.widgets.ngettext", ngettext)
+    monkeypatch.setattr("mvp_forms.widgets.counting.ngettext", ngettext)
 
 
 class TestCharactersLeft:

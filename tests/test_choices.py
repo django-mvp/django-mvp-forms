@@ -7,7 +7,7 @@ from django import forms
 from django.template import Context
 from django.utils.safestring import SafeString
 
-from mvp_forms.choices import (
+from mvp_forms.modifiers import (
     INHERIT,
     SIZE_PLACEHOLDER,
     Choice,

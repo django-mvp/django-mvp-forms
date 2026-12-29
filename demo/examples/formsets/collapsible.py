@@ -5,7 +5,8 @@ from crispy_forms.layout import Submit
 from django import forms
 from django.forms import formset_factory
 
-from mvp_forms.choices import FormChoices, StackedForms
+from mvp_forms.formsets import StackedForms
+from mvp_forms.modifiers import FormChoices
 
 ROLES = [("", "---------"), ("lead", "Lead"), ("member", "Member"), ("guest", "Guest")]
 

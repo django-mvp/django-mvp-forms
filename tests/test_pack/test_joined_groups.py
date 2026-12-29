@@ -5,8 +5,8 @@ from crispy_forms.bootstrap import PrependedText, StrictButton
 from crispy_forms.layout import HTML, Button, Div, Field, Submit
 from django.utils.safestring import mark_safe
 
-from mvp_forms.choices import Choice, FormChoices, InvalidChoice, Modifiers
 from mvp_forms.layout import InvalidMember, Join
+from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice, Modifiers
 from tests.forms import (
     JoinedEdgesForm,
     JoinedForm,

@@ -6,8 +6,8 @@ import pytest
 from crispy_forms.helper import FormHelper
 from django import forms
 
-from mvp_forms.choices import FormChoices
 from mvp_forms.fields import LatitudeField, LongitudeField, PointField
+from mvp_forms.modifiers import FormChoices
 
 SOURCES = [
     "{{ form|crispy }}",

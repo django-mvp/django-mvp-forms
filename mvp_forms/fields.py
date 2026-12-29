@@ -9,7 +9,8 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
-from mvp_forms.widgets import Check, CoordinateMaskInput, PointInput
+from mvp_forms.options import Check
+from mvp_forms.widgets import CoordinateMaskInput, PointInput
 
 RESOLUTIONS = ("year", "month", "day")
 
@@ -401,7 +402,9 @@ class PointField(forms.MultiValueField):
         """
         if value is None:
             return None
-        parts = value if isinstance(value, list | tuple) else self.widget.decompress(value)
+        parts = (
+            value if isinstance(value, list | tuple) else self.widget.decompress(value)
+        )
         return [
             half.prepare_value(part)
             for half, part in zip(self.fields, parts, strict=True)

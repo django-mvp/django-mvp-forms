@@ -4,7 +4,7 @@ import pytest
 from crispy_forms.bootstrap import AppendedText, PrependedAppendedText, PrependedText
 from crispy_forms.layout import Field
 
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 from tests.forms import DecoratedFieldsForm, MarkedUpDecoratedForm
 
 OBJECTS = [

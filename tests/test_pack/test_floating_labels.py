@@ -8,7 +8,7 @@ from crispy_forms.bootstrap import (
     StrictButton,
 )
 
-from mvp_forms.choices import Choice, FormChoices, InvalidChoice, Modifiers
+from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice, Modifiers
 from tests.forms import FloatingForm, LineFormSet, formset_helper
 
 SOURCES = ["{{ form|crispy }}", "{% crispy form %}"]

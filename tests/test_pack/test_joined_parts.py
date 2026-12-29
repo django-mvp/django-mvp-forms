@@ -4,7 +4,7 @@ import pytest
 from crispy_forms.layout import Field
 from django import forms
 
-from mvp_forms.choices import FormChoices
+from mvp_forms.modifiers import FormChoices
 from tests.forms import AmountsForm, MultiWidgetsForm
 
 SOURCES = ["{{ form|crispy }}", "{% crispy form %}"]

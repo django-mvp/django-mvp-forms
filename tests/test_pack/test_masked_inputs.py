@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from mvp_forms.choices import FormChoices
+from mvp_forms.modifiers import FormChoices
 from tests.forms import MaskedForm, MaskedLineFormSet
 
 SOURCES = [

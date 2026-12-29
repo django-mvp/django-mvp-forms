@@ -6,7 +6,7 @@ import pytest
 from crispy_forms.bootstrap import InlineCheckboxes, InlineRadios
 from crispy_forms.layout import Field
 
-from mvp_forms.templatetags.daisyui import FieldInput
+from mvp_forms.drawing import FieldInput
 from tests.forms import InlineCheckboxesForm, InlineRadiosForm
 
 INLINE = "daisyui/widgets/inline_group.html"

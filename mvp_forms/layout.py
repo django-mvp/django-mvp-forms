@@ -47,7 +47,7 @@ from django.utils.html import strip_tags
 from django.utils.safestring import SafeData, SafeString
 from django.utils.text import slugify
 
-from mvp_forms.choices import (
+from mvp_forms.modifiers import (
     INHERIT,
     Choice,
     FormChoices,
@@ -60,6 +60,7 @@ __all__ = [
     "Accordion",
     "AccordionGroup",
     "Alert",
+    "Choice",
     "Fieldset",
     "FormActions",
     "FormText",

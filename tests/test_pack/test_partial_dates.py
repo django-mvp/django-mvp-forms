@@ -5,7 +5,7 @@ import json
 import pytest
 from django.forms import formset_factory
 
-from mvp_forms.choices import FormChoices
+from mvp_forms.modifiers import FormChoices
 from mvp_forms.widgets import PartialDateInput, PartialDateMaskInput, PartialDateSelect
 from tests.forms import (
     PartialDateForm,

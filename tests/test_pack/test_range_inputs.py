@@ -2,7 +2,7 @@
 
 import pytest
 
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 from tests.forms import RangeInputsForm
 
 SOURCES = ["{{ form|crispy }}", "{% crispy form %}"]

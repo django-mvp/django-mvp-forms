@@ -5,7 +5,7 @@ from crispy_forms.helper import FormHelper
 from django import forms
 from django.core.files.uploadedfile import SimpleUploadedFile
 
-from mvp_forms.choices import FormChoices
+from mvp_forms.modifiers import FormChoices
 from tests.forms import FilesForm, ImagesForm
 
 SOURCES = ["{{ form|crispy }}", "{% crispy form %}"]

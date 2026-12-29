@@ -43,9 +43,9 @@ from django.apps import apps
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 import mvp_forms
-from mvp_forms.choices import Choice, FormChoices, Modifiers
 from mvp_forms.layout import Fieldset as PanelFieldset
 from mvp_forms.layout import FormText, Join, ToolbarDropdown, ToolbarInline
+from mvp_forms.modifiers import Choice, FormChoices, Modifiers
 from tests.forms import (
     ButtonedForm,
     CheckboxForm,

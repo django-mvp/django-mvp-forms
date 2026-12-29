@@ -22,7 +22,7 @@ from django.template.library import SimpleNode
 from django.template.loader_tags import IncludeNode
 from django.templatetags.i18n import BlockTranslateNode
 
-from mvp_forms.templatetags.daisyui import FieldInput
+from mvp_forms.drawing import FieldInput
 from mvp_forms.widgets import (
     CardSelect,
     ChipSelect,

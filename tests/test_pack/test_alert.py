@@ -2,7 +2,7 @@
 
 from crispy_forms.bootstrap import Alert
 
-from mvp_forms.choices import Choice, FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 from tests.forms import StructureForm
 
 DEVELOPER_ATTRS = {"data-role": "notice", "lang": "en"}
