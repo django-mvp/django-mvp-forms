@@ -602,10 +602,22 @@ class TestWhatTheNumberFieldReceives:
 
         assert widget.value_from_datadict({"n": 5}, {}, "n") == 5
 
-    def test_a_full_stop_typed_where_the_separator_is_a_full_stop_is_dropped(self):
+    @pytest.mark.parametrize(
+        ("typed", "received"),
+        [
+            ("1.234,5", "1234.5"),
+            ("1.234.567", "1234567"),
+            ("1234,5", "1234.5"),
+            ("-1.234", "-1234"),
+            ("1234.5", "1234.5"),
+            ("12.5", "12.5"),
+            ("1.23,4", "1.23,4"),
+        ],
+    )
+    def test_a_separator_is_dropped_only_where_it_groups_digits(self, typed, received):
         widget = NumberMaskInput(thousands_separator=".", radix=",")
 
-        assert widget.value_from_datadict({"n": "1234.56"}, {}, "n") == "123456"
+        assert widget.value_from_datadict({"n": typed}, {}, "n") == received
 
 
 class TestHowTheNumberFieldIsDrawn:

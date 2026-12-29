@@ -1131,3 +1131,67 @@ class TestPointFieldHasChanged:
         form = point_form(required=False)({"place_0": "", "place_1": ""})
 
         assert form.changed_data == []
+
+
+class TestCoordinatesWithMoreDecimalPlacesThanAllowed:
+    OVER_PRECISE = Decimal("51.50740000001")
+
+    @pytest.mark.parametrize(("field_class", "limit"), [*EACH_FIELD])
+    def test_an_initial_value_is_drawn_rounded_to_the_decimal_places(
+        self, field_class, limit
+    ):
+        form = place_form(field_class)(initial={"place": self.OVER_PRECISE})
+
+        assert form["place"].value() == Decimal("51.507400")
+
+    @pytest.mark.parametrize(("field_class", "limit"), [*EACH_FIELD])
+    @pytest.mark.parametrize("initial", [OVER_PRECISE, 51.50740000001])
+    def test_the_form_sent_back_untouched_is_valid_and_unchanged(
+        self, field_class, limit, initial
+    ):
+        unsent = place_form(field_class)(initial={"place": initial})
+        form = place_form(field_class)(
+            {"place": unsent["place"].value()}, initial={"place": initial}
+        )
+
+        assert form.is_valid()
+        assert form.changed_data == []
+
+    @pytest.mark.parametrize(("field_class", "limit"), [*EACH_FIELD])
+    def test_a_person_typing_more_places_is_still_refused(self, field_class, limit):
+        form = submit_place(field_class, "51.1234567")
+
+        assert place_codes(form) == ["max_decimal_places"]
+
+    @pytest.mark.parametrize(("field_class", "limit"), [*EACH_FIELD])
+    @pytest.mark.parametrize(
+        ("typed", "cleaned"),
+        [("45.1000000", "45.1"), ("45.0000000", "45"), ("-45.100000000", "-45.1")],
+    )
+    def test_zeros_that_pad_the_number_are_not_decimal_places(
+        self, field_class, limit, typed, cleaned
+    ):
+        form = submit_place(field_class, typed)
+
+        assert form.cleaned_data["place"] == Decimal(cleaned)
+
+    def test_a_point_is_drawn_with_each_half_rounded(self):
+        initial = "SRID=4326;POINT(-0.12780000001 51.50740000001)"
+        form = point_form()(initial={"place": initial})
+
+        assert form["place"].value() == [Decimal("51.507400"), Decimal("-0.127800")]
+
+    def test_a_point_sent_back_untouched_is_valid_and_unchanged(self):
+        initial = Place(-0.12780000001, 51.50740000001)
+        form = point_form()(
+            {"place_0": "51.507400", "place_1": "-0.127800"}, initial={"place": initial}
+        )
+
+        assert form.is_valid()
+        assert form.changed_data == []
+
+    def test_a_disabled_point_with_more_places_cleans_its_initial_value(self):
+        initial = Place(-0.12780000001, 51.50740000001)
+        form = point_form(disabled=True)({}, initial={"place": initial})
+
+        assert form.is_valid()

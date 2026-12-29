@@ -546,6 +546,14 @@ class NumberMaskInput(MaskInput):
             )
         self.thousands_separator = thousands_separator or ""
         self.radix = radix or self.default_radix
+        groups = (
+            rf"\d{{1,3}}(?:{re.escape(self.thousands_separator)}\d{{3}})+|"
+            if self.thousands_separator
+            else ""
+        )
+        self.grouped = re.compile(
+            rf"[+-]?(?:{groups}\d*)(?:{re.escape(self.radix)}\d*)?"
+        )
         super().__init__(
             {"inputmode": "numeric" if scale == 0 else "decimal", **(attrs or {})},
             scale=scale,
@@ -572,13 +580,19 @@ class NumberMaskInput(MaskInput):
         return float(bound) if isinstance(bound, Decimal) else bound
 
     def value_from_datadict(self, data, files, name):
-        """Return the number with no thousands separator and a full stop."""
+        """Return the number with no thousands separator and a full stop.
+
+        The separator is dropped only from digits it groups by threes. Text that
+        is not written as the widget's options write a number is returned as it
+        was typed, as it is when the person types it without IMask running, for
+        the field to read or refuse as it is.
+        """
         value = super().value_from_datadict(data, files, name)
         if not value or not isinstance(value, str):
             return value
-        if self.thousands_separator:
-            value = value.replace(self.thousands_separator, "")
-        return value.replace(self.radix, ".")
+        if not self.grouped.fullmatch(value):
+            return value
+        return value.replace(self.thousands_separator, "").replace(self.radix, ".")
 
     def format_value(self, value):
         """Write the number with the decimal mark and no thousands separator.

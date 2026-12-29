@@ -3,6 +3,7 @@
 import calendar
 import datetime
 import re
+from decimal import ROUND_HALF_EVEN, Decimal
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -227,17 +228,53 @@ class CoordinateField(forms.DecimalField):
             self.widget.max_value = self.max_value
         return super().get_bound_field(form, field_name)
 
+    def places(self):
+        """Return the ``Decimal`` whose exponent is the field's decimal places."""
+        return Decimal(1).scaleb(-self.decimal_places)
+
+    def prepare_value(self, value):
+        """Round a number given in Python to the decimal places the field takes.
+
+        A point that has been through a transform or float arithmetic holds ten
+        or fifteen places, and the form must send back what it drew. Text is
+        drawn as it was written.
+
+        Args:
+            value: An initial value, or what was sent.
+
+        Returns:
+            A ``Decimal`` rounded half to even for a number, otherwise the value.
+        """
+        if isinstance(value, int | float | Decimal) and not isinstance(value, bool):
+            number = Decimal(str(value))
+            if self.has_extra_places(number):
+                return number.quantize(self.places(), rounding=ROUND_HALF_EVEN)
+        return value
+
+    def has_extra_places(self, number):
+        """Return whether a number has more decimal places than the field takes."""
+        return number.is_finite() and number.as_tuple().exponent < -self.decimal_places
+
+    def has_changed(self, initial, data):
+        """Compare what was sent with the initial value as it was drawn."""
+        return super().has_changed(self.prepare_value(initial), data)
+
     def to_python(self, value):
         """Return the number as a ``Decimal``, with no sign on a zero.
 
         Numbers are read as numbers. Text must be a plain number: no exponent,
-        no comma, no ``inf`` or ``nan``.
+        no comma, no ``inf`` or ``nan``. Zeros that pad the number past the
+        decimal places the field takes are not decimal places.
         """
         if isinstance(value, str):
             value = value.strip()
             if value and not self.plain_number.fullmatch(value):
                 raise ValidationError(self.error_messages["invalid"], code="invalid")
         number = super().to_python(value)
+        if number is not None and self.has_extra_places(number):
+            rounded = number.quantize(self.places())
+            if rounded == number:
+                number = rounded
         if number is not None and number == 0:
             return abs(number)
         return number
@@ -347,6 +384,24 @@ class PointField(forms.MultiValueField):
                 part.max_value = half.max_value
         return super().get_bound_field(form, field_name)
 
+    def prepare_value(self, value):
+        """Split a point into its halves, each rounded to the decimal places.
+
+        Args:
+            value: An initial point, in any form ``PointInput.decompress`` takes,
+                or what was sent, a pair.
+
+        Returns:
+            A pair of the latitude and the longitude.
+        """
+        if value is None:
+            return None
+        parts = value if isinstance(value, list | tuple) else self.widget.decompress(value)
+        return [
+            half.prepare_value(part)
+            for half, part in zip(self.fields, parts, strict=True)
+        ]
+
     def clean(self, value):
         """Refuse a point with one half empty, naming the half.
 
@@ -354,7 +409,7 @@ class PointField(forms.MultiValueField):
         point field raises ``incomplete`` itself.
         """
         if self.disabled and not isinstance(value, list):
-            value = self.widget.decompress(value)
+            value = self.prepare_value(value)
         if isinstance(value, list | tuple) and len(value) == 2:
             no_latitude, no_longitude = (self.blank(half) for half in value)
             if no_latitude and not no_longitude:
