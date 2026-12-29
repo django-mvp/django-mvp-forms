@@ -68,6 +68,53 @@ def written(widget, value=None):
     return json.loads(drawn.input["data-imask"])
 
 
+MASK_WIDGETS = [
+    pytest.param(
+        lambda **kw: PatternMaskInput("0000", **kw), {"scale": 2}, "scale", id="pattern"
+    ),
+    pytest.param(
+        lambda **kw: RegexMaskInput("^a*$", **kw), {"lazy": False}, "lazy", id="regex"
+    ),
+    pytest.param(
+        lambda **kw: NumberMaskInput(**kw), {"mask": "000"}, "mask", id="number"
+    ),
+    pytest.param(
+        lambda **kw: DynamicMaskInput([PatternMaskInput("0")], **kw),
+        {"lazy": False},
+        "lazy",
+        id="dynamic",
+    ),
+    pytest.param(
+        lambda **kw: PartialDateMaskInput(**kw),
+        {"max_resolution": "month"},
+        "max_resolution",
+        id="partial date",
+    ),
+]
+
+
+@pytest.mark.parametrize(("build", "unknown", "name"), MASK_WIDGETS)
+class TestEveryMaskWidget:
+    def test_it_names_the_script_in_its_media(self, build, unknown, name):
+        assert "mvp_forms/imask.js" in str(build().media)
+
+    def test_the_developers_attrs_are_kept(self, build, unknown, name):
+        widget = build(attrs={"class": "wide", "placeholder": "pin", "id": "mine"})
+
+        drawn = input_of(widget)
+
+        assert drawn["class"] == ["wide"]
+        assert drawn["placeholder"] == "pin"
+        assert drawn["id"] == "mine"
+        assert drawn["type"] == "text"
+
+    def test_an_option_it_does_not_have_is_refused_naming_it(
+        self, build, unknown, name
+    ):
+        with pytest.raises(TypeError, match=name):
+            build(**unknown)
+
+
 class TestPatternMaskInput:
     def test_a_pattern_alone_writes_its_kind_and_the_pattern(self):
         assert written(PatternMaskInput("000-000")) == {
@@ -209,22 +256,6 @@ class TestPatternMaskInput:
     ):
         with pytest.raises(ValueError, match=option):
             PatternMaskInput(**{"mask": "0000", **pattern})
-
-    def test_an_option_it_does_not_have_is_refused(self):
-        with pytest.raises(TypeError, match="scale"):
-            PatternMaskInput("0000", scale=2)
-
-    def test_it_names_the_script_in_its_media(self):
-        assert "mvp_forms/imask.js" in str(PatternMaskInput("0000").media)
-
-    def test_the_developers_attrs_are_kept(self):
-        widget = PatternMaskInput("0000", attrs={"class": "wide", "placeholder": "pin"})
-
-        drawn = BeautifulSoup(widget.render("field", None), "html.parser").input
-
-        assert drawn["class"] == ["wide"]
-        assert drawn["placeholder"] == "pin"
-        assert drawn["type"] == "text"
 
     def test_a_pattern_holding_a_quote_or_an_angle_bracket_stays_in_its_attribute(
         self,
@@ -375,21 +406,6 @@ class TestRegexMaskInput:
 
         assert written(RegexMaskInput(source, flags="u"))["mask"] == source
 
-    def test_an_option_it_does_not_have_is_refused(self):
-        with pytest.raises(TypeError, match="lazy"):
-            RegexMaskInput("^a*$", lazy=False)
-
-    def test_it_names_the_script_in_its_media(self):
-        assert "mvp_forms/imask.js" in str(RegexMaskInput("^a*$").media)
-
-    def test_the_developers_attrs_are_kept(self):
-        widget = RegexMaskInput("^a*$", attrs={"placeholder": "name"})
-
-        drawn = BeautifulSoup(widget.render("field", None), "html.parser").input
-
-        assert drawn["placeholder"] == "name"
-        assert drawn["type"] == "text"
-
     def test_what_a_form_posts_reaches_the_field_as_it_was_typed(self):
         widget = RegexMaskInput("^#[0-9a-f]{0,6}$", flags="i")
 
@@ -523,10 +539,6 @@ class TestNumberMaskInput:
     def test_a_value_that_can_be_right_is_accepted(self, number):
         NumberMaskInput(**number)
 
-    def test_an_option_it_does_not_have_is_refused(self):
-        with pytest.raises(TypeError, match="mask"):
-            NumberMaskInput(mask="000")
-
     def test_imasks_own_names_for_a_bound_are_not_options(self):
         with pytest.raises(TypeError, match="min"):
             NumberMaskInput(min=0)
@@ -542,15 +554,6 @@ class TestNumberMaskInput:
         widget = NumberMaskInput(scale=0, attrs={"inputmode": "tel"})
 
         assert input_of(widget)["inputmode"] == "tel"
-
-    def test_it_stays_a_text_input_with_the_developers_attrs(self):
-        html = input_of(NumberMaskInput(attrs={"placeholder": "0,00"}))
-
-        assert html["type"] == "text"
-        assert html["placeholder"] == "0,00"
-
-    def test_it_names_the_script_in_its_media(self):
-        assert "mvp_forms/imask.js" in str(NumberMaskInput().media)
 
 
 class TestWhatTheNumberFieldReceives:
@@ -771,25 +774,6 @@ class TestDynamicMaskInput:
         with pytest.raises(ValueError, match="masks"):
             DynamicMaskInput(masks)
 
-    def test_an_option_it_does_not_have_is_refused(self):
-        with pytest.raises(TypeError, match="lazy"):
-            DynamicMaskInput([PatternMaskInput("0")], lazy=False)
-
-    def test_it_names_the_script_in_its_media(self):
-        assert "mvp_forms/imask.js" in str(
-            DynamicMaskInput([PatternMaskInput("0")]).media
-        )
-
-    def test_the_developers_attrs_are_kept(self):
-        widget = DynamicMaskInput(
-            [PatternMaskInput("0")], attrs={"placeholder": "number"}
-        )
-
-        html = input_of(widget)
-
-        assert html["placeholder"] == "number"
-        assert html["type"] == "text"
-
     @pytest.mark.parametrize(
         "masks",
         [
@@ -830,19 +814,6 @@ class TestPartialDateMaskInput:
         widget = PartialDateMaskInput(attrs={"inputmode": "text"})
 
         assert input_of(widget)["inputmode"] == "text"
-
-    def test_the_developers_attrs_are_kept(self):
-        widget = PartialDateMaskInput(attrs={"placeholder": "Born", "id": "born"})
-
-        drawn = input_of(widget)
-
-        assert drawn["placeholder"] == "Born"
-        assert drawn["id"] == "born"
-        assert drawn["type"] == "text"
-
-    def test_an_option_it_does_not_have_is_refused(self):
-        with pytest.raises(TypeError, match="max_resolution"):
-            PartialDateMaskInput(max_resolution="month")
 
     @pytest.mark.parametrize(
         ("max_resolution", "shape"),
@@ -972,9 +943,6 @@ class TestPartialDateMaskInput:
 
         assert not form.is_valid()
         assert soup.input["value"] == sent
-
-    def test_it_names_the_script_in_its_media(self):
-        assert "mvp_forms/imask.js" in str(PartialDateMaskInput().media)
 
     def test_it_draws_and_submits_text_on_a_field_that_is_not_a_partial_date_field(
         self,
