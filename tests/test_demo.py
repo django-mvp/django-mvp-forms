@@ -4,6 +4,7 @@
 # dropped from the sidebar, and a live example whose address does not resolve
 # draws an empty frame. So the tests read the built pages and the answers.
 
+import re
 import subprocess
 import sys
 from io import StringIO
@@ -202,3 +203,42 @@ class TestLiveExamples:
     @pytest.mark.parametrize("address", EXAMPLES)
     def test_each_answers_a_post_of_nothing(self, client, db, address) -> None:
         assert client.post(address, {}).status_code in {200, 302}
+
+
+@pytest.mark.e2e
+class TestLiveExamplesInABrowser:
+    PAGE = "/third-party-support/django-countries/"
+    COUNTRIES = ["/examples/countries/", "/examples/countries/first/"]
+    COUNTRIES.append("/examples/countries/fetched/")
+
+    def test_the_countries_examples_start_clean_fit_their_height_and_follow_the_theme(
+        self, build, page, live_server
+    ) -> None:
+        errors = []
+        page.route(re.compile(r"^https://"), lambda route: route.abort())
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(f"{live_server.url}{self.PAGE}", wait_until="domcontentloaded")
+        frames = page.locator("iframe.mvp-sphinx-example-frame")
+        assert frames.count() == len(self.COUNTRIES)
+
+        inside = []
+        for index in range(frames.count()):
+            frames.nth(index).scroll_into_view_if_needed()
+            frame = frames.nth(index).element_handle().content_frame()
+            frame.wait_for_load_state("load")
+            frame.wait_for_function(
+                "[...document.querySelectorAll('select[data-tom-select]')]"
+                ".every((select) => select.tomselect)"
+            )
+            inside.append(frame)
+        page.evaluate("localStorage.setItem('theme', 'dim')")
+
+        for frame in inside:
+            frame.wait_for_function(
+                "window.frameElement.getBoundingClientRect().height"
+                " === document.documentElement.scrollHeight"
+            )
+            frame.wait_for_function(
+                "document.documentElement.getAttribute('data-theme') === 'dim'"
+            )
+        assert errors == []
