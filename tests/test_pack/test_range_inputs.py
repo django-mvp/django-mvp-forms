@@ -54,6 +54,37 @@ class TestARange:
         assert not high.has_attr("value")
 
     @pytest.mark.parametrize("source", SOURCES)
+    def test_a_range_with_no_setting_sits_in_a_two_column_grid(self, draw, source):
+        soup = draw(source, form=RangeInputsForm())
+
+        low, high = ends_of(soup, "needed")
+        grid = low.find_parent(class_="grid")
+
+        assert grid is high.find_parent(class_="grid")
+        assert {"grid", "gap-2", "sm:grid-cols-2"} <= set(grid["class"])
+
+    @pytest.mark.parametrize("source", SOURCES)
+    def test_a_compact_range_is_parted_by_an_en_dash_hidden_from_readers(
+        self, draw, source
+    ):
+        soup = draw(source, form=RangeInputsForm())
+
+        low, high = ends_of(soup, "compact")
+        separator = low.find_next_sibling("span", attrs={"aria-hidden": "true"})
+
+        assert separator.get_text(strip=True) == "\u2013"
+        assert separator.find_next("input") is high
+
+    @pytest.mark.parametrize("source", SOURCES)
+    @pytest.mark.parametrize("name", ["measured", "logged"])
+    def test_the_date_widgets_name_their_ends_from_and_to(self, draw, source, name):
+        soup = draw(source, form=RangeInputsForm())
+
+        low, high = ends_of(soup, name)
+
+        assert (low["aria-label"], high["aria-label"]) == ("From", "To")
+
+    @pytest.mark.parametrize("source", SOURCES)
     def test_a_joined_range_is_one_join_of_two_frames(self, draw, source):
         soup = draw(source, form=RangeInputsForm())
 
