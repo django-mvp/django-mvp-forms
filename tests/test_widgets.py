@@ -2719,6 +2719,41 @@ class TestImageInput:
         for hook in ("frame", "preview", "empty", "status", "revert", "actions"):
             assert group.find(attrs={f"data-image-input-{hook}": True}) is not None
 
+    @pytest.mark.parametrize(
+        ("options", "drawn", "absent"),
+        [
+            ({}, {"flex-col", "items-start"}, {"flex-row", "flex-wrap"}),
+            (
+                {"horizontal": True},
+                {"flex-row", "flex-wrap", "items-center"},
+                {"flex-col"},
+            ),
+            (
+                {"horizontal": True, "align": "top"},
+                {"flex-row", "flex-wrap", "items-start"},
+                {"flex-col", "items-center", "items-end"},
+            ),
+            (
+                {"horizontal": True, "align": "bottom"},
+                {"flex-row", "flex-wrap", "items-end"},
+                {"flex-col", "items-center", "items-start"},
+            ),
+        ],
+        ids=["stacked", "horizontal", "top", "bottom"],
+    )
+    def test_the_thumbnail_sits_above_or_beside_the_rest(self, options, drawn, absent):
+        group = image_input_of(ImageInput(**options))
+
+        classes = set(group["class"])
+        assert drawn <= classes
+        assert not absent & classes
+
+    def test_align_is_ignored_while_the_thumbnail_sits_above_the_rest(self):
+        group = image_input_of(ImageInput(align="bottom"))
+
+        assert {"flex-col", "items-start"} <= set(group["class"])
+        assert "items-end" not in group["class"]
+
 
 SINGLE_CHOICE_WIDGETS = [ScaleSelect, PillSelect, ChipSelect, CardSelect]
 MULTIPLE_CHOICE_WIDGETS = [PillSelectMultiple, ChipSelectMultiple, CardSelectMultiple]
