@@ -300,6 +300,32 @@ class TestTheFormsFields:
 
         assert "id_fruit_helptext" in described.split()
 
+    def test_the_element_that_takes_focus_is_marked_required_and_invalid(
+        self, choices_page
+    ):
+        page = choices_page()
+
+        page.evaluate(
+            ADD_SELECT.replace(
+                "document.getElementById",
+                'select.required = true; select.setAttribute("aria-invalid", "true");'
+                " document.getElementById",
+            ),
+            "late",
+        )
+        control = page.locator("#late-ts-control")
+        expect(control).to_have_attribute("aria-required", "true")
+        expect(control).to_have_attribute("aria-invalid", "true")
+
+    def test_a_select_that_is_neither_gives_its_input_neither(self, choices_page):
+        page = choices_page()
+
+        page.evaluate(ADD_SELECT, "late")
+
+        control = page.locator("#late-ts-control")
+        expect(control).not_to_have_attribute("aria-required", re.compile(".*"))
+        expect(control).not_to_have_attribute("aria-invalid", re.compile(".*"))
+
 
 class TestTheSingleWidget:
     def test_each_select_the_widget_drew_has_a_control(self, choices_page):

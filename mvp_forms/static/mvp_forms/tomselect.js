@@ -82,9 +82,14 @@
       console.error(select, error);
       return;
     }
-    // Help text and errors stay tied to the input that takes focus.
+    // Help text, errors and whether the field is required or invalid stay tied
+    // to the input that takes focus, as they are to the select it replaces.
+    const input = control.control_input;
     const described = select.getAttribute("aria-describedby");
-    if (described) control.control_input.setAttribute("aria-describedby", described);
+    if (described) input.setAttribute("aria-describedby", described);
+    const invalid = select.getAttribute("aria-invalid");
+    if (invalid) input.setAttribute("aria-invalid", invalid);
+    if (control.isRequired) input.setAttribute("aria-required", "true");
     WORDS.forEach(function (name) {
       if (name in select.dataset) control.control.dataset[name] = select.dataset[name];
     });
