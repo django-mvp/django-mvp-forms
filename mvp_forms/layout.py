@@ -906,6 +906,8 @@ class ToolbarItem(LayoutObject):
         InvalidChoice: The size is not one daisyUI has for a button.
     """
 
+    template = ""
+
     def __init__(
         self,
         *fields: Any,
