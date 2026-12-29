@@ -2317,6 +2317,33 @@ class TestTimeZoneSelect:
         assert result.returncode == 0, result.stderr
 
 
+class TestPointInputAttrs:
+    def drawn(self, **attrs):
+        html = PointInput(attrs=attrs).render("place", None, attrs={"id": "id_place"})
+        return BeautifulSoup(html, "html.parser").find_all("input")
+
+    def test_the_attrs_reach_both_inputs(self):
+        latitude, longitude = self.drawn(**{"data-role": "spot"})
+
+        assert latitude["data-role"] == "spot"
+        assert longitude["data-role"] == "spot"
+
+    def test_each_part_keeps_its_own_name_for_a_reader_without_attrs_to_say_otherwise(
+        self,
+    ):
+        latitude, longitude = self.drawn(**{"data-role": "spot"})
+
+        assert latitude["aria-label"] != longitude["aria-label"]
+        assert latitude["aria-label"]
+        assert longitude["aria-label"]
+
+    def test_a_name_the_developer_states_replaces_each_parts_own(self):
+        latitude, longitude = self.drawn(**{"aria-label": "Spot"})
+
+        assert latitude["aria-label"] == "Spot"
+        assert longitude["aria-label"] == "Spot"
+
+
 class TestPointInput:
     @pytest.mark.parametrize(
         "value",
