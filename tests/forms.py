@@ -24,7 +24,11 @@ from django.forms import (
 from django.utils.safestring import mark_safe
 from django_countries.fields import CountryField
 from django_countries.widgets import CountrySelectWidget
-from django_tomselect.app_settings import PluginClearButton, TomSelectConfig
+from django_tomselect.app_settings import (
+    PluginClearButton,
+    PluginRemoveButton,
+    TomSelectConfig,
+)
 from django_tomselect.forms import (
     TomSelectChoiceField,
     TomSelectModelChoiceField,
@@ -32,6 +36,7 @@ from django_tomselect.forms import (
     TomSelectMultipleChoiceField,
 )
 from quantityfield.fields import QuantityFormField
+from timezone_field import TimeZoneFormField
 
 from mvp_forms.countries import CountrySelect, CountrySelectMultiple
 from mvp_forms.fields import PartialDateField
@@ -67,6 +72,7 @@ from mvp_forms.widgets import (
     RangeInput,
     RegexMaskInput,
     ScaleSelect,
+    TimeZoneSelect,
     TomSelect,
     TomSelectMultiple,
 )
@@ -1731,6 +1737,7 @@ class TomSelectPageForm(forms.Form):
         ),
         required=False,
     )
+    zone = TimeZoneFormField(widget=TimeZoneSelect, required=False)
 
 
 class TomSelectLineForm(forms.Form):
@@ -1843,6 +1850,28 @@ class TomSelectLowDialogForm(forms.Form):
         self.helper = FormHelper(self)
         self.helper.form_tag = False
         self.helper.layout = Layout(Modal("low", css_id="low-dialog", title="Low"))
+
+
+def django_tomselect_config(url, **options):
+    """Return the settings of a django-tomselect control fetching from the url."""
+    return TomSelectConfig(url=url, value_field="value", label_field="label", **options)
+
+
+class DjangoTomSelectPageForm(forms.Form):
+    """django-tomselect controls the browser tests answer the requests of."""
+
+    tags = TomSelectMultipleChoiceField(
+        config=django_tomselect_config(
+            "ac-countries", create=True, plugin_remove_button=PluginRemoveButton()
+        ),
+        required=False,
+    )
+    grouped = TomSelectChoiceField(
+        config=django_tomselect_config("ac-languages"), required=False
+    )
+    slow = TomSelectChoiceField(
+        config=django_tomselect_config("ac-keywords"), required=False
+    )
 
 
 class UnlabelledSelectsForm(forms.Form):

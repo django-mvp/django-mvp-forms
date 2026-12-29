@@ -2,6 +2,7 @@
 
 import re
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import django_tomselect
 import pytest
@@ -1297,3 +1298,230 @@ class TestTheSearchAndTheFirstChoice:
 
         assert page.evaluate(f"{control}.items.length") == 0
         assert page.evaluate(f"Object.keys({control}.options).length") == 0
+
+
+COUNTRIES = [
+    {"value": name, "label": name}
+    for name in ("Australia", "Brazil", "Canada", "Denmark", "Egypt", "France")
+]
+GROUPED_RESULTS = [
+    {"value": "fr", "label": "French", "optgroup": "Europe"},
+    {"value": "de", "label": "German", "optgroup": "Europe"},
+    {"value": "hi", "label": "Hindi", "optgroup": "Asia"},
+    {"value": "eo", "label": "Esperanto"},
+]
+SECOND_PAGE = [{"value": "es", "label": "Spanish", "optgroup": "Europe"}]
+
+
+def results(rows, page=1, more=False):
+    return {
+        "results": rows,
+        "page": page,
+        "has_more": more,
+        "next_page": page + 1 if more else None,
+        "total_pages": page + 1 if more else page,
+    }
+
+
+@pytest.fixture
+def django_tomselect_page(page, page_errors, live_server):
+    """Open the page of django-tomselect controls, with htmx answered from a file."""
+    page.route(
+        HTMX_URL,
+        lambda route: route.fulfill(path=HTMX, content_type="text/javascript"),
+    )
+    page.route(
+        "**/autocomplete/countries/**",
+        lambda route: route.fulfill(json=results(COUNTRIES)),
+    )
+
+    def open_page(name="django-tomselect"):
+        page.goto(f"{live_server.url}{reverse(name)}")
+        page.wait_for_load_state("load")
+        expect(page.locator(".ts-wrapper").first).to_be_visible()
+        return page
+
+    return open_page
+
+
+def open_control(page, name):
+    page.locator(f"#id_{name} + .ts-wrapper .ts-control").click()
+    return page.locator(f"#id_{name}-ts-dropdown")
+
+
+class TestTagging:
+    def test_a_new_value_is_offered_first_and_becomes_a_tag(
+        self, django_tomselect_page
+    ):
+        page = django_tomselect_page()
+        dropdown = open_control(page, "tags")
+        page.locator("#id_tags-ts-control").fill("an")
+        expect(dropdown.locator(".option").first).to_be_visible()
+
+        first = dropdown.locator(":scope > *").first
+        assert "create" in first.get_attribute("class")
+        assert first.evaluate("(line) => getComputedStyle(line).borderBottomWidth") != (
+            "0px"
+        )
+        first.click()
+
+        item = page.locator("#id_tags + .ts-wrapper .item")
+        expect(item).to_have_text(re.compile("an"))
+        assert item.get_attribute("class") == "item"
+
+    def test_tags_wrap_and_grow_the_control(self, django_tomselect_page):
+        page = django_tomselect_page()
+        wrapper = page.locator("#id_tags + .ts-wrapper")
+        before = wrapper.bounding_box()
+        dropdown = open_control(page, "tags")
+
+        for name in ("Australia", "Brazil", "Canada", "Denmark", "Egypt"):
+            dropdown.locator(f'.option[data-value="{name}"]').click()
+
+        page.locator("#id_tags-ts-control").fill("x" * 80)
+        dropdown.locator(".create").click()
+
+        after = wrapper.bounding_box()
+        assert after["height"] > before["height"]
+
+
+def answer_languages(route, request=None, *, more=False):
+    query = parse_qs(urlparse(route.request.url).query)
+    term = query.get("q", [""])[0]
+    number = int(query.get("p", ["1"])[0])
+    if term == "plain":
+        rows = [{"value": "a", "label": "Alpha"}, {"value": "b", "label": "Beta"}]
+        route.fulfill(json=results(rows))
+    elif term == "ger":
+        route.fulfill(json=results(GROUPED_RESULTS[1:2]))
+    elif number == 2:
+        route.fulfill(json=results(SECOND_PAGE, page=2))
+    else:
+        route.fulfill(json=results(GROUPED_RESULTS, more=more))
+
+
+class TestGroupedResults:
+    def test_options_are_listed_under_the_heading_they_name(
+        self, django_tomselect_page, page
+    ):
+        page.route("**/autocomplete/languages/**", answer_languages)
+        django_tomselect_page()
+        dropdown = open_control(page, "grouped")
+        expect(dropdown.locator(".option").first).to_be_visible()
+
+        headings = dropdown.locator(".optgroup-header")
+        assert headings.all_text_contents() == ["Europe", "Asia"]
+        europe = dropdown.locator(".optgroup", has=page.get_by_text("Europe"))
+        assert europe.locator(".option").all_inner_texts() == ["French", "German"]
+        ungrouped = dropdown.locator(":scope > .option")
+        assert ungrouped.all_inner_texts() == ["Esperanto"]
+
+        headings.first.click()
+        items = "document.getElementById('id_grouped').tomselect.items"
+        assert page.evaluate(items) == []
+
+    def test_a_search_lists_only_the_groups_with_a_match(
+        self, django_tomselect_page, page
+    ):
+        page.route("**/autocomplete/languages/**", answer_languages)
+        django_tomselect_page()
+        open_control(page, "grouped")
+
+        page.locator("#id_grouped-ts-control").fill("ger")
+
+        dropdown = page.locator("#id_grouped-ts-dropdown")
+        expect(dropdown.locator(".option")).to_have_text(["German"])
+        expect(dropdown.locator(".optgroup-header")).to_have_text(["Europe"])
+
+    def test_a_later_page_joins_the_groups_already_listed(
+        self, django_tomselect_page, page
+    ):
+        page.route(
+            "**/autocomplete/languages/**",
+            lambda route: answer_languages(route, more=True),
+        )
+        django_tomselect_page()
+        dropdown = open_control(page, "grouped")
+        expect(dropdown.locator(".option").first).to_be_visible()
+
+        dropdown.evaluate("(list) => { list.scrollTop = list.scrollHeight; }")
+
+        europe = dropdown.locator(".optgroup", has=page.get_by_text("Europe"))
+        expect(europe.locator(".option")).to_have_text(["French", "German", "Spanish"])
+        assert dropdown.locator(".optgroup-header").count() == 2
+
+    def test_results_with_no_group_give_a_plain_list(self, django_tomselect_page, page):
+        page.route("**/autocomplete/languages/**", answer_languages)
+        django_tomselect_page()
+        open_control(page, "grouped")
+
+        page.locator("#id_grouped-ts-control").fill("plain")
+
+        dropdown = page.locator("#id_grouped-ts-dropdown")
+        expect(dropdown.locator(".option")).to_have_text(["Alpha", "Beta"])
+        assert dropdown.locator(".optgroup, .optgroup-header").count() == 0
+
+
+class TestWhileOptionsAreFetched:
+    def test_the_wrapper_shows_the_ring_and_not_daisyuis_loading_mask(
+        self, django_tomselect_page, page
+    ):
+        held = []
+        page.route("**/autocomplete/keywords/**", lambda route: held.append(route))
+        django_tomselect_page()
+
+        open_control(page, "slow")
+        with page.expect_request("**/autocomplete/keywords/**"):
+            page.locator("#id_slow-ts-control").fill("a")
+        wrapper = page.locator("#id_slow + .ts-wrapper")
+
+        expect(wrapper).to_have_class(re.compile(r"\bloading\b"))
+        assert wrapper.evaluate(
+            "(box) => getComputedStyle(box, '::before').animationName"
+        ) == ("mvp-forms-tomselect-spin")
+        mask = wrapper.evaluate("(box) => getComputedStyle(box).maskImage")
+        assert mask == "none"
+        expect(wrapper).to_have_class(re.compile(r"\bloading\b"))
+        held[0].fulfill(json=results(COUNTRIES))
+        expect(wrapper).not_to_have_class(re.compile(r"\bloading\b"))
+
+
+class TestAFormHtmxSwapsIn:
+    def test_each_swap_gives_one_control_for_each_field_with_the_stylesheet(
+        self, django_tomselect_page, page
+    ):
+        django_tomselect_page()
+        expect(page.locator(".ts-wrapper")).to_have_count(3)
+
+        page.click("#swap")
+        expect(page.locator("#swapped .ts-wrapper")).to_have_count(3)
+        page.click("#swap")
+        expect(page.locator("#swapped .ts-wrapper")).to_have_count(6)
+
+        assert page.locator("#swapped select").count() == 6
+        assert (
+            page.locator("#swapped link[href$='mvp_forms/tomselect.css']").count() >= 2
+        )
+        wrapper = page.locator("#id_p1-tags + .ts-wrapper")
+        assert wrapper.evaluate("(box) => getComputedStyle(box).minHeight") != "0px"
+
+
+class TestATimeZoneControl:
+    def test_typing_buenos_finds_the_zone_under_america_and_it_is_submitted(
+        self, choices_page, page
+    ):
+        choices_page()
+        page.locator("#id_zone + .ts-wrapper .ts-control").click()
+
+        page.locator("#id_zone-ts-control").fill("buenos")
+
+        dropdown = page.locator("#id_zone-ts-dropdown")
+        expect(dropdown.locator(".option")).to_have_text(
+            ["America/Argentina/Buenos Aires"]
+        )
+        expect(dropdown.locator(".optgroup-header")).to_have_text(["America"])
+        dropdown.locator(".option").click()
+        with page.expect_navigation():
+            page.click("button[type=submit]")
+
+        assert '"zone": ["America/Argentina/Buenos_Aires"]' in page.inner_text("body")

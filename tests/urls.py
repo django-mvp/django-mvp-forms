@@ -2,6 +2,8 @@
 
 import json
 
+from crispy_forms.helper import FormHelper
+from crispy_forms.utils import render_crispy_form
 from django.contrib.auth.models import Group
 from django.http import HttpResponse, JsonResponse
 from django.urls import path
@@ -25,6 +27,7 @@ from tests.forms import (
     ConceptsForm,
     CountriesPageForm,
     CountriesPageLineFormSet,
+    DjangoTomSelectPageForm,
     ImagePageForm,
     MaskedDialogForm,
     MaskedLineFormSet,
@@ -332,6 +335,26 @@ class StyledPage(TemplateView):
         )
 
 
+class DjangoTomSelectPage(TemplateView):
+    """django-tomselect controls drawn with daisyUI, where htmx swaps more in."""
+
+    template_name = "tests/django_tomselect_page.html"
+
+    def get_context_data(self, **kwargs):
+        """Draw the form."""
+        return super().get_context_data(
+            form=DjangoTomSelectPageForm(), htmx_url=HTMX_URL, **kwargs
+        )
+
+
+def django_tomselect_fragment(request):
+    """Return a form of django-tomselect controls under the prefix it is asked for."""
+    form = DjangoTomSelectPageForm(prefix=request.GET["prefix"])
+    form.helper = FormHelper(form)
+    form.helper.form_tag = False
+    return HttpResponse(render_crispy_form(form))
+
+
 class TemplatedPage(TemplateView):
     """A page whose select states an option template and an item template."""
 
@@ -580,6 +603,12 @@ urlpatterns = [
         name="choices-page-styled",
     ),
     path("choices-page/daisyui/", StyledPage.as_view(), name="choices-page-daisyui"),
+    path("django-tomselect/", DjangoTomSelectPage.as_view(), name="django-tomselect"),
+    path(
+        "django-tomselect/fragment/",
+        django_tomselect_fragment,
+        name="django-tomselect-fragment",
+    ),
     path("choices-page/unlabelled/", UnlabelledPage.as_view(), name="unlabelled"),
     path(
         "boosted/list/",
