@@ -7,7 +7,7 @@ templates were written for, and are passed through unchanged so that a form
 imports them from here. The ``daisyui`` template pack draws each of them.
 """
 
-from contextlib import contextmanager
+import copy
 from dataclasses import dataclass
 from html import unescape
 from typing import Any, cast
@@ -115,32 +115,6 @@ def scoped_id(form: Any, context: Context, identifier: str) -> str:
     return candidate
 
 
-@contextmanager
-def scoped(layout_object: Any, form: Any, context: Context, *names: str) -> Any:
-    """Draw a layout object under ids of its own, and put its ids back after.
-
-    An id the developer wrote is left as it is: only the ids the layout object
-    made up, from its name or at random, are prefixed and numbered.
-
-    Args:
-        layout_object: A layout object whose ids are attributes.
-        form: The form the layout object is drawn in.
-        context: The template context of the render.
-        *names: The attributes holding ids that the layout object made up.
-
-    Yields:
-        Nothing: the layout object is drawn inside the ``with`` block.
-    """
-    held = {name: getattr(layout_object, name) for name in names}
-    for name, value in held.items():
-        setattr(layout_object, name, scoped_id(form, context, value))
-    try:
-        yield
-    finally:
-        for name, value in held.items():
-            setattr(layout_object, name, value)
-
-
 def holds_invalid_field(layout_object: Any, form: Any, *, hidden: bool = False) -> bool:
     """Return whether a layout object holds a field that is in error.
 
@@ -169,10 +143,15 @@ class OwnId:
 
     The id it was not given is prefixed with the form's prefix and numbered
     while the container is drawn, and the container knows whether it holds a
-    field in error. An id the developer gave is left as it is.
+    field in error. Both are written on a copy drawn for this render, so a
+    layout shared by every request is never changed. An id the developer gave
+    is left as it is.
     """
 
     id_made_up = False
+    in_error = False
+    css_id: str | None
+    css_class: str | None
 
     def __init__(self, *args: Any, css_id: str | None = None, **kwargs: Any) -> None:
         super().__init__(*args, css_id=css_id, **kwargs)  # type: ignore[call-arg]
@@ -186,9 +165,16 @@ class OwnId:
         **kwargs: Any,
     ) -> Any:
         """Draw the container under an id of its own, marked when it holds an error."""
-        self.in_error = holds_invalid_field(self, form)
-        with scoped(self, form, context, *(("css_id",) if self.id_made_up else ())):
-            return super().render(form, context, template_pack, **kwargs)  # type: ignore[misc]
+        drawn = copy.copy(self)
+        drawn.in_error = holds_invalid_field(self, form)
+        if self.id_made_up:
+            drawn.css_id = scoped_id(form, context, str(self.css_id))
+        try:
+            return super(OwnId, drawn).render(form, context, template_pack, **kwargs)  # type: ignore[misc]
+        finally:
+            # django-crispy-forms marks a tab active in its class, which its
+            # links read after the tab is drawn.
+            self.css_class = drawn.css_class
 
 
 class Tab(OwnId, CrispyTab):
@@ -208,8 +194,9 @@ class TabHolder(CrispyTabHolder):
         **kwargs: Any,
     ) -> Any:
         """Draw the tabs with a radio group name no other holder on the page has."""
-        self.group_name = scoped_id(form, context, "tabs")
-        return super().render(form, context, template_pack, **kwargs)
+        drawn = copy.copy(self)
+        drawn.group_name = scoped_id(form, context, "tabs")
+        return super(TabHolder, drawn).render(form, context, template_pack, **kwargs)
 
 
 class AccordionGroup(OwnId, CrispyAccordionGroup):
@@ -264,13 +251,12 @@ class Modal(CrispyModal):
         **kwargs: Any,
     ) -> Any:
         """Draw the dialog under ids of its own, open when it holds an error."""
-        self.in_error = holds_invalid_field(self, form)
-        try:
-            with scoped(self, form, context, *self.ids_made_up):
-                self.name_title()
-                return super().render(form, context, template_pack, **kwargs)
-        finally:
-            self.name_title()
+        drawn = copy.copy(self)
+        drawn.in_error = holds_invalid_field(self, form)
+        for name in self.ids_made_up:
+            setattr(drawn, name, scoped_id(form, context, getattr(self, name)))
+        drawn.name_title()
+        return super(Modal, drawn).render(form, context, template_pack, **kwargs)
 
 
 class InvalidMember(ValueError):

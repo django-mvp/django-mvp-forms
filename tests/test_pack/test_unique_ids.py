@@ -116,3 +116,37 @@ class TestAModal:
 
         label = soup.find("dialog")["aria-labelledby"]
         assert soup.find(id=label)
+
+
+# What django-crispy-forms writes on its own objects while it draws, which the
+# pack's templates never read.
+CRISPYS_OWN = {"active", "css_class", "data_parent"}
+
+
+class TestDrawingChangesNoLayoutObject:
+    def test_what_a_layout_object_holds_is_the_same_after_it_is_drawn(self, draw):
+        holder = TabHolder(Tab("One", "first"))
+        accordion = Accordion(AccordionGroup("Main", "second"))
+        modal = Modal("third", title="Details")
+        before = [
+            (item, dict(vars(item)))
+            for item in (
+                holder,
+                holder.fields[0],
+                accordion,
+                accordion.fields[0],
+                modal,
+            )
+        ]
+        form = StructureForm({}, prefix="a", layout=(holder, accordion, modal))
+
+        draw("{% crispy form %}{% crispy form %}", form=form)
+
+        for item, attributes in before:
+            for name, value in attributes.items():
+                if name in CRISPYS_OWN:
+                    continue
+                assert getattr(item, name) == value, (type(item).__name__, name)
+        assert not any(
+            hasattr(item, "in_error") and "in_error" in vars(item) for item, _ in before
+        )
