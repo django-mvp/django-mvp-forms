@@ -787,3 +787,40 @@ class TestJoinedGroupOfOneField:
         soup = draw(TAG, form=form)
 
         assert soup.find(id="id_number")["aria-label"] == "Mine"
+
+
+class TestJoinedGroupWidths:
+    def test_a_select_takes_its_own_width_and_an_input_fills_the_rest(self, draw):
+        soup = draw(TAG, form=joined("country_code", "number"))
+
+        select = soup.find(id="id_country_code")
+        number = soup.find(id="id_number")
+        assert "w-auto" in select["class"]
+        assert "flex-1" in number["class"]
+        assert "w-full" not in select["class"]
+        assert "w-full" not in number["class"]
+
+    def test_a_width_the_developer_gave_a_member_is_left_alone(self, draw):
+        form = joined("country_code", Field("number", css_class="w-24"))
+
+        soup = draw(TAG, form=form)
+
+        number = soup.find(id="id_number")
+        assert "w-24" in number["class"]
+        assert "flex-1" not in number["class"]
+        assert "w-full" not in number["class"]
+
+    def test_a_field_outside_any_group_is_full_width(self, draw):
+        soup = draw(TAG, form=joined("country_code", "number"))
+
+        notes = soup.find(id="id_notes")
+        assert "w-full" in notes["class"]
+        assert "flex-1" not in notes["class"]
+
+    def test_text_between_members_takes_its_own_width(self, draw):
+        soup = draw(TAG, form=joined("number", HTML("±"), "extension"))
+
+        (text,) = text_in(join_of(soup))
+        assert "w-auto" in text["class"]
+        assert "w-full" not in text["class"]
+        assert "flex-1" not in text["class"]
