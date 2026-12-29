@@ -228,7 +228,7 @@ class TimeZoneSelect(TomSelect):
     def choices_by_region(self):
         """Return the widget's choices with each timezone under its region."""
         choices = list(self.choices)
-        if any(isinstance(label, (list, tuple)) for _value, label in choices):
+        if any(isinstance(choice[1], (list, tuple)) for choice in choices):
             return choices
         ungrouped, regions, other = [], {}, []
         for value, label in choices:
