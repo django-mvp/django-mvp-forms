@@ -23,9 +23,9 @@ from tests.forms import (
     ReadOnlyInputsForm,
     StructureForm,
 )
-from tests.legibility.pairings import Measurement
-from tests.legibility.reader import Reader
 from tests.states import STATES
+from tools.legibility.pairings import Measurement
+from tools.legibility.reader import Reader
 
 TAG = "{% crispy form %}"
 FILTER = "{{ form|crispy }}"

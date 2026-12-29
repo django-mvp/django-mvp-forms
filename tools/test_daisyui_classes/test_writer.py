@@ -6,8 +6,8 @@ import sys
 
 import pytest
 
-from tests.daisyui_classes.reader import class_list
-from tests.daisyui_classes.writer import class_names, write_class_list
+from tools.daisyui_classes.reader import class_list
+from tools.daisyui_classes.writer import class_names, write_class_list
 
 
 class TestClassNames:
@@ -98,10 +98,10 @@ class TestCommand:
     def test_running_it_without_a_version_prints_a_usage_line_and_exits_with_2(
         self, monkeypatch, capsys
     ):
-        monkeypatch.setattr(sys, "argv", ["tests.daisyui_classes"])
+        monkeypatch.setattr(sys, "argv", ["tools.daisyui_classes"])
 
         with pytest.raises(SystemExit) as raised:
-            runpy.run_module("tests.daisyui_classes", run_name="__main__")
+            runpy.run_module("tools.daisyui_classes", run_name="__main__")
 
         assert raised.value.code == 2
         assert "usage" in capsys.readouterr().err.lower()

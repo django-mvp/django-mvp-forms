@@ -1,7 +1,7 @@
 import pytest
 
-from tests.legibility.colours import Colour
-from tests.legibility.themes import Themes
+from tools.legibility.colours import Colour
+from tools.legibility.themes import Themes
 
 BLACK = Colour.parse("oklch(0% 0 0)")
 WHITE = Colour.parse("oklch(100% 0 0)")

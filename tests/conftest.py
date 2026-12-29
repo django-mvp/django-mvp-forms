@@ -17,7 +17,6 @@ from django.template import Context, Template
 from django.test import override_settings
 
 import mvp_forms
-from tests.daisyui_classes import reader as daisyui_lists
 from tests.forms import (
     GroupFormSet,
     LineFormSet,
@@ -26,6 +25,7 @@ from tests.forms import (
     StructureForm,
 )
 from tests.template_surface import TemplateSurface
+from tools.daisyui_classes import reader as daisyui_lists
 
 
 def pytest_report_header():

@@ -2,8 +2,8 @@
 
 from collections.abc import Iterable, Mapping
 
-from tests.legibility.pairings import Measurement
-from tests.legibility.themes import Theme
+from tools.legibility.pairings import Measurement
+from tools.legibility.themes import Theme
 
 
 class KnownExceptions:

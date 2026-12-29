@@ -4,10 +4,10 @@ from the theme."""
 import pytest
 from bs4 import BeautifulSoup
 
-from tests.legibility.pairings import Ink, Pairing
-from tests.legibility.reader import BASE_100, CONTENT, Reader
-from tests.legibility.themes import Themes
 from tests.tomselect_stylesheet import Stylesheet, UnreadRule
+from tools.legibility.pairings import Ink, Pairing
+from tools.legibility.reader import BASE_100, CONTENT, Reader
+from tools.legibility.themes import Themes
 
 DROPDOWN = "html:root div.ts-dropdown"
 ACTIVE = "html:root .ts-dropdown .active"

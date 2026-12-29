@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass
 
-from tests.legibility.colours import Colour
-from tests.legibility.themes import Theme
+from tools.legibility.colours import Colour
+from tools.legibility.themes import Theme
 
 
 @dataclass(frozen=True)

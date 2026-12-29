@@ -9,7 +9,7 @@ daisyUI's `light` and `dark` themes, and under no other.
 
 The test reads each ink and the surface it sits on from the stylesheet itself, through a named
 table of selector, declaration and surface, and resolves the theme's variables, `color-mix` and
-opacity with the arithmetic under `tests/legibility/`. Text is held to 4.5 to 1, and a part of a
+opacity with the arithmetic under `tools/legibility/`. Text is held to 4.5 to 1, and a part of a
 control that shows what it is or what state it is in to 3 to 1.
 
 A pairing that is daisyUI's own, such as a placeholder, is the exception ADR 0034 already

@@ -12,7 +12,7 @@ The colours come from daisyUI's own `themes.css` for the pinned version, kept ve
 `tests/data/daisyui-themes.css` beside the class list and refreshed with it. Every theme in that
 file is checked.
 
-`tests/legibility/` draws every form state the pack has, and a reader walks the markup with the
+`tools/legibility/` draws every form state the pack has, and a reader walks the markup with the
 text colour and the surface inherited down the tree. One table, `Reader.paints`, says what each
 daisyUI class the pack writes does to them. A class with no row stops the suite. The contrast
 maths is written there too, with no dependency. A see-through colour is laid on its surface

@@ -25,9 +25,9 @@ package must not depend on django-mvp at runtime.
 - **Test (whole suite):** `uv run pytest -n auto --dist loadscope`
 - **Test (one class or file, while iterating):** `uv run pytest <path> -x` —
   serial, because starting the workers costs more than a focused run takes
-- **daisyUI class list for a minor version:** `uv run python -m tests.daisyui_classes 5.8` —
+- **daisyUI class list for a minor version:** `uv run python -m tools.daisyui_classes 5.8` —
   uses the network, writes `tests/data/daisyui-classes-5.8.txt`
-- **Legibility report:** `uv run python -m tests.legibility` — prints the table of
+- **Legibility report:** `uv run python -m tools.legibility` — prints the table of
   known exceptions as the README should hold it, then the dimmed pairings of every
   disabled control with their ratio under each theme
 - **Lint:** `uv run pre-commit run --all-files`
