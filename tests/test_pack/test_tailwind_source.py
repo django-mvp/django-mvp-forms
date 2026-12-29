@@ -1,5 +1,6 @@
 """The Tailwind file a project imports lists every class the pack writes."""
 
+import os
 import re
 import shutil
 import subprocess
@@ -104,7 +105,10 @@ def produced(tmp_path_factory):
     source = Path(config.path) / config.tailwind_css
     npm = shutil.which("npm")
     if npm is None:
-        pytest.skip("Node is not installed, and the Tailwind build runs on it")
+        message = "Node is not installed, and the Tailwind build runs on it"
+        if os.environ.get("CI"):
+            pytest.fail(message)
+        pytest.skip(message)
     root = tmp_path_factory.mktemp("tailwind")
     install = [
         npm,

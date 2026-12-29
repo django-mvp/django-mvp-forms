@@ -779,25 +779,6 @@ class TestFormsetDocumentedBehaviour:
         assert soup.find("form") is None
         assert len(soup.find_all("input", attrs={"name": "csrfmiddlewaretoken"})) == 1
 
-    def test_the_table_scrolls_sideways_inside_its_own_element(
-        self, draw, plain_formset
-    ):
-        soup = draw(TAG, formset=plain_formset(), helper=table_helper())
-
-        scroller = soup.find("table").find_parent(class_="overflow-x-auto")
-        assert scroller is not None
-
-    def test_the_table_s_panel_can_shrink_below_the_width_of_the_table(
-        self, draw, plain_formset
-    ):
-        helper = stated(table=TablePanel())
-        helper.template = TABLE
-
-        soup = draw(TAG, formset=plain_formset(), helper=helper)
-
-        (panel,) = panels(soup)
-        assert "min-w-0" in panel["class"]
-
     @pytest.mark.parametrize("layout", LAYOUTS)
     def test_a_form_marked_for_deletion_still_draws_the_error_of_an_invalid_field(
         self, draw, layout

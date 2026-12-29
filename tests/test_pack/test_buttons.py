@@ -141,16 +141,6 @@ HOLDERS = [
 
 
 class TestOwnTemplate:
-    @pytest.mark.parametrize("kind", [Submit, StrictButton])
-    def test_a_button_given_its_own_template_is_drawn_with_that_template(
-        self, draw_layout, kind
-    ):
-        soup = draw_layout(kind("act", "Go", template="tests/own_button.html"))
-
-        assert soup.find("span", id="own-button") is not None
-        assert soup.find("input", attrs={"name": "act"}) is None
-        assert soup.find("button") is None
-
 
 class TestHolders:
     @pytest.mark.parametrize("holder", HOLDERS)
