@@ -14,7 +14,7 @@ pairing and a theme. A pairing is named by what is drawn, in which of the theme'
 which surface, so form states that draw the same thing share one row.
 
 Nothing becomes a known exception without a person pasting it into the README.
-`uv run python -m tests.legibility` prints the table as it should read.
+`uv run python -m tools.legibility` prints the table as it should read.
 
 ## Why
 

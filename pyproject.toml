@@ -96,7 +96,7 @@ build-backend = "hatchling.build"
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "tests.settings"
 pythonpath = [".", "tests"]
-testpaths = ["tests"]
+testpaths = ["tests", "tools"]
 addopts = [
     "--strict-markers",
     "--strict-config",
@@ -104,7 +104,10 @@ addopts = [
     "--tb=short",
     "-ra",
 ]
-markers = ["e2e: Tests that drive Chrome through Playwright"]
+markers = [
+    "e2e: Tests that drive Chrome through Playwright",
+    "slow: Tests that take over a second or start a subprocess",
+]
 # pytest-playwright's sync API keeps an event loop on the main thread, which
 # trips Django's async-safety guard as a false positive during a live_server
 # test. Nothing here is asynchronous, so the guard is turned off.
@@ -141,6 +144,7 @@ extend = "ruff-base.toml"
 
 [tool.ruff.lint.extend-per-file-ignores]
 "tests/*" = ["S101", "S105", "S106", "B017", "A001", "RUF059"]
+"tools/*" = ["S101", "S105", "S106", "B017", "A001", "RUF059"]
 # The demo project is a demonstration target, never deployed: its settings
 # carry a literal SECRET_KEY on purpose.
 "demo/*" = ["S101", "S105", "S106"]
@@ -164,7 +168,7 @@ django_settings_module = "tests.settings"
 ignore_missing_model_attributes = "True"
 
 [tool.deptry]
-extend_exclude = ["tests/", "demo/", "docs/"]
+extend_exclude = ["tests/", "tools/", "demo/", "docs/"]
 
 [tool.deptry.per_rule_ignores]
 # django-crispy-forms is a real runtime dependency that no Python module here
@@ -183,8 +187,6 @@ non-mirror-paths = [
   "tests/test_smoke.py",
   "tests/test_demo.py",
   "tests/test_pack/",
-  "tests/test_legibility/",
-  "tests/test_daisyui_classes/",
   "tests/test_imask_e2e.py",
   "tests/test_coordinates_e2e.py",
   "tests/test_partial_date_e2e.py",
@@ -195,4 +197,5 @@ non-mirror-paths = [
   "tests/test_toolbar_dropdown_e2e.py",
   "tests/test_countries_e2e.py",
   "tests/test_controlled_vocabularies_e2e.py",
+  "tests/test_layout_e2e.py",
 ]

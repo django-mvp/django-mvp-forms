@@ -1,0 +1,20 @@
+{% load static crispy_forms_tags %}<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>Tom Select widgets with daisyUI</title>
+    <link rel="stylesheet" href="{% static 'css/django-mvp.css' %}">
+  </head>
+  <body>
+    <form id="page" method="post" action="" class="w-96 p-4">
+      {% crispy panels %}
+    </form>
+    <div id="listed-box" class="w-96 p-4">{% crispy listed %}</div>
+    <div id="own-height" class="w-96 p-4" style="--open-list-height: 10rem">{% crispy own %}</div>
+    <div id="tall" class="w-96 p-4" style="height: 30rem">{% crispy filled %}</div>
+    <div id="short" class="w-96 p-4" style="height: 3rem">{% crispy short %}</div>
+    <div id="failing" class="w-96 p-4">{% crispy failing %}</div>
+    {% crispy dialog %}
+    {{ panels.media }}
+  </body>
+</html>

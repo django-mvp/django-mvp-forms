@@ -2,10 +2,10 @@ import pytest
 
 from mvp_forms.drawing import FieldInput
 from mvp_forms.modifiers import Modifiers
-from tests.legibility.catalogue import Catalogue
-from tests.legibility.pairings import Ink
-from tests.legibility.reader import Reader
-from tests.test_pack.test_independence import STATES
+from tests.states import STATES
+from tools.legibility.catalogue import Catalogue
+from tools.legibility.pairings import Ink
+from tools.legibility.reader import Reader
 
 
 def written(states):

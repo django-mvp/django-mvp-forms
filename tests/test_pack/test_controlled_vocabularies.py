@@ -1,13 +1,20 @@
 """django-controlled-vocabularies' concept fields, drawn as crispy-forms draws them."""
 
 import pytest
+from controlled_vocabularies.forms import (
+    ConceptChoiceField,
+    ConceptsByVocabularyField,
+    MultiConceptChoiceField,
+)
+from crispy_forms.helper import FormHelper
+from django import forms
 from django.contrib.auth.models import AnonymousUser
 from django.http import HttpResponse
 from django.template import Context, Template
 from django.templatetags.static import static
 from django_tomselect.middleware import TomSelectMiddleware
 
-from tests.forms import MINERALS, ConceptsForm
+from tests.forms import MINERALS, ROCKS, ConceptsForm
 from tests.vocabularies import load_vocabularies
 
 SOURCES = ["{{ form|crispy }}", "{% crispy form %}"]
@@ -124,6 +131,44 @@ class TestEachBox:
         assert failed.has_attr("data-invalid")
         assert soup.find(id="id_keywords_0")["aria-invalid"] == "true"
 
+    def test_a_box_describes_its_control_by_its_errors(self, draw_with_request, source):
+        soup = draw_with_request(source, box_in_error())
+
+        described = soup.find(id="id_keywords_0")["aria-describedby"].split()
+
+        assert "id_keywords_0_error" in described
+        assert all(soup.find(id=each) is not None for each in described)
+
+    def test_a_box_with_no_errors_names_no_error_list_in_its_description(
+        self, draw_with_request, source
+    ):
+        soup = draw_with_request(source, box_in_error())
+
+        described = soup.find(id="id_keywords_1").get("aria-describedby", "").split()
+
+        assert "id_keywords_1_error" not in described
+
+    def test_the_help_text_given_to_a_boxs_field_is_drawn_under_it(
+        self, draw_with_request, source
+    ):
+        class HelpedBoxes(forms.Form):
+            keywords = ConceptsByVocabularyField(
+                [ROCKS, MINERALS],
+                fields={
+                    ROCKS: ConceptChoiceField(help_text="Pick the main rock"),
+                    MINERALS: MultiConceptChoiceField(required=False),
+                },
+            )
+
+        form = HelpedBoxes()
+        form.helper = FormHelper(form)
+        form.helper.form_tag = False
+
+        soup = draw_with_request(source, form)
+
+        helped = box(soup, "id_keywords_0").find(id="id_keywords_0_helptext")
+        assert helped.get_text(strip=True) == "Pick the main rock"
+
     def test_a_box_without_errors_lists_none_and_is_not_marked(
         self, draw_with_request, source
     ):
@@ -159,6 +204,14 @@ class TestTheSingleFields:
         soup = draw_with_request(source, ConceptsForm())
 
         assert stylesheet_links(soup.find(id=f"div_id_{name}")) == [STYLESHEET]
+
+    @pytest.mark.parametrize("name", ["rock", "rocks"])
+    def test_each_select_carries_the_packs_select_and_width_classes(
+        self, draw_with_request, source, name
+    ):
+        soup = draw_with_request(source, ConceptsForm())
+
+        assert {"select", "w-full"} <= set(soup.find(id=f"id_{name}")["class"])
 
     def test_a_stock_select_brings_none(self, draw_with_request, source):
         soup = draw_with_request(source, ConceptsForm())

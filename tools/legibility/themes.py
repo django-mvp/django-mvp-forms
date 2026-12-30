@@ -5,9 +5,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from tests.legibility.colours import Colour
+from tools.legibility.colours import Colour
 
-THEMES_CSS = Path(__file__).parent.parent / "data" / "daisyui-themes.css"
+THEMES_CSS = Path(__file__).parents[2] / "tests" / "data" / "daisyui-themes.css"
 COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
 RULE = re.compile(r"(?P<selector>[^{}]+)\{(?P<body>[^{}]*)\}")
 NAME = re.compile(r"\[data-theme=(?P<name>[\w-]+)\]")

@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 from bs4 import BeautifulSoup
 
-from tests.legibility.catalogue import Catalogue
-from tests.legibility.exceptions import KnownExceptions
-from tests.legibility.reader import Reader, Uncovered
-from tests.legibility.themes import COLOURS, THEMES_CSS, Themes
+from tools.legibility.catalogue import Catalogue
+from tools.legibility.exceptions import KnownExceptions
+from tools.legibility.reader import Reader, Uncovered
+from tools.legibility.themes import COLOURS, THEMES_CSS, Themes
 
 ROOT = Path(__file__).parent.parent.parent
 README = ROOT / "README.md"

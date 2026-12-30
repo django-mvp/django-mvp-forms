@@ -3,9 +3,19 @@
 import json
 
 import pytest
+from crispy_forms.helper import FormHelper
+from django import forms
 
-from mvp_forms.modifiers import FormChoices
-from tests.forms import MaskedForm, MaskedLineFormSet
+from mvp_forms.modifiers import Choice, FormChoices
+from mvp_forms.widgets import (
+    CharactersLeftInput,
+    DynamicMaskInput,
+    NumberMaskInput,
+    PatternMaskInput,
+    RangeInput,
+    ScaleSelect,
+)
+from tests.forms import MaskedForm, MaskedLineFormSet, PairField
 
 SOURCES = [
     "{{ form|crispy }}",
@@ -88,3 +98,69 @@ class TestMaskedInputs:
         template = draw(source, form=formset.empty_form)
 
         assert options_of_first(template) == options_of_first(row)
+
+
+class TestWhatIsStatedForOneMaskedField:
+    @pytest.mark.parametrize("source", FORM_WIDE)
+    @pytest.mark.parametrize(
+        ("choice", "added"),
+        [
+            (Choice(size="lg"), "input-lg"),
+            (Choice(color="primary"), "input-primary"),
+            (Choice(variant="ghost"), "input-ghost"),
+        ],
+        ids=["size", "colour", "variant"],
+    )
+    def test_it_reaches_that_input_and_no_other(self, draw, source, choice, added):
+        form = MaskedForm()
+        form.helper.daisyui = FormChoices(fields={"phone": choice})
+
+        soup = draw(source, form=form)
+
+        assert added in soup.find(id="id_phone")["class"]
+        assert added not in soup.find(id="id_postcode")["class"]
+
+
+class TestTheScriptOfAMaskedForm:
+    @pytest.mark.parametrize("source", FORM_WIDE)
+    def test_a_form_with_no_mask_widget_does_not_load_the_script(self, draw, source):
+        class Plain(forms.Form):
+            name = forms.CharField(max_length=20, widget=CharactersLeftInput)
+            depth = PairField(forms.IntegerField, RangeInput())
+            kind = forms.ChoiceField(choices=[("a", "A")], widget=ScaleSelect)
+
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                self.helper = FormHelper(self)
+                self.helper.form_tag = False
+
+        form = Plain()
+
+        assert "mvp_forms/imask.js" not in str(form.media)
+        assert "mvp_forms/imask.js" not in str(draw(source, form=form))
+
+    def test_a_form_with_a_mask_widget_loads_it(self, draw):
+        assert "mvp_forms/imask.js" in str(draw("{% crispy form %}", form=MaskedForm()))
+
+
+class TestAMaskListedInADynamicMask:
+    def test_only_its_options_are_used_and_none_of_its_attrs(self, draw):
+        class Dynamic(forms.Form):
+            code = forms.CharField(
+                widget=DynamicMaskInput(
+                    [
+                        PatternMaskInput("0", attrs={"placeholder": "inner"}),
+                        NumberMaskInput(scale=0),
+                    ]
+                )
+            )
+
+        soup = draw("{{ form }}", form=Dynamic())
+
+        control = soup.find(id="id_code")
+        assert not control.has_attr("placeholder")
+        assert not control.has_attr("inputmode")
+        assert json.loads(control["data-imask"])["mask"][0] == {
+            "kind": "pattern",
+            "mask": "0",
+        }

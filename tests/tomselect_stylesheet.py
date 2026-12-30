@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import mvp_forms
-from tests.legibility.pairings import Ink
+from tools.legibility.pairings import Ink
 
 STYLESHEET = Path(mvp_forms.__file__).parent / "static" / "mvp_forms" / "tomselect.css"
 COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)

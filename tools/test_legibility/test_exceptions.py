@@ -1,8 +1,8 @@
 import pytest
 
-from tests.legibility.exceptions import KnownExceptions
-from tests.legibility.pairings import Element, Ink, Measurement, Pairing
-from tests.legibility.themes import Themes
+from tools.legibility.exceptions import KnownExceptions
+from tools.legibility.pairings import Element, Ink, Measurement, Pairing
+from tools.legibility.themes import Themes
 
 CONTENT = Ink("base-content")
 BASE = Ink("base-100")

@@ -1,8 +1,8 @@
 import pytest
 from bs4 import BeautifulSoup
 
-from tests.legibility.pairings import Ink
-from tests.legibility.reader import Reader, Uncovered
+from tools.legibility.pairings import Ink
+from tools.legibility.reader import Reader, Uncovered
 
 CONTENT = Ink("base-content")
 BASE_100 = Ink("base-100")

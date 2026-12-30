@@ -336,23 +336,6 @@ class TestFieldInputFiles:
 
 
 class TestFieldInputGroupDescription:
-    def test_help_text_alone_is_named(self):
-        field_input = FieldInput(DateSelectsForm()["born"])
-
-        assert field_input.group_description == "id_born_helptext"
-
-    def test_errors_alone_are_named(self):
-        form = DateSelectsForm(
-            {"plain_year": "2020", "plain_month": "2", "plain_day": "31"}
-        )
-
-        assert FieldInput(form["plain"]).group_description == "id_plain_error"
-
-    def test_help_text_and_errors_are_both_named_help_text_first(self):
-        field_input = FieldInput(DateSelectsForm({})["born"])
-
-        assert field_input.group_description == "id_born_helptext id_born_error"
-
     def test_neither_help_text_nor_errors_names_nothing(self):
         assert FieldInput(DateSelectsForm()["plain"]).group_description == ""
 

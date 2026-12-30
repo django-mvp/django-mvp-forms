@@ -1,0 +1,1022 @@
+"""The forms the pack is drawn from in every state, which tests of what it writes share.
+
+``STATES`` is each a source, a builder of the form and the classes the form supplies.
+"""
+
+from functools import partial
+
+import pytest
+from crispy_forms.bootstrap import (
+    Accordion,
+    AccordionGroup,
+    Alert,
+    AppendedText,
+    FieldWithButtons,
+    FormActions,
+    InlineCheckboxes,
+    InlineField,
+    InlineRadios,
+    Modal,
+    PrependedAppendedText,
+    PrependedText,
+    StrictButton,
+    Tab,
+    TabHolder,
+    UneditableField,
+)
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import (
+    HTML,
+    Button,
+    ButtonHolder,
+    Column,
+    Div,
+    Fieldset,
+    Hidden,
+    MultiField,
+    MultiWidgetField,
+    Reset,
+    Row,
+    Submit,
+)
+from django.core.files.uploadedfile import SimpleUploadedFile
+
+from mvp_forms.layout import Fieldset as PanelFieldset
+from mvp_forms.layout import FormText, Join, ToolbarDropdown, ToolbarInline
+from mvp_forms.modifiers import Choice, FormChoices, Modifiers
+from tests.forms import (
+    ButtonedForm,
+    CheckboxForm,
+    CheckboxGroupsForm,
+    ChoiceWidgetsForm,
+    CountriesForm,
+    DateSelectsForm,
+    DecoratedFieldsForm,
+    DeveloperAttrsForm,
+    DrawnBooleansForm,
+    EveryInputForm,
+    FieldAndFormWideErrorsForm,
+    FilesForm,
+    FloatingForm,
+    FormWideErrorsForm,
+    HelpedForm,
+    ImagesForm,
+    InlineCheckboxesForm,
+    InlineFieldsForm,
+    InlineRadiosForm,
+    JoinedEdgesForm,
+    JoinedForm,
+    LineFormSet,
+    MediaForm,
+    MultiWidgetsForm,
+    RadioGroupsForm,
+    RangeInputsForm,
+    RangesForm,
+    RatingsForm,
+    RequiredDrawnBooleanForm,
+    RuledLineFormSet,
+    SelectsForm,
+    StructureForm,
+    TextInputsForm,
+    ToolbarForm,
+    ToolbarInlineForm,
+    UncoveredWidgetsForm,
+    UneditableFieldsForm,
+    UnlabelledSelectsForm,
+    ruled_data,
+)
+
+DEVELOPER_CLASS = "wide"
+
+
+LABEL_CLASS = "supplied-by-label-class"
+
+
+FIELD_CLASS = "supplied-by-field-class"
+
+
+FORM_CLASS = "supplied-by-form-class"
+
+
+HELPER_CLASSES = {LABEL_CLASS, FIELD_CLASS, FORM_CLASS}
+
+
+MINE = frozenset({"mine"})
+
+
+# The class django-countries writes on the flag its widget draws.
+FLAG = frozenset({"country-select-flag"})
+
+
+# The class marking a toolbar row of fields, which the package writes for a page to
+# find the row by.
+TOOLBAR_INLINE = frozenset({"mvp-toolbar-inline"})
+
+
+# The classes the toolbar dropdown's own stylesheet styles, and the one a project may
+# style (ADR on the toolbar dropdown's classes).
+TOOLBAR_DROPDOWN = frozenset(
+    {
+        "mvp-toolbar-dropdown",
+        "mvp-toolbar-dropdown-panel",
+        "mvp-toolbar-dropdown-end",
+        "mvp-toolbar-dropdown-body",
+        "mvp-toolbar-dropdown-foot",
+        "toolbar-dropdown-chosen",
+        "mvp-toolbar-dropdown-chosen",
+    }
+)
+
+
+def helped(form, **settings):
+    form.helper = FormHelper()
+    for name, value in settings.items():
+        setattr(form.helper, name, value)
+    return form
+
+
+def stating(form, choices):
+    form.helper.daisyui = choices
+    return form
+
+
+def supplying_classes(form):
+    return helped(
+        form, label_class=LABEL_CLASS, field_class=FIELD_CLASS, form_class=FORM_CLASS
+    )
+
+
+def structured(data=None):
+    return StructureForm(
+        data,
+        layout=(
+            Fieldset(
+                "Account",
+                Div(Row(Column("first"), Column("second")), css_id="box"),
+                HTML("<p>Written for {{ who }}</p>"),
+                "third",
+            ),
+            "fourth",
+        ),
+    )
+
+
+def collapsed(data=None):
+    return StructureForm(
+        data,
+        layout=(
+            PanelFieldset(
+                "Account",
+                "first",
+                collapsible=True,
+                open=True,
+                description="Only the holder can change these.",
+            ),
+            PanelFieldset("Contact", "second", collapsible=True),
+            PanelFieldset("", "third", description="Kept private."),
+        ),
+    )
+
+
+def texted(data=None):
+    return StructureForm(
+        data,
+        layout=(
+            FormText("Read this first.", size="large"),
+            "first",
+            FormText("Between the fields."),
+            "second",
+            FormText("The small print.", size="small", variant="muted"),
+        ),
+    )
+
+
+def buttoned(data=None):
+    return StructureForm(
+        data,
+        layout=(
+            "first",
+            Hidden("step", "two"),
+            FormActions(
+                Submit("save", "Save"),
+                Reset("clear", "Clear"),
+                Button("help", "Help"),
+                StrictButton("More", css_id="more"),
+            ),
+            ButtonHolder(Submit("again", "Again")),
+        ),
+    )
+
+
+def everything(data=None):
+    return StructureForm(
+        data,
+        layout=(
+            Fieldset(
+                "Account",
+                Div(Row(Column("first"), Column("second")), css_id="box"),
+                HTML("<p>Written for {{ who }}</p>"),
+            ),
+            MultiField("Contact", "third", css_id="contact"),
+            Hidden("step", "two"),
+            FormActions(
+                Submit("save", "Save"),
+                Reset("clear", "Clear"),
+                Button("help", "Help"),
+                StrictButton("More", css_id="more"),
+            ),
+            ButtonHolder(Submit("again", "Again")),
+        ),
+    )
+
+
+def tabbed(data=None):
+    return StructureForm(
+        data,
+        layout=(
+            TabHolder(
+                Tab("One", "first", css_class="mine"),
+                Tab("Two", Row("second"), Fieldset("Group", "third")),
+                Tab("Three", TabHolder(Tab("Inner", "fourth"))),
+                css_class="mine",
+            ),
+        ),
+    )
+
+
+def accordioned(data=None):
+    return StructureForm(
+        data,
+        layout=(
+            Accordion(
+                AccordionGroup("One", "first", css_class="mine"),
+                AccordionGroup("Two", Row("second"), Fieldset("Group", "third")),
+                AccordionGroup("Three", "fourth", active=True),
+                css_class="mine",
+            ),
+        ),
+    )
+
+
+def modalled(data=None):
+    return StructureForm(
+        data,
+        layout=(
+            Modal(
+                "first",
+                Row("second"),
+                css_id="box",
+                css_class="mine",
+                title="Details",
+                title_class="mine",
+            ),
+            "third",
+        ),
+    )
+
+
+def alerted(data=None):
+    return StructureForm(
+        data,
+        layout=(
+            "first",
+            Alert("Mind <b>this</b>", css_id="note", css_class="alert-warning mine"),
+            Alert("Stay", dismiss=False, block=True),
+            "second",
+        ),
+    )
+
+
+def attached(data=None):
+    return DecoratedFieldsForm(
+        data,
+        layout=(
+            PrependedText("amount", "$"),
+            AppendedText("country", "#"),
+            PrependedAppendedText("other", "$", ".00"),
+        ),
+    )
+
+
+def with_buttons(data=None):
+    return DecoratedFieldsForm(
+        data,
+        layout=(
+            FieldWithButtons("amount", StrictButton("Go")),
+            FieldWithButtons(
+                "country",
+                Submit("search", "Search"),
+                Button("clear", "Clear"),
+                css_id="joined-country",
+            ),
+            FieldWithButtons("other"),
+        ),
+    )
+
+
+def uneditable(data=None):
+    return UneditableFieldsForm(
+        data,
+        layout=(
+            UneditableField("account"),
+            UneditableField("country"),
+            UneditableField("agree"),
+            UneditableField("pick"),
+            UneditableField("boxes"),
+            UneditableField("notes"),
+            UneditableField("empty", css_class="mine"),
+        ),
+    )
+
+
+def inlined_fields(data=None):
+    return InlineFieldsForm(
+        data,
+        layout=(
+            InlineField("name"),
+            InlineField("own"),
+            InlineField("named"),
+            InlineField("marked"),
+            InlineField("note"),
+            InlineField("country"),
+            InlineField("agree"),
+            InlineField("pick"),
+            InlineField("plain", css_class="mine"),
+        ),
+    )
+
+
+def inlined_radios(data=None):
+    return InlineRadiosForm(
+        data,
+        layout=(
+            InlineRadios("choice"),
+            InlineRadios("grouped"),
+            InlineRadios("locked"),
+        ),
+    )
+
+
+def inlined_checkboxes(data=None):
+    return InlineCheckboxesForm(
+        data,
+        layout=(
+            InlineCheckboxes("choice"),
+            InlineCheckboxes("grouped"),
+            InlineCheckboxes("locked"),
+        ),
+    )
+
+
+def multi_widget(data=None):
+    return MultiWidgetsForm(
+        data,
+        layout=(
+            MultiWidgetField(
+                "moment", attrs=({"class": "mine"}, {"placeholder": "12:30"})
+            ),
+            MultiWidgetField("phone", attrs={"data-part": "phone"}),
+            "ends",
+            "name",
+        ),
+    )
+
+
+def helper_buttons():
+    return ButtonedForm(
+        buttons=(
+            Submit("save", "Save"),
+            Reset("clear", "Clear"),
+            Button("help", "Help"),
+        )
+    )
+
+
+def failing_lines():
+    return RuledLineFormSet(
+        ruled_data(
+            {"name": "a", "quantity": "6"},
+            {"name": "", "quantity": "6"},
+            {"name": "whole", "ref": "bad"},
+        )
+    )
+
+
+NOTHING = frozenset()
+
+
+TOGGLE_AND_SWITCH = FormChoices(
+    fields={"notify": Choice(drawing="toggle"), "publish": Choice(drawing="switch")}
+)
+
+
+TOGGLE_AND_SWITCH_IN_ERROR = FormChoices(
+    fields={"agree": Choice(drawing="toggle"), "notify": Choice(drawing="switch")}
+)
+
+
+TOGGLE_AND_SWITCH_SIZED = FormChoices(
+    size="sm",
+    color="primary",
+    fields={
+        "notify": Choice(drawing="toggle"),
+        "publish": Choice(drawing="switch", size="lg", color="accent"),
+    },
+)
+
+
+TOGGLE_AND_SWITCH_SIZED_IN_ERROR = FormChoices(
+    size="sm",
+    color="primary",
+    fields={
+        "agree": Choice(drawing="toggle"),
+        "notify": Choice(drawing="switch", size="xl", color="success"),
+    },
+)
+
+
+RATINGS = FormChoices(
+    fields={name: Choice(drawing="rating") for name in ("score", "again", "kind")}
+)
+
+
+RANGES = FormChoices(
+    fields={name: Choice(drawing="range") for name in ("volume", "ratio", "price")}
+)
+
+
+RATINGS_SIZED = FormChoices(
+    size="sm",
+    color="primary",
+    fields={
+        "score": Choice(drawing="rating"),
+        "again": Choice(drawing="rating", size="xl", color="success"),
+        "kind": Choice(drawing="rating", color="accent"),
+    },
+)
+
+
+RANGES_SIZED = FormChoices(
+    size="sm",
+    color="primary",
+    fields={
+        "volume": Choice(drawing="range"),
+        "ratio": Choice(drawing="range", size="xl", color="success"),
+        "price": Choice(drawing="range", color="accent"),
+    },
+)
+
+
+EVERY_CHOICE = FormChoices(size="sm", color="primary", variant="ghost")
+
+
+FLOATING_LABELS = FormChoices(label="floating")
+
+
+EVERY_BUTTON_CHOICE = FormChoices(
+    size="lg", color="accent", button_color="neutral", button_variant="outline"
+)
+
+
+CHOSEN = [
+    (kind, name)
+    for kind in ("size", "color", "variant")
+    for name in Modifiers.names(kind, None)
+]
+
+
+CHOSEN_IN_ERROR = [(kind, name) for kind, name in CHOSEN if kind == "color"]
+
+
+ONE_MEMBER_FAILS = {"country_code": "+49", "number": ""}
+
+
+ERRORS_ONLY = "{{ form|as_crispy_errors }}"
+
+
+CHOICE_WIDGETS_SIZED = FormChoices(size="sm", color="success")
+
+
+STATES = [
+    pytest.param(
+        "{% crispy form %}", CountriesForm, FLAG, id="django-countries' fields"
+    ),
+    pytest.param("{% crispy form %}", RangeInputsForm, NOTHING, id="range inputs"),
+    pytest.param(
+        "{% crispy form %}",
+        partial(RangeInputsForm, {}),
+        NOTHING,
+        id="range inputs in error",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        partial(RangeInputsForm, show_labels=False),
+        NOTHING,
+        id="range inputs with labels off",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        partial(RangeInputsForm, choices=FormChoices(size="sm", color="primary")),
+        NOTHING,
+        id="range inputs, small and coloured",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        partial(UnlabelledSelectsForm, layout=["plain", "single", "counted"]),
+        NOTHING,
+        id="selects with labels off",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        partial(ToolbarForm, layout=[ToolbarDropdown("status", "category")]),
+        TOOLBAR_DROPDOWN,
+        id="a toolbar dropdown",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: ToolbarForm(
+            {"status": "draft", "depth": "500"},
+            layout=[ToolbarDropdown("status"), ToolbarDropdown("depth", align="end")],
+        ),
+        TOOLBAR_DROPDOWN,
+        id="toolbar dropdowns, one set and one in error",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: ToolbarInlineForm(
+            {"name": "probe", "depth": "500"},
+            layout=[ToolbarInline("status", "name", "depth", "verified")],
+        ),
+        TOOLBAR_INLINE,
+        id="fields in the toolbar row, one in error",
+    ),
+    pytest.param("{{ form|crispy }}", TextInputsForm, NOTHING, id="unbound"),
+    pytest.param(
+        "{{ form|crispy }}", lambda: TextInputsForm({}), NOTHING, id="invalid"
+    ),
+    pytest.param("{{ form|crispy }}", lambda: HelpedForm({}), NOTHING, id="help text"),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: FormWideErrorsForm({}),
+        NOTHING,
+        id="form-wide errors",
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: FieldAndFormWideErrorsForm({}),
+        NOTHING,
+        id="field and form-wide errors",
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: DeveloperAttrsForm({}),
+        {DEVELOPER_CLASS},
+        id="developer class",
+    ),
+    pytest.param("{{ form|crispy }}", SelectsForm, NOTHING, id="selects"),
+    pytest.param(
+        "{{ form|crispy }}", lambda: SelectsForm({}), NOTHING, id="invalid selects"
+    ),
+    pytest.param("{{ form|crispy }}", DateSelectsForm, NOTHING, id="dates"),
+    pytest.param(
+        "{{ form|crispy }}", lambda: DateSelectsForm({}), NOTHING, id="invalid dates"
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: helped(DateSelectsForm({}), form_show_labels=False),
+        NOTHING,
+        id="dates without labels",
+    ),
+    pytest.param("{{ form|crispy }}", CheckboxForm, MINE, id="checkboxes"),
+    pytest.param(
+        "{{ form|crispy }}", lambda: CheckboxForm({}), MINE, id="invalid checkboxes"
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: helped(CheckboxForm({}), form_show_labels=False),
+        MINE,
+        id="checkboxes without labels",
+    ),
+    pytest.param("{{ form|crispy }}", RadioGroupsForm, NOTHING, id="radio groups"),
+    pytest.param(
+        "{{ form|crispy }}", lambda: RadioGroupsForm({}), NOTHING, id="invalid radios"
+    ),
+    pytest.param(
+        "{{ form|crispy }}", CheckboxGroupsForm, NOTHING, id="checkbox groups"
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: CheckboxGroupsForm({}),
+        NOTHING,
+        id="invalid checkbox groups",
+    ),
+    pytest.param("{{ form|crispy }}", FilesForm, NOTHING, id="files"),
+    pytest.param(
+        "{{ form|crispy }}", lambda: FilesForm({}), NOTHING, id="invalid files"
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: UncoveredWidgetsForm({}),
+        NOTHING,
+        id="uncovered widgets",
+    ),
+    pytest.param(
+        ERRORS_ONLY, lambda: FormWideErrorsForm({}), NOTHING, id="errors on their own"
+    ),
+    pytest.param(
+        "{{ form.text|as_crispy_field }}",
+        lambda: TextInputsForm({}),
+        NOTHING,
+        id="one field",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: helped(FieldAndFormWideErrorsForm({})),
+        NOTHING,
+        id="tag",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: supplying_classes(DeveloperAttrsForm({})),
+        {DEVELOPER_CLASS} | HELPER_CLASSES,
+        id="tag with the helper's classes",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: helped(FormWideErrorsForm({}), form_error_title="Mind this"),
+        NOTHING,
+        id="tag with a title",
+    ),
+    pytest.param(
+        "{% crispy form %}", structured, NOTHING, id="structural layout objects"
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: structured({}),
+        NOTHING,
+        id="structural layout objects, invalid",
+    ),
+    pytest.param("{% crispy form %}", everything, NOTHING, id="all thirteen objects"),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: everything({}),
+        NOTHING,
+        id="all thirteen objects, invalid",
+    ),
+    pytest.param("{% crispy form %}", collapsed, NOTHING, id="collapsible fieldsets"),
+    pytest.param("{% crispy form %}", texted, NOTHING, id="form text at each size"),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: collapsed({}),
+        NOTHING,
+        id="collapsible fieldsets, invalid",
+    ),
+    pytest.param("{% crispy form %}", tabbed, MINE, id="tabs"),
+    pytest.param("{% crispy form %}", lambda: tabbed({}), MINE, id="tabs, invalid"),
+    pytest.param("{% crispy form %}", accordioned, MINE, id="accordion"),
+    pytest.param(
+        "{% crispy form %}", lambda: accordioned({}), MINE, id="accordion, invalid"
+    ),
+    pytest.param("{% crispy form %}", modalled, MINE, id="modal"),
+    pytest.param("{% crispy form %}", lambda: modalled({}), MINE, id="modal, invalid"),
+    pytest.param("{% crispy form %}", alerted, MINE, id="alert"),
+    pytest.param("{% crispy form %}", lambda: alerted({}), MINE, id="alert, invalid"),
+    pytest.param("{% crispy form %}", attached, NOTHING, id="attached text"),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: attached({}),
+        NOTHING,
+        id="attached text, invalid",
+    ),
+    pytest.param("{% crispy form %}", with_buttons, NOTHING, id="field with buttons"),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: with_buttons({}),
+        NOTHING,
+        id="field with buttons, invalid",
+    ),
+    pytest.param("{% crispy form %}", uneditable, MINE, id="uneditable fields"),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: uneditable({}),
+        MINE,
+        id="uneditable fields, invalid",
+    ),
+    pytest.param("{% crispy form %}", inlined_fields, MINE, id="inline fields"),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: inlined_fields({}),
+        MINE,
+        id="inline fields, invalid",
+    ),
+    pytest.param("{% crispy form %}", multi_widget, MINE, id="multi-widget fields"),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: multi_widget({}),
+        MINE,
+        id="multi-widget fields, invalid",
+    ),
+    pytest.param(
+        "{{ form|crispy }}", MultiWidgetsForm, NOTHING, id="split date and time"
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: MultiWidgetsForm({}),
+        NOTHING,
+        id="split date and time, invalid",
+    ),
+    pytest.param("{% crispy form %}", buttoned, NOTHING, id="buttons in a layout"),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: buttoned({}),
+        NOTHING,
+        id="buttons in a layout, invalid",
+    ),
+    pytest.param("{% crispy form %}", inlined_radios, NOTHING, id="inline radios"),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: inlined_radios({}),
+        NOTHING,
+        id="inline radios, invalid",
+    ),
+    pytest.param(
+        "{% crispy form %}", inlined_checkboxes, NOTHING, id="inline checkboxes"
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: inlined_checkboxes({}),
+        NOTHING,
+        id="inline checkboxes, invalid",
+    ),
+    pytest.param(
+        "{% crispy form %}", helper_buttons, NOTHING, id="buttons added to the helper"
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: helped(TextInputsForm({}), form_show_labels=False),
+        NOTHING,
+        id="tag without labels",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: helped(FieldAndFormWideErrorsForm({}), form_show_errors=False),
+        NOTHING,
+        id="tag without errors",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        ImagesForm,
+        NOTHING,
+        id="image inputs",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: ImagesForm({}, {"picked": SimpleUploadedFile("notes.txt", b"text")}),
+        NOTHING,
+        id="image inputs, invalid",
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: stating(EveryInputForm(), EVERY_CHOICE),
+        NOTHING,
+        id="every choice stated, through the filter",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: stating(EveryInputForm({}), EVERY_CHOICE),
+        NOTHING,
+        id="every choice stated, invalid, through the tag",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: stating(
+            ButtonedForm(
+                buttons=(
+                    Submit("save", "Save"),
+                    Reset("clear", "Clear"),
+                    Button("help", "Help"),
+                    StrictButton("More"),
+                )
+            ),
+            EVERY_BUTTON_CHOICE,
+        ),
+        NOTHING,
+        id="buttons with every choice stated",
+    ),
+    pytest.param("{% crispy form %}", LineFormSet, NOTHING, id="stacked formset"),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: helped(LineFormSet(), template="daisyui/table_inline_formset.html"),
+        NOTHING,
+        id="table formset",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        failing_lines,
+        NOTHING,
+        id="stacked formset with all three kinds of error",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: helped(failing_lines(), template="daisyui/table_inline_formset.html"),
+        NOTHING,
+        id="table formset with all three kinds of error",
+    ),
+    pytest.param(
+        "{{ form|as_crispy_errors }}",
+        failing_lines,
+        NOTHING,
+        id="formset-wide errors on their own",
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: DrawnBooleansForm(choices=TOGGLE_AND_SWITCH),
+        NOTHING,
+        id="a toggle and a switch, through the filter",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: DrawnBooleansForm({}, choices=TOGGLE_AND_SWITCH),
+        NOTHING,
+        id="a toggle and a switch, bound, through the tag",
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: RequiredDrawnBooleanForm({}, choices=TOGGLE_AND_SWITCH_IN_ERROR),
+        NOTHING,
+        id="a toggle and a switch in error, through the filter",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: RequiredDrawnBooleanForm({}, choices=TOGGLE_AND_SWITCH_IN_ERROR),
+        NOTHING,
+        id="a toggle and a switch in error, through the tag",
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: DrawnBooleansForm(choices=TOGGLE_AND_SWITCH_SIZED),
+        NOTHING,
+        id="a toggle and a switch with a size and a colour, through the filter",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: RequiredDrawnBooleanForm({}, choices=TOGGLE_AND_SWITCH_SIZED_IN_ERROR),
+        NOTHING,
+        id="a toggle and a switch with a size and a colour in error, through the tag",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        ChoiceWidgetsForm,
+        NOTHING,
+        id="choice widgets, through the tag",
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        partial(ChoiceWidgetsForm, {"pill": "2"}, choices=CHOICE_WIDGETS_SIZED),
+        NOTHING,
+        id="choice widgets with a size and a colour, one in error, through the filter",
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: RatingsForm(choices=RATINGS),
+        NOTHING,
+        id="ratings, through the filter",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: RatingsForm({"again": "2"}, choices=RATINGS),
+        NOTHING,
+        id="ratings in error, through the tag",
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: RangesForm(choices=RANGES),
+        NOTHING,
+        id="ranges, through the filter",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: RangesForm({"volume": "500", "ratio": "2"}, choices=RANGES),
+        NOTHING,
+        id="ranges in error, through the tag",
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: RatingsForm(choices=RATINGS_SIZED),
+        NOTHING,
+        id="ratings with a size and a colour, through the filter",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: RatingsForm({"again": "9", "score": "3"}, choices=RATINGS_SIZED),
+        NOTHING,
+        id="ratings with a size and a colour, in error, through the tag",
+    ),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: RangesForm(choices=RANGES_SIZED),
+        NOTHING,
+        id="ranges with a size and a colour, through the filter",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: RangesForm({"volume": "500", "ratio": "2"}, choices=RANGES_SIZED),
+        NOTHING,
+        id="ranges with a size and a colour, in error, through the tag",
+    ),
+    pytest.param(
+        "{{ form|crispy }}", MediaForm, NOTHING, id="media, through the filter"
+    ),
+    pytest.param("{% crispy form %}", MediaForm, NOTHING, id="media, through the tag"),
+    pytest.param(
+        "{{ form|crispy }}",
+        lambda: FloatingForm(choices=FLOATING_LABELS),
+        NOTHING,
+        id="floating labels, through the filter",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: FloatingForm({}, choices=FLOATING_LABELS),
+        NOTHING,
+        id="floating labels, invalid, through the tag",
+    ),
+    pytest.param("{% crispy form %}", JoinedForm, NOTHING, id="joined group"),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: JoinedForm({"country_code": "+99"}),
+        NOTHING,
+        id="joined group, invalid",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: JoinedForm(show_labels=False),
+        NOTHING,
+        id="joined group without labels",
+    ),
+    pytest.param(
+        "{% crispy form %}",
+        lambda: JoinedEdgesForm(
+            {"country_code": "+99"},
+            layout=[Join("country_code", "locked", "fixed", "token", css_class="mine")],
+        ),
+        MINE,
+        id="joined group with a disabled, a read-only and a hidden member, invalid",
+    ),
+    *[
+        pytest.param(
+            "{% crispy form %}",
+            partial(
+                JoinedForm,
+                layout=[Join("number", HTML("±"), "extension")],
+                choices=FormChoices(**{kind: name}),
+            ),
+            NOTHING,
+            id=f"joined group with text at {kind} {name}",
+        )
+        for kind, name in CHOSEN
+    ],
+    *[
+        pytest.param(
+            "{{ form|crispy }}",
+            partial(
+                FloatingForm, choices=FormChoices(label="floating", **{kind: name})
+            ),
+            NOTHING,
+            id=f"floating labels at {kind} {name}",
+        )
+        for kind, name in CHOSEN
+    ],
+    *[
+        pytest.param(
+            "{% crispy form %}",
+            partial(
+                FloatingForm, {}, choices=FormChoices(label="floating", **{kind: name})
+            ),
+            NOTHING,
+            id=f"floating labels at {kind} {name}, invalid",
+        )
+        for kind, name in CHOSEN_IN_ERROR
+    ],
+    *[
+        pytest.param(
+            "{% crispy form %}",
+            partial(JoinedForm, choices=FormChoices(**{kind: name})),
+            NOTHING,
+            id=f"joined group at {kind} {name}",
+        )
+        for kind, name in CHOSEN
+    ],
+    *[
+        pytest.param(
+            "{% crispy form %}",
+            partial(JoinedForm, ONE_MEMBER_FAILS, choices=FormChoices(**{kind: name})),
+            NOTHING,
+            id=f"joined group at {kind} {name}, one member invalid",
+        )
+        for kind, name in CHOSEN_IN_ERROR
+    ],
+]
+
+
+def classes_in(soup):
+    return {name for tag in soup.find_all(class_=True) for name in tag["class"]}

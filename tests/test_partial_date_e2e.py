@@ -636,3 +636,20 @@ class TestPartialDateScriptLimits:
         answer = submit(page)
 
         assert answer["errors"] == {field: ["min_value"]}
+
+
+class TestDatesInAModal:
+    @pytest.mark.parametrize("field", ["dialog_typed", "dialog_listed"])
+    def test_the_days_follow_the_month_once_the_dialog_is_open(self, dates_page, field):
+        page = dates_page()
+        page.evaluate("document.getElementById('date-dialog').showModal()")
+
+        enter_year(page, field, "2020")
+        part(page, field, "month").select_option("02")
+
+        assert offered(page, field, "day")[-1] == "29"
+
+        enter_year(page, field, "2021")
+        part(page, field, "month").select_option("02")
+
+        assert offered(page, field, "day")[-1] == "28"

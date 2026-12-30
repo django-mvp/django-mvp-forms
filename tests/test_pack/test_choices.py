@@ -21,6 +21,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.template import Context, Template
 
 from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice, UnknownField
+from tests.daisyui import COLORS, SIZES
 from tests.forms import (
     ButtonedForm,
     DeveloperAttrsForm,
@@ -765,21 +766,10 @@ class TestButtonChoices:
         assert "btn-lg" in button_of(soup)
 
 
-SIZES = {"xs", "sm", "md", "lg", "xl"}
-COLORS = {
-    "neutral",
-    "primary",
-    "secondary",
-    "accent",
-    "info",
-    "success",
-    "warning",
-    "error",
-}
-INPUT_NAMES = {"size": SIZES, "color": COLORS, "variant": {"ghost"}}
+INPUT_NAMES = {"size": set(SIZES), "color": set(COLORS), "variant": {"ghost"}}
 BUTTON_NAMES = {
-    "size": SIZES,
-    "color": COLORS,
+    "size": set(SIZES),
+    "color": set(COLORS),
     "variant": {"outline", "dash", "soft", "ghost", "link"},
 }
 MISTAKES = [

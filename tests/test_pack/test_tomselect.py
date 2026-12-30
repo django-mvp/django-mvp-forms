@@ -9,7 +9,7 @@ from django.template import Context, Template
 from django.templatetags.static import static
 from django_tomselect.middleware import TomSelectMiddleware
 
-from mvp_forms.modifiers import FormChoices, Modifiers
+from mvp_forms.modifiers import Choice, FormChoices, Modifiers
 from tests.forms import TomSelectForm
 
 SOURCES = ["{{ form|crispy }}", "{% crispy form %}"]
@@ -196,3 +196,41 @@ class TestTheRequest:
         soup = draw_with_request("{{ form|crispy }}", TomSelectForm())
 
         assert soup.find(id=f"id_{name}").has_attr("data-autocomplete-url")
+
+
+@pytest.mark.parametrize("source", SOURCES)
+class TestWhatIsStatedForOneSelect:
+    @pytest.mark.parametrize(
+        ("choice", "added"),
+        [
+            (Choice(size="lg"), "select-lg"),
+            (Choice(color="primary"), "select-primary"),
+            (Choice(variant="ghost"), "select-ghost"),
+        ],
+        ids=["size", "colour", "variant"],
+    )
+    def test_it_reaches_that_select_and_no_other(
+        self, draw_with_request, source, choice, added
+    ):
+        form = TomSelectForm()
+        form.helper.daisyui = FormChoices(fields={"group": choice})
+
+        soup = draw_with_request(source, form)
+
+        assert added in classes(soup, "group")
+        for name in ("groups", "country", "countries"):
+            assert added not in classes(soup, name)
+
+    def test_a_size_stated_for_the_field_wins_over_the_forms(
+        self, draw_with_request, source
+    ):
+        form = TomSelectForm()
+        form.helper.daisyui = FormChoices(
+            size="lg", fields={"group": Choice(size="xs")}
+        )
+
+        soup = draw_with_request(source, form)
+
+        assert "select-xs" in classes(soup, "group")
+        assert "select-lg" not in classes(soup, "group")
+        assert "select-lg" in classes(soup, "groups")
