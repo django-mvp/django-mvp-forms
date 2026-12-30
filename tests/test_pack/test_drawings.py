@@ -5,11 +5,13 @@ from crispy_forms.layout import Submit
 from django.http import QueryDict
 
 from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice
+from tests.daisyui import COLORS, SIZES
 from tests.forms import (
     DrawnBooleanLineFormSet,
     DrawnBooleansForm,
     KeptBooleansForm,
     RequiredDrawnBooleanForm,
+    RoledSwitchForm,
     formset_helper,
 )
 
@@ -19,17 +21,6 @@ NAMES = ("remember", "notify", "publish")
 DRAWINGS = ["checkbox", "toggle", "switch"]
 TABLE = "daisyui/table_inline_formset.html"
 TOGGLES = ["toggle", "switch"]
-SIZES = ("xs", "sm", "md", "lg", "xl")
-COLORS = (
-    "neutral",
-    "primary",
-    "secondary",
-    "accent",
-    "info",
-    "success",
-    "warning",
-    "error",
-)
 ERROR_MODIFIERS = {
     "checkbox": "checkbox-error",
     "toggle": "toggle-error",
@@ -112,6 +103,16 @@ class TestDrawings:
         assert "toggle" in tag["class"]
         assert "checkbox" not in tag["class"]
         assert tag["role"] == "switch"
+
+    @pytest.mark.parametrize("source", SOURCES)
+    def test_a_switch_replaces_a_role_written_on_the_widget(self, draw, source):
+        form = RoledSwitchForm(choices=stating(publish="switch"))
+
+        soup = draw(source, form=form)
+
+        tags = soup.find_all(id="id_publish")
+        assert [tag["role"] for tag in tags] == ["switch"]
+        assert 'role="checkbox"' not in str(soup)
 
     @pytest.mark.parametrize("source", SOURCES)
     @pytest.mark.parametrize(

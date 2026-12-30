@@ -1,0 +1,20 @@
+{% load static crispy_forms_tags %}<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>django-tomselect</title>
+    <link rel="stylesheet" href="{% static 'css/django-mvp.css' %}">
+    <link rel="stylesheet" href="{% static 'django_tomselect/vendor/tom-select/css/tom-select.default.css' %}">
+    <link rel="stylesheet" href="{% static 'django_tomselect/css/django-tomselect.css' %}">
+    <script src="{% static 'django_tomselect/js/django-tomselect.min.js' %}"></script>
+    <script src="{{ htmx_url }}"></script>
+  </head>
+  <body>
+    <form id="page" method="post" action="" class="w-96 p-4">
+      {% crispy form %}
+    </form>
+    <button type="button" id="swap" hx-get="{% url 'django-tomselect-fragment' %}" hx-vals='js:{prefix: "p" + (window.swaps = (window.swaps || 0) + 1)}' hx-target="#swapped" hx-swap="beforeend">Add</button>
+    <div id="swapped"></div>
+    {{ form.media.js }}
+  </body>
+</html>

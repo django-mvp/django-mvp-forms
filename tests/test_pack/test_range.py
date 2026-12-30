@@ -1,10 +1,18 @@
 """A number field drawn as a range, through crispy-forms."""
 
 import pytest
-from crispy_forms.bootstrap import PrependedText
+from crispy_forms.bootstrap import (
+    Accordion,
+    AccordionGroup,
+    PrependedText,
+    Tab,
+    TabHolder,
+)
+from crispy_forms.layout import Column, Fieldset, Row
 from django.http import QueryDict
 
 from mvp_forms.modifiers import Choice, FormChoices, InvalidChoice
+from tests.daisyui import COLORS, SIZES
 from tests.forms import (
     DevelopersRangeForm,
     KeptRangesForm,
@@ -19,17 +27,6 @@ from tests.forms import (
 SOURCES = ["{{ form|crispy }}", "{% crispy form %}"]
 TAG = "{% crispy form %}"
 TABLE = "daisyui/table_inline_formset.html"
-SIZES = ("xs", "sm", "md", "lg", "xl")
-COLORS = (
-    "neutral",
-    "primary",
-    "secondary",
-    "accent",
-    "info",
-    "success",
-    "warning",
-    "error",
-)
 
 
 def stating(*names):
@@ -293,6 +290,27 @@ class TestRangeAmongOtherFields:
         ]
         assert input_of(soup, "ratio")["type"] == "number"
         assert input_of(soup, "title")["type"] == "text"
+
+    @pytest.mark.parametrize(
+        "wrap",
+        [
+            lambda: Row(Column("volume")),
+            lambda: Fieldset("Level", "volume"),
+            lambda: TabHolder(Tab("Level", "volume")),
+            lambda: Accordion(AccordionGroup("Level", "volume")),
+        ],
+        ids=["row", "fieldset", "tab", "accordion group"],
+    )
+    def test_inside_another_layout_object_it_is_drawn_as_it_is_outside_one(
+        self, draw, wrap
+    ):
+        form = RangesForm(layout=[wrap()], choices=stating("volume"))
+
+        soup = draw(TAG, form=form)
+
+        ranges = soup.find_all("input", type="range")
+        assert [tag["id"] for tag in ranges] == ["id_volume"]
+        assert "range" in ranges[0]["class"]
 
     @pytest.mark.parametrize("template", [None, TABLE], ids=["stacked", "table"])
     def test_every_form_of_a_formset_draws_the_range_with_an_id_of_its_own(

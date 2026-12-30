@@ -4,16 +4,24 @@
 # dropped from the sidebar, and a live example whose address does not resolve
 # draws an empty frame. So the tests read the built pages and the answers.
 
+import re
 import subprocess
 import sys
+from io import StringIO
 from pathlib import Path
 
 import pytest
 from bs4 import BeautifulSoup
+from controlled_vocabularies.models import ConceptScheme, Record
 from django.conf import settings
+from django.contrib.messages import get_messages
+from django.contrib.sites.models import Site
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.shortcuts import resolve_url
 from django.test import Client
 
+from demo.examples.third_party.vocabularies import FILES
 from demo.examples.urls import urlpatterns as example_urlpatterns
 from demo.mounted import docs
 
@@ -88,6 +96,82 @@ class TestSignIn:
         assert "_auth_user_id" in client.session
 
 
+class TestSeedDemo:
+    ACCOUNTS = [
+        ("regular.user@example.com", False, False),
+        ("staff.user@example.com", True, False),
+        ("super.user@example.com", True, True),
+    ]
+
+    def test_it_refuses_to_run_with_debug_off(self, db, settings, django_user_model):
+        settings.DEBUG = False
+
+        with pytest.raises(CommandError):
+            call_command("seed_demo", stdout=StringIO())
+
+        assert not django_user_model.objects.exists()
+        assert not ConceptScheme.objects.exists()
+
+    def test_it_creates_the_three_accounts_with_the_known_password(
+        self, db, settings, django_user_model
+    ) -> None:
+        settings.DEBUG = True
+
+        call_command("seed_demo", stdout=StringIO())
+
+        for email, is_staff, is_superuser in self.ACCOUNTS:
+            user = django_user_model.objects.get(username=email)
+            assert user.check_password("password")
+            assert (user.is_staff, user.is_superuser) == (is_staff, is_superuser)
+
+    def test_it_loads_the_example_vocabularies(self, db, settings) -> None:
+        settings.DEBUG = True
+
+        call_command("seed_demo", stdout=StringIO())
+
+        assert ConceptScheme.objects.count() == len(FILES)
+
+    def test_running_it_again_changes_nothing(
+        self, db, settings, django_user_model
+    ) -> None:
+        settings.DEBUG = True
+        call_command("seed_demo", stdout=StringIO())
+        before = (
+            django_user_model.objects.count(),
+            ConceptScheme.objects.count(),
+            Record.objects.count(),
+        )
+
+        call_command("seed_demo", stdout=StringIO())
+
+        assert (
+            django_user_model.objects.count(),
+            ConceptScheme.objects.count(),
+            Record.objects.count(),
+        ) == before
+
+
+class TestAcceptedPost:
+    def test_a_valid_post_says_it_was_accepted_and_returns_to_the_same_address(
+        self, client, db
+    ) -> None:
+        address = "/examples/checkbox-toggle-switch/"
+
+        response = client.post(address, {})
+
+        assert response.status_code == 302
+        assert response.url == address
+        shown = [message.level_tag for message in get_messages(response.wsgi_request)]
+        assert shown == ["success"]
+
+
+class TestSiteName:
+    def test_the_site_is_named_after_the_demo_once_migrations_have_run(
+        self, db
+    ) -> None:
+        assert Site.objects.get(pk=settings.SITE_ID).name == "MVP Forms"
+
+
 class TestPages:
     def test_they_build_with_no_warning(self, build) -> None:
         assert build.returncode == 0
@@ -119,3 +203,42 @@ class TestLiveExamples:
     @pytest.mark.parametrize("address", EXAMPLES)
     def test_each_answers_a_post_of_nothing(self, client, db, address) -> None:
         assert client.post(address, {}).status_code in {200, 302}
+
+
+@pytest.mark.e2e
+class TestLiveExamplesInABrowser:
+    PAGE = "/third-party-support/django-countries/"
+    COUNTRIES = ["/examples/countries/", "/examples/countries/first/"]
+    COUNTRIES.append("/examples/countries/fetched/")
+
+    def test_the_countries_examples_start_clean_fit_their_height_and_follow_the_theme(
+        self, build, page, live_server
+    ) -> None:
+        errors = []
+        page.route(re.compile(r"^https://"), lambda route: route.abort())
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(f"{live_server.url}{self.PAGE}", wait_until="domcontentloaded")
+        frames = page.locator("iframe.mvp-sphinx-example-frame")
+        assert frames.count() == len(self.COUNTRIES)
+
+        inside = []
+        for index in range(frames.count()):
+            frames.nth(index).scroll_into_view_if_needed()
+            frame = frames.nth(index).element_handle().content_frame()
+            frame.wait_for_load_state("load")
+            frame.wait_for_function(
+                "[...document.querySelectorAll('select[data-tom-select]')]"
+                ".every((select) => select.tomselect)"
+            )
+            inside.append(frame)
+        page.evaluate("localStorage.setItem('theme', 'dim')")
+
+        for frame in inside:
+            frame.wait_for_function(
+                "window.frameElement.getBoundingClientRect().height"
+                " === document.documentElement.scrollHeight"
+            )
+            frame.wait_for_function(
+                "document.documentElement.getAttribute('data-theme') === 'dim'"
+            )
+        assert errors == []

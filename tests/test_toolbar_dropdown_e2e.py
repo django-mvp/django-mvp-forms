@@ -597,3 +597,54 @@ class TestMarks:
         page = toolbar(bound="1", kind="well")
         chosen = box(page, "#kind-dropdown-button")["width"]
         assert empty == chosen
+
+
+class TestStrictScriptPolicy:
+    @pytest.fixture
+    def strict(self, page):
+        """Serve the toolbar page with a policy that forbids inline handlers."""
+
+        def forbid(route):
+            response = route.fetch()
+            headers = {
+                **response.headers,
+                "content-security-policy": "script-src-attr 'none'",
+            }
+            route.fulfill(response=response, headers=headers)
+
+        page.route(re.compile(r"/toolbar-page/"), forbid)
+
+    def test_the_panel_opens_and_closes_and_apply_sends_once(
+        self, strict, toolbar, sent, submits
+    ):
+        page = toolbar()
+        open_panel(page, "kind").locator("select").select_option("well")
+        page.keyboard.press("Escape")
+        expect(panel(page, "kind")).to_be_hidden()
+
+        open_panel(page, "kind")
+        with page.expect_navigation():
+            press(page, "kind", "Apply")
+
+        quiet(page)
+        assert len(sent) == 1
+        assert len(submits) == 1
+        assert sent[0]["kind"] == ["well"]
+
+
+class TestBackButton:
+    def test_a_filter_applied_is_still_set_after_going_back_to_the_page(
+        self, toolbar, live_server
+    ):
+        page = toolbar()
+        open_panel(page, "kind").locator("select").select_option("well")
+        with page.expect_navigation():
+            press(page, "kind", "Apply")
+        page.goto(f"{live_server.url}{reverse('toolbar-component-page')}")
+
+        page.go_back()
+
+        expect(page.locator("#kind-dropdown-button")).to_have_class(
+            re.compile(r"\btoolbar-dropdown-chosen\b")
+        )
+        expect(panel(page, "kind").locator("select")).to_have_value("well")

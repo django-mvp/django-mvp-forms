@@ -3010,7 +3010,7 @@ Where daisyUI's own drawing, or a colour you chose for a control, falls short un
 | placeholder, `base-content` at 50% on `base-100` | input, textarea | light, cupcake, bumblebee, emerald, corporate, synthwave, retro, cyberpunk, valentine, halloween, garden, forest, aqua, lofi, pastel, fantasy, wireframe, black, luxury, cmyk, autumn, business, acid, lemonade, night, coffee, winter, dim, nord, sunset, caramellatte, abyss, silk |
 <!-- known-exceptions:end -->
 
-To see where the pack stands, run `uv run python -m tests.legibility`: it prints this table as the check would write it, then the ratio of each disabled control's dimmed parts under every theme. When the check fails, repair the markup with a stock daisyUI class that passes under every theme, or, where no such class exists, paste the report's table between the two markers above.
+To see where the pack stands, run `uv run python -m tools.legibility`: it prints this table as the check would write it, then the ratio of each disabled control's dimmed parts under every theme. When the check fails, repair the markup with a stock daisyUI class that passes under every theme, or, where no such class exists, paste the report's table between the two markers above.
 
 
 ## Contributing
@@ -3030,7 +3030,7 @@ The test that builds `mvp_forms/tailwind/index.css` with Tailwind installs Tailw
 
 ### The daisyUI class lists
 
-The suite checks every class the pack writes against the class lists in `tests/data/daisyui-classes-<version>.txt`, one for each daisyUI minor version it tests, and runs each comparison once for every list. To add or refresh one, run `uv run python -m tests.daisyui_classes 5.8`. It finds the newest patch release of that minor version, reads the stylesheet daisyUI publishes for it and writes the list, and it uses the network. When the newest list changes, also replace `tests/data/daisyui-themes.css` with the `themes.css` of the same patch release, which the legibility check reads.
+The suite checks every class the pack writes against the class lists in `tests/data/daisyui-classes-<version>.txt`, one for each daisyUI minor version it tests, and runs each comparison once for every list. To add or refresh one, run `uv run python -m tools.daisyui_classes 5.8`. It finds the newest patch release of that minor version, reads the stylesheet daisyUI publishes for it and writes the list, and it uses the network. When the newest list changes, also replace `tests/data/daisyui-themes.css` with the `themes.css` of the same patch release, which the legibility check reads.
 
 ### The demo project
 

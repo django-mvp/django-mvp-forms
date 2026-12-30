@@ -1,6 +1,6 @@
 """Text the pack draws with daisyUI's `label` class wraps on a narrow page."""
 
-from tests.legibility.catalogue import Catalogue
+from tools.legibility.catalogue import Catalogue
 
 WRAPS = "text-wrap"
 ATTACHED_TO = {"input", "select"}

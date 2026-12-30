@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-DIRECTORY = Path(__file__).parent.parent / "data"
+DIRECTORY = Path(__file__).parents[2] / "tests" / "data"
 
 
 def numbers(version):

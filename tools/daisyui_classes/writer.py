@@ -4,7 +4,7 @@ import json
 import re
 from urllib.request import urlopen
 
-from tests.daisyui_classes.reader import DIRECTORY, numbers
+from tools.daisyui_classes.reader import DIRECTORY, numbers
 
 TIMEOUT = 30
 MINOR = re.compile(r"[0-9]+\.[0-9]+")
@@ -61,7 +61,7 @@ def write_class_list(version, read=fetch, directory=DIRECTORY):
     header = (
         f"# Every class selector in daisyUI {release}'s CDN stylesheet, one per line.\n"
         f"# Source: {address}\n"
-        f"# Written by: uv run python -m tests.daisyui_classes {version}\n"
+        f"# Written by: uv run python -m tools.daisyui_classes {version}\n"
     )
     path = directory / f"daisyui-classes-{version}.txt"
     path.write_bytes((header + "\n".join(names) + "\n").encode("utf-8"))

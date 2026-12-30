@@ -9,6 +9,7 @@ import pytest
 from bs4 import BeautifulSoup
 from django import forms
 from django.test import RequestFactory, override_settings
+from django.utils import translation
 from django_countries import Countries, countries
 from django_countries.fields import Country, CountryField
 from django_tomselect.app_settings import TomSelectConfig
@@ -21,6 +22,7 @@ from mvp_forms.countries import (
     CountryAutocomplete,
     CountrySelect,
     CountrySelectMultiple,
+    FlaggedOptions,
     country_config,
     grouped_at_break,
 )
@@ -592,3 +594,83 @@ class TestCountriesFirstInTheView:
 
         assert results[0]["value"] == "NZ"
         assert results[1]["optgroup"] == "Rest"
+
+
+class OnlyThree(Countries):
+    only = ["DE", "AT", "CH"]
+
+
+class TestInAnotherLanguage:
+    @pytest.mark.parametrize("widget", WIDGETS)
+    def test_the_options_are_named_in_the_active_language(self, widget):
+        with translation.override("de"):
+            select = draw(widget())
+
+        german = select.find("option", attrs={"value": "DE"})
+        assert german.get_text(strip=True) == "Deutschland"
+
+    def test_the_autocomplete_answers_with_the_names_in_the_active_language(self):
+        with translation.override("de"):
+            answer = ask(q="deutschland")
+
+        assert [result["label"] for result in answer["results"]] == ["Deutschland"]
+
+
+class TestCountriesThatAreOnlySome:
+    @pytest.mark.parametrize("widget", WIDGETS)
+    def test_the_widgets_list_only_the_countries_the_subclass_names(self, widget):
+        field = field_of(OnlyThree, widget)
+
+        select = draw(widget(), field=field)
+
+        assert sorted(code for code in options_of(select) if code) == [
+            "AT",
+            "CH",
+            "DE",
+        ]
+
+    def test_the_autocomplete_lists_only_the_countries_the_subclass_names(self):
+        class Answering(CountryAutocomplete):
+            countries = OnlyThree()
+
+        answer = ask(Answering)
+
+        assert sorted(result["value"] for result in answer["results"]) == [
+            "AT",
+            "CH",
+            "DE",
+        ]
+        assert answer["has_more"] is False
+
+
+class TestAFlaggedWidgetOfTheDevelopersOwn:
+    class OwnSelect(FlaggedOptions, TomSelect):
+        pass
+
+    def test_it_draws_the_flag_of_each_country_on_its_option(self):
+        field = CountryField().formfield()
+        widget = self.OwnSelect()
+
+        select = draw(widget, field=field)
+
+        option = select.find("option", attrs={"value": "NZ"})
+        assert option["data-flag"] == Country(code="NZ").flag
+
+    def test_it_draws_the_templates_that_show_the_flag(self):
+        widget = self.OwnSelect()
+        draw(widget)
+
+        settings = widget.control_settings()
+
+        assert settings["render"] == {
+            "option": FLAGGED % "text",
+            "item": FLAGGED % "text",
+        }
+
+    def test_it_starts_on_an_empty_option_with_no_flag(self):
+        select = draw(self.OwnSelect(), field=CountryField(default="NZ").formfield())
+
+        empty = select.find("option", attrs={"value": ""})
+
+        assert options_of(select)[0] == ""
+        assert not empty.has_attr("data-flag")

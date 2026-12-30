@@ -108,6 +108,7 @@ ignore = [
 # table in the extending config replaces this one instead of merging with it.
 [lint.per-file-ignores]
 "tests/**" = ["D"]
+"tools/**" = ["D"]
 "**/migrations/**" = ["D"]
 "**/conftest.py" = ["D"]
 

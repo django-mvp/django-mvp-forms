@@ -12,6 +12,7 @@ from crispy_forms.utils import default_field_template
 from django.conf import settings
 from django.template import Context, Template
 from django.test import override_settings
+from django.test.signals import template_rendered
 
 from tests.conftest import (
     FORM_RENDERER_THAT_READS_TEMPLATES,
@@ -27,7 +28,7 @@ from tests.forms import (
     TextInputsForm,
     TextInputsWithLayoutForm,
 )
-from tests.test_pack.test_independence import STATES
+from tests.states import STATES
 
 MARKER = "@@replaced@@"
 TEMPLATE_PATHS = sorted(
@@ -71,13 +72,26 @@ def without_marker(html):
     return WHITESPACE.sub(" ", html.replace(MARKER, ""))
 
 
-def draw_every_state():
-    return [draw_state(*param.values[:2]) for param in STATES]
+def draw_recording(source, build):
+    """Draw one state and name the templates it loaded."""
+    loaded = set()
+
+    def record(sender, template, **kwargs):
+        loaded.add(template.name)
+
+    template_rendered.connect(record)
+    try:
+        html = draw_state(source, build)
+    finally:
+        template_rendered.disconnect(record)
+    return html, loaded
 
 
 @pytest.fixture(scope="class")
 def untouched():
-    return [without_marker(html) for html in draw_every_state()]
+    """Every state drawn once as the pack draws it, with the templates it loaded."""
+    drawn = [draw_recording(*param.values[:2]) for param in STATES]
+    return [(without_marker(html), loaded) for html, loaded in drawn]
 
 
 class TestEveryTemplate:
@@ -88,10 +102,14 @@ class TestEveryTemplate:
     def test_a_copy_with_a_marker_draws_what_the_pack_draws_plus_the_marker(
         self, replace, pack_source, untouched, path
     ):
+        # A state that never loads the template cannot change when it is replaced.
+        using = [i for i, (_, loaded) in enumerate(untouched) if path in loaded]
         with replace({path: MARKER + pack_source(path)}):
-            replaced = draw_every_state()
+            replaced = [draw_state(*STATES[i].values[:2]) for i in using]
 
-        assert [without_marker(html) for html in replaced] == untouched
+        assert [without_marker(html) for html in replaced] == [
+            untouched[i][0] for i in using
+        ]
         if path not in NEVER_DRAWN:
             assert any(MARKER in html for html in replaced)
 

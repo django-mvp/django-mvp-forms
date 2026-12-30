@@ -20,19 +20,9 @@ from mvp_forms.modifiers import (
     Modifiers,
     write_size,
 )
+from tests.daisyui import COLORS, SIZES
 
 INPUT_COMPONENTS = ["input", "textarea", "select", "file-input", "checkbox", "radio"]
-SIZES = ("xs", "sm", "md", "lg", "xl")
-COLORS = (
-    "neutral",
-    "primary",
-    "secondary",
-    "accent",
-    "info",
-    "success",
-    "warning",
-    "error",
-)
 INPUT_VARIANTS = ("ghost",)
 BUTTON_VARIANTS = ("outline", "dash", "soft", "ghost", "link")
 
@@ -573,6 +563,10 @@ class TestFormChoices:
     def test_a_keyword_it_does_not_know_is_refused(self):
         with pytest.raises(TypeError):
             FormChoices(colour="primary")
+
+    def test_a_drawing_is_refused_because_it_is_stated_one_field_at_a_time(self):
+        with pytest.raises(TypeError):
+            FormChoices(drawing="toggle")
 
     def test_the_attribute_and_context_name_is_daisyui(self):
         assert FormChoices.attribute == "daisyui"

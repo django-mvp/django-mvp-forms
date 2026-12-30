@@ -25,7 +25,7 @@ release is picked up, and lists no release as unsupported.
 - **The daisyUI class lists stay.** The suite still checks every class the pack writes against
   the lists kept for the oldest and the newest daisyUI minor version it is tested with
   ([ADR 0003](0003-daisyui-classes-and-tailwind-for-layout-only.md)). A list is written with
-  `uv run python -m tests.daisyui_classes <minor version>`.
+  `uv run python -m tools.daisyui_classes <minor version>`.
 
 ## Why
 

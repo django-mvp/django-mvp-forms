@@ -3,14 +3,22 @@
   <head>
     <meta charset="utf-8">
     <title>Masked fields</title>
+    {% if htmx %}<script src="{{ htmx_url }}"></script>{% endif %}
+    {# Stands in for daisyUI, which shows only the checked tab's content. #}
+    <style>.tab:not(:checked) + .tab-content { display: none; }</style>
   </head>
   <body>
     <form id="masked" method="post" action="">
       {{ form.as_div }}
       {% crispy dialog %}
+      {% crispy panels %}
       <input id="unnamed" data-imask='{"kind": "pattern", "mask": "000"}'>
       <button type="submit">Send</button>
     </form>
+    {% if htmx %}
+      <button type="button" id="swap" hx-get="{% url 'masked-fragment' %}" hx-target="#swapped" hx-swap="beforeend">Add</button>
+      <div id="swapped"></div>
+    {% endif %}
     <template id="line">{{ line.as_div }}</template>
     {% for copy in copies %}{{ form.media }}{% endfor %}
     {% if imask %}<script src="{{ imask_url }}"></script>{% endif %}

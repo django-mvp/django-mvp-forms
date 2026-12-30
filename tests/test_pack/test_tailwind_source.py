@@ -1,5 +1,6 @@
 """The Tailwind file a project imports lists every class the pack writes."""
 
+import os
 import re
 import shutil
 import subprocess
@@ -13,7 +14,7 @@ import mvp_forms
 from mvp_forms import widgets
 from mvp_forms.drawing import FieldInput
 from mvp_forms.modifiers import Modifiers
-from tests.test_pack.test_independence import STATES, TOOLBAR_DROPDOWN, classes_in
+from tests.states import STATES, TOOLBAR_DROPDOWN, classes_in
 
 TAILWIND_VERSION = "4.3.2"
 COLOURS = [
@@ -104,7 +105,10 @@ def produced(tmp_path_factory):
     source = Path(config.path) / config.tailwind_css
     npm = shutil.which("npm")
     if npm is None:
-        pytest.skip("Node is not installed, and the Tailwind build runs on it")
+        message = "Node is not installed, and the Tailwind build runs on it"
+        if os.environ.get("CI"):
+            pytest.fail(message)
+        pytest.skip(message)
     root = tmp_path_factory.mktemp("tailwind")
     install = [
         npm,

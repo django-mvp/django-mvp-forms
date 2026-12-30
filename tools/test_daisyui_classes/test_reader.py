@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.daisyui_classes.reader import class_list, newest, versions
+from tools.daisyui_classes.reader import class_list, newest, versions
 
 
 class TestClassLists:

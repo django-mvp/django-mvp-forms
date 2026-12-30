@@ -7,7 +7,7 @@ from crispy_forms.helper import FormHelper
 from django import forms
 
 from mvp_forms.fields import LatitudeField, LongitudeField, PointField
-from mvp_forms.modifiers import FormChoices
+from mvp_forms.modifiers import Choice, FormChoices
 
 SOURCES = [
     "{{ form|crispy }}",
@@ -182,3 +182,49 @@ class TestPointField:
 
     def test_the_form_names_the_script_that_applies_the_mask(self):
         assert "mvp_forms/imask.js" in str(PointForm().media)
+
+
+class TestWhatIsStatedForOneCoordinateField:
+    @pytest.mark.parametrize("source", FORM_WIDE)
+    @pytest.mark.parametrize(
+        ("choice", "added"),
+        [
+            (Choice(size="lg"), "input-lg"),
+            (Choice(color="primary"), "input-primary"),
+            (Choice(variant="ghost"), "input-ghost"),
+        ],
+        ids=["size", "colour", "variant"],
+    )
+    @pytest.mark.parametrize(
+        ("stated", "other"), [("latitude", "longitude"), ("longitude", "latitude")]
+    )
+    def test_it_reaches_that_field_and_not_the_other(
+        self, draw, source, choice, added, stated, other
+    ):
+        form = CoordinateForm()
+        form.helper.daisyui = FormChoices(fields={stated: choice})
+
+        soup = draw(source, form=form)
+
+        assert added in soup.find(id=f"id_{stated}")["class"]
+        assert added not in soup.find(id=f"id_{other}")["class"]
+
+    @pytest.mark.parametrize("source", FORM_WIDE)
+    @pytest.mark.parametrize(
+        ("choice", "added"),
+        [
+            (Choice(size="lg"), "input-lg"),
+            (Choice(color="primary"), "input-primary"),
+            (Choice(variant="ghost"), "input-ghost"),
+        ],
+        ids=["size", "colour", "variant"],
+    )
+    def test_it_reaches_both_frames_of_a_point_field(self, draw, source, choice, added):
+        form = PointForm()
+        form.helper.daisyui = FormChoices(fields={"place": choice})
+
+        soup = draw(source, form=form)
+
+        for name in ("place_0", "place_1"):
+            frame = soup.find(attrs={"name": name}).find_parent("label")
+            assert added in frame["class"]

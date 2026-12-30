@@ -5,11 +5,12 @@ from pathlib import Path
 import pytest
 from django.urls import reverse
 
-from tests.urls import IMASK_URL
+from tests.urls import HTMX_URL, IMASK_URL
 
 pytestmark = pytest.mark.e2e
 
 IMASK = Path(__file__).parent / "data" / "imask-7.6.1.min.js"
+HTMX = Path(__file__).parent / "data" / "htmx-2.0.10.min.js"
 # Counts each mask the script reports applying, by the id of its input.
 COUNT_MASKS = """
 window.masked = [];
@@ -986,3 +987,32 @@ class TestPartialDateMaskedInputLimits:
         page = masked_page()
 
         assert type_date(page, "born", "1997") == "1997"
+
+
+class TestInputsInPanels:
+    def test_an_input_in_a_tab_and_one_in_an_accordion_group_are_masked_once_opened(
+        self, masked_page
+    ):
+        page = masked_page()
+
+        page.get_by_label("Second", exact=True).check()
+        assert type_into(page, "tabbed", "12a345") == "123"
+        page.locator("#folded-group summary").click()
+        assert type_into(page, "folded", "9x87") == "987"
+
+        assert page.evaluate(MASKS_OF, "id_tabbed") == 1
+        assert page.evaluate(MASKS_OF, "id_folded") == 1
+
+
+class TestAFormHtmxSwapsIn:
+    def test_its_masked_field_is_masked_once(self, masked_page, page):
+        page.route(
+            HTMX_URL,
+            lambda route: route.fulfill(path=HTMX, content_type="text/javascript"),
+        )
+        masked_page("masked-htmx")
+
+        page.click("#swap")
+
+        assert type_into(page, "later-mobile", "12a3") == "+49 123"
+        assert page.evaluate(MASKS_OF, "id_later-mobile") == 1

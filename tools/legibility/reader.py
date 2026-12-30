@@ -5,7 +5,7 @@ from typing import ClassVar, NamedTuple
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
-from tests.legibility.pairings import Element, Ink, Measurement, Pairing
+from tools.legibility.pairings import Element, Ink, Measurement, Pairing
 
 COLOURS = (
     "neutral",

@@ -5,6 +5,10 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from crispy_forms.bootstrap import Modal
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Layout
+from crispy_forms.utils import render_crispy_form
 from django import forms
 
 from mvp_forms.fields import LatitudeField, LongitudeField, PointField
@@ -400,3 +404,35 @@ class TestPointMask:
         assert page_errors == []
         form = cleaned(entries_of(page), PointForm)
         assert form.has_error("place", code="max_value")
+
+
+class DialogForm(forms.Form):
+    latitude = LatitudeField(required=False)
+    place = PointField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.include_media = False
+        self.helper.layout = Layout(
+            Modal("latitude", "place", css_id="place-dialog", title="Place")
+        )
+
+    def as_div(self):
+        """Draw the form through its layout, as a page that uses the layout would."""
+        return render_crispy_form(self)
+
+
+class TestCoordinatesInAModal:
+    def test_a_coordinate_and_a_point_are_masked_when_typed_into_once_it_is_open(
+        self, place_page
+    ):
+        page = place_page(form_class=DialogForm)
+        page.evaluate("document.getElementById('place-dialog').showModal()")
+
+        assert type_into(page, "latitude", "91") == "9"
+        assert type_into(page, "place_0", "95") == "9"
+        assert type_into(page, "place_1", "181") == "18"
+        assert page.evaluate(MASKS_OF, "id_latitude") == 1
+        assert page.evaluate(MASKS_OF, "id_place_1") == 1

@@ -2,6 +2,7 @@
 
 import re
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import django_tomselect
 import pytest
@@ -1146,3 +1147,414 @@ class TestAControlInAnAccordionGroup:
         expect(
             page.locator(f'#id_fruit + .ts-wrapper .item[data-value="{value}"]')
         ).to_have_count(1)
+
+
+@pytest.fixture
+def daisyui_page(page, page_errors, live_server):
+    """Open the page that links daisyUI and the package's stylesheet."""
+
+    def open_page(query=""):
+        page.goto(f"{live_server.url}{reverse('choices-page-daisyui')}{query}")
+        page.wait_for_load_state("load")
+        page.wait_for_function("document.querySelectorAll('.ts-wrapper').length >= 9")
+        return page
+
+    return open_page
+
+
+TOP_OPTION_IS_ON_TOP = """
+(id) => {
+  const options = document.querySelectorAll(`#${id}-ts-dropdown .option`);
+  const option = options[options.length - 1];
+  const box = option.getBoundingClientRect();
+  const found = document.elementFromPoint(
+    box.left + box.width / 2, box.top + box.height / 2
+  );
+  return found !== null && option.contains(found);
+}
+"""
+BOX_HEIGHT = (
+    "(selector) => document.querySelector(selector).getBoundingClientRect().height"
+)
+HEIGHT = "(node) => node.getBoundingClientRect().height"
+BORDER = "(node) => getComputedStyle(node).borderTopColor"
+TRANSPARENT = "(node) => getComputedStyle(node).backgroundColor"
+ERROR_COLOUR = """
+() => {
+  const probe = document.createElement("div");
+  probe.style.color = "var(--color-error)";
+  document.body.append(probe);
+  const colour = getComputedStyle(probe).color;
+  probe.remove();
+  return colour;
+}
+"""
+AFTER_CONTENT = "(box) => getComputedStyle(box, '::after').content"
+
+
+class TestControlsInPanels:
+    def test_a_control_in_a_tab_works_once_the_tab_is_open(self, daisyui_page):
+        page = daisyui_page()
+
+        page.get_by_label("Second", exact=True).check()
+        choose_from_the_control(page, "tabbed", "b")
+
+        items = "document.getElementById('id_tabbed').tomselect.items"
+        assert page.evaluate(items) == ["b"]
+
+    def test_a_dropdown_at_the_foot_of_a_modal_box_can_be_clicked(self, daisyui_page):
+        page = daisyui_page()
+        page.evaluate("document.getElementById('low-dialog').showModal()")
+        page.locator("#id_low + .ts-wrapper .ts-control").click()
+        dropdown = page.locator("#id_low-ts-dropdown")
+        expect(dropdown.locator(".option").last).to_be_visible()
+
+        assert page.evaluate(TOP_OPTION_IS_ON_TOP, "id_low") is True
+        dropdown.locator(".option").last.click()
+
+        assert page.evaluate("document.getElementById('id_low').value") == "gg"
+
+
+def choose_from_the_control(page, name, value):
+    """Open the control of a multiple field and click the option with the value."""
+    page.locator(f"#id_{name} + .ts-wrapper .ts-control").click()
+    page.locator(f'#id_{name}-ts-dropdown .option[data-value="{value}"]').click()
+
+
+class TestACountedControlWithTheStylesheet:
+    def test_it_shows_its_words_and_hides_its_tags_but_keeps_the_values(
+        self, daisyui_page
+    ):
+        page = daisyui_page()
+        box = page.locator("#id_counted + .ts-wrapper .ts-control")
+
+        assert box.evaluate(AFTER_CONTENT) == '"None yet"'
+
+        page.locator("#id_counted + .ts-wrapper .ts-control").click()
+        dropdown = page.locator("#id_counted-ts-dropdown")
+        dropdown.locator('.option[data-value="a"]').click()
+        dropdown.locator('.option[data-value="b"]').click()
+
+        assert box.evaluate(AFTER_CONTENT) == 'counter(counted) " chosen"'
+        for item in box.locator(".item").all():
+            assert item.evaluate("(tag) => tag.getBoundingClientRect().width") <= 1
+            assert item.evaluate("(tag) => getComputedStyle(tag).display") != "none"
+            assert item.evaluate("(tag) => getComputedStyle(tag).counterIncrement") == (
+                "counted 1"
+            )
+        assert box.locator(".item").count() == 2
+        ticks = dropdown.locator(".option.selected input")
+        assert ticks.count() == 2
+        assert ticks.first.evaluate(
+            "(tick) => getComputedStyle(tick, '::before').content"
+        ) not in ("none", "normal")
+
+
+class TestAnOpenListWithTheStylesheet:
+    LIST = "#id_{}-ts-dropdown"
+
+    def test_it_is_14rem_high_or_as_high_as_the_property_gives(self, daisyui_page):
+        page = daisyui_page()
+
+        plain = page.locator("#listed-box .ts-dropdown").evaluate(HEIGHT)
+        own = page.locator("#own-height .ts-dropdown").evaluate(HEIGHT)
+
+        assert plain == 224
+        assert own == 160
+
+    def test_one_that_fills_takes_the_room_and_never_less_than_8rem(self, daisyui_page):
+        page = daisyui_page()
+
+        tall = page.locator("#tall .ts-dropdown").evaluate(HEIGHT)
+        short = page.locator("#short .ts-dropdown").evaluate(HEIGHT)
+
+        assert tall > 224
+        assert short == 128
+
+    def test_a_search_box_is_emptied_by_a_pick(self, daisyui_page):
+        page = daisyui_page()
+        search = page.locator("#id_listed-ts-control")
+        search.fill("ban")
+        page.locator("#listed-box .ts-dropdown .option").first.click()
+
+        expect(search).to_have_value("")
+
+    def test_a_list_of_a_field_in_error_is_framed_in_the_error_colour(
+        self, daisyui_page
+    ):
+        page = daisyui_page("?invalid")
+        error = page.evaluate(ERROR_COLOUR)
+
+        failing = page.locator("#failing .ts-dropdown").evaluate(BORDER)
+        fine = page.locator("#listed-box .ts-dropdown").evaluate(BORDER)
+
+        assert failing == error
+        assert fine != error
+
+    def test_no_arrow_or_keyboard_mark_is_drawn_while_the_box_lacks_focus(
+        self, daisyui_page
+    ):
+        page = daisyui_page()
+        wrapper = page.locator("#listed-box .ts-wrapper")
+        option = page.locator("#listed-box .ts-dropdown .option.active").first
+
+        assert wrapper.evaluate("(box) => getComputedStyle(box).backgroundImage") == (
+            "none"
+        )
+        assert option.evaluate(TRANSPARENT) == "rgba(0, 0, 0, 0)"
+
+
+class TestTheSearchAndTheFirstChoice:
+    def test_typing_carr_offers_only_carrot_under_vegetable(self, daisyui_page):
+        page = daisyui_page()
+        page.locator("#id_searched + .ts-wrapper .ts-control").click()
+
+        page.locator("#id_searched-ts-control").fill("carr")
+
+        dropdown = page.locator("#id_searched-ts-dropdown")
+        expect(dropdown.locator(".option")).to_have_text(["Carrot"])
+        expect(dropdown.locator(".optgroup-header")).to_have_text(["Vegetable"])
+
+    def test_a_required_field_with_no_empty_choice_starts_holding_the_first(
+        self, daisyui_page
+    ):
+        page = daisyui_page()
+
+        items = "document.getElementById('id_first').tomselect.items"
+
+        assert page.evaluate(items) == ["a"]
+
+    def test_a_field_with_no_choices_starts_an_empty_control(self, daisyui_page):
+        page = daisyui_page()
+
+        control = "document.getElementById('id_none').tomselect"
+
+        assert page.evaluate(f"{control}.items.length") == 0
+        assert page.evaluate(f"Object.keys({control}.options).length") == 0
+
+
+COUNTRIES = [
+    {"value": name, "label": name}
+    for name in ("Australia", "Brazil", "Canada", "Denmark", "Egypt", "France")
+]
+GROUPED_RESULTS = [
+    {"value": "fr", "label": "French", "optgroup": "Europe"},
+    {"value": "de", "label": "German", "optgroup": "Europe"},
+    {"value": "hi", "label": "Hindi", "optgroup": "Asia"},
+    {"value": "eo", "label": "Esperanto"},
+]
+SECOND_PAGE = [{"value": "es", "label": "Spanish", "optgroup": "Europe"}]
+
+
+def results(rows, page=1, more=False):
+    return {
+        "results": rows,
+        "page": page,
+        "has_more": more,
+        "next_page": page + 1 if more else None,
+        "total_pages": page + 1 if more else page,
+    }
+
+
+@pytest.fixture
+def django_tomselect_page(page, page_errors, live_server):
+    """Open the page of django-tomselect controls, with htmx answered from a file."""
+    page.route(
+        HTMX_URL,
+        lambda route: route.fulfill(path=HTMX, content_type="text/javascript"),
+    )
+    page.route(
+        "**/autocomplete/countries/**",
+        lambda route: route.fulfill(json=results(COUNTRIES)),
+    )
+
+    def open_page(name="django-tomselect"):
+        page.goto(f"{live_server.url}{reverse(name)}")
+        page.wait_for_load_state("load")
+        expect(page.locator(".ts-wrapper").first).to_be_visible()
+        return page
+
+    return open_page
+
+
+def open_control(page, name):
+    page.locator(f"#id_{name} + .ts-wrapper .ts-control").click()
+    return page.locator(f"#id_{name}-ts-dropdown")
+
+
+class TestTagging:
+    def test_a_new_value_is_offered_first_and_becomes_a_tag(
+        self, django_tomselect_page
+    ):
+        page = django_tomselect_page()
+        dropdown = open_control(page, "tags")
+        page.locator("#id_tags-ts-control").fill("an")
+        expect(dropdown.locator(".option").first).to_be_visible()
+
+        first = dropdown.locator(":scope > *").first
+        assert "create" in first.get_attribute("class")
+        assert first.evaluate("(line) => getComputedStyle(line).borderBottomWidth") != (
+            "0px"
+        )
+        first.click()
+
+        item = page.locator("#id_tags + .ts-wrapper .item")
+        expect(item).to_have_text(re.compile("an"))
+        assert item.get_attribute("class") == "item"
+
+    def test_tags_wrap_and_grow_the_control(self, django_tomselect_page):
+        page = django_tomselect_page()
+        wrapper = page.locator("#id_tags + .ts-wrapper")
+        before = wrapper.bounding_box()
+        dropdown = open_control(page, "tags")
+
+        for name in ("Australia", "Brazil", "Canada", "Denmark", "Egypt"):
+            dropdown.locator(f'.option[data-value="{name}"]').click()
+
+        page.locator("#id_tags-ts-control").fill("x" * 80)
+        dropdown.locator(".create").click()
+
+        after = wrapper.bounding_box()
+        assert after["height"] > before["height"]
+
+
+def answer_languages(route, request=None, *, more=False):
+    query = parse_qs(urlparse(route.request.url).query)
+    term = query.get("q", [""])[0]
+    number = int(query.get("p", ["1"])[0])
+    if term == "plain":
+        rows = [{"value": "a", "label": "Alpha"}, {"value": "b", "label": "Beta"}]
+        route.fulfill(json=results(rows))
+    elif term == "ger":
+        route.fulfill(json=results(GROUPED_RESULTS[1:2]))
+    elif number == 2:
+        route.fulfill(json=results(SECOND_PAGE, page=2))
+    else:
+        route.fulfill(json=results(GROUPED_RESULTS, more=more))
+
+
+class TestGroupedResults:
+    def test_options_are_listed_under_the_heading_they_name(
+        self, django_tomselect_page, page
+    ):
+        page.route("**/autocomplete/languages/**", answer_languages)
+        django_tomselect_page()
+        dropdown = open_control(page, "grouped")
+        expect(dropdown.locator(".option").first).to_be_visible()
+
+        headings = dropdown.locator(".optgroup-header")
+        assert headings.all_text_contents() == ["Europe", "Asia"]
+        europe = dropdown.locator(".optgroup", has=page.get_by_text("Europe"))
+        assert europe.locator(".option").all_inner_texts() == ["French", "German"]
+        ungrouped = dropdown.locator(":scope > .option")
+        assert ungrouped.all_inner_texts() == ["Esperanto"]
+
+        headings.first.click()
+        items = "document.getElementById('id_grouped').tomselect.items"
+        assert page.evaluate(items) == []
+
+    def test_a_search_lists_only_the_groups_with_a_match(
+        self, django_tomselect_page, page
+    ):
+        page.route("**/autocomplete/languages/**", answer_languages)
+        django_tomselect_page()
+        open_control(page, "grouped")
+
+        page.locator("#id_grouped-ts-control").fill("ger")
+
+        dropdown = page.locator("#id_grouped-ts-dropdown")
+        expect(dropdown.locator(".option")).to_have_text(["German"])
+        expect(dropdown.locator(".optgroup-header")).to_have_text(["Europe"])
+
+    def test_a_later_page_joins_the_groups_already_listed(
+        self, django_tomselect_page, page
+    ):
+        page.route(
+            "**/autocomplete/languages/**",
+            lambda route: answer_languages(route, more=True),
+        )
+        django_tomselect_page()
+        dropdown = open_control(page, "grouped")
+        expect(dropdown.locator(".option").first).to_be_visible()
+
+        dropdown.evaluate("(list) => { list.scrollTop = list.scrollHeight; }")
+
+        europe = dropdown.locator(".optgroup", has=page.get_by_text("Europe"))
+        expect(europe.locator(".option")).to_have_text(["French", "German", "Spanish"])
+        assert dropdown.locator(".optgroup-header").count() == 2
+
+    def test_results_with_no_group_give_a_plain_list(self, django_tomselect_page, page):
+        page.route("**/autocomplete/languages/**", answer_languages)
+        django_tomselect_page()
+        open_control(page, "grouped")
+
+        page.locator("#id_grouped-ts-control").fill("plain")
+
+        dropdown = page.locator("#id_grouped-ts-dropdown")
+        expect(dropdown.locator(".option")).to_have_text(["Alpha", "Beta"])
+        assert dropdown.locator(".optgroup, .optgroup-header").count() == 0
+
+
+class TestWhileOptionsAreFetched:
+    def test_the_wrapper_shows_the_ring_and_not_daisyuis_loading_mask(
+        self, django_tomselect_page, page
+    ):
+        held = []
+        page.route("**/autocomplete/keywords/**", lambda route: held.append(route))
+        django_tomselect_page()
+
+        open_control(page, "slow")
+        with page.expect_request("**/autocomplete/keywords/**"):
+            page.locator("#id_slow-ts-control").fill("a")
+        wrapper = page.locator("#id_slow + .ts-wrapper")
+
+        expect(wrapper).to_have_class(re.compile(r"\bloading\b"))
+        assert wrapper.evaluate(
+            "(box) => getComputedStyle(box, '::before').animationName"
+        ) == ("mvp-forms-tomselect-spin")
+        mask = wrapper.evaluate("(box) => getComputedStyle(box).maskImage")
+        assert mask == "none"
+        expect(wrapper).to_have_class(re.compile(r"\bloading\b"))
+        held[0].fulfill(json=results(COUNTRIES))
+        expect(wrapper).not_to_have_class(re.compile(r"\bloading\b"))
+
+
+class TestAFormHtmxSwapsIn:
+    def test_each_swap_gives_one_control_for_each_field_with_the_stylesheet(
+        self, django_tomselect_page, page
+    ):
+        django_tomselect_page()
+        expect(page.locator(".ts-wrapper")).to_have_count(3)
+
+        page.click("#swap")
+        expect(page.locator("#swapped .ts-wrapper")).to_have_count(3)
+        page.click("#swap")
+        expect(page.locator("#swapped .ts-wrapper")).to_have_count(6)
+
+        assert page.locator("#swapped select").count() == 6
+        assert (
+            page.locator("#swapped link[href$='mvp_forms/tomselect.css']").count() >= 2
+        )
+        wrapper = page.locator("#id_p1-tags + .ts-wrapper")
+        assert wrapper.evaluate("(box) => getComputedStyle(box).minHeight") != "0px"
+
+
+class TestATimeZoneControl:
+    def test_typing_buenos_finds_the_zone_under_america_and_it_is_submitted(
+        self, choices_page, page
+    ):
+        choices_page()
+        page.locator("#id_zone + .ts-wrapper .ts-control").click()
+
+        page.locator("#id_zone-ts-control").fill("buenos")
+
+        dropdown = page.locator("#id_zone-ts-dropdown")
+        expect(dropdown.locator(".option")).to_have_text(
+            ["America/Argentina/Buenos Aires"]
+        )
+        expect(dropdown.locator(".optgroup-header")).to_have_text(["America"])
+        dropdown.locator(".option").click()
+        with page.expect_navigation():
+            page.click("button[type=submit]")
+
+        assert '"zone": ["America/Argentina/Buenos_Aires"]' in page.inner_text("body")

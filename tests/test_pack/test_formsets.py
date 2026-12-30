@@ -769,6 +769,36 @@ class TestDeleteAndOrder:
         assert not unmarked.has_attr("checked")
 
 
+class TestFormsetDocumentedBehaviour:
+    @pytest.mark.parametrize("layout", LAYOUTS)
+    def test_a_post_formset_with_no_form_element_still_draws_one_csrf_input(
+        self, draw, plain_formset, layout
+    ):
+        soup = draw(TAG, formset=plain_formset(), helper=layout_helper(layout))
+
+        assert soup.find("form") is None
+        assert len(soup.find_all("input", attrs={"name": "csrfmiddlewaretoken"})) == 1
+
+    @pytest.mark.parametrize("layout", LAYOUTS)
+    def test_a_form_marked_for_deletion_still_draws_the_error_of_an_invalid_field(
+        self, draw, layout
+    ):
+        lines = [
+            {"name": "a"},
+            {"name": "", "quantity": "1", "DELETE": "on"},
+            {"name": "c"},
+        ]
+
+        soup, formset, units = draw_ruled(
+            draw, layout, lines, formset_class=OrderedLineFormSet
+        )
+
+        field = formset.forms[1]["name"]
+        error = units[1].find(id=field.auto_id + "_error")
+        assert error is not None
+        assert occurrences(soup, REQUIRED) == 1
+
+
 def stated(**choices):
     helper = formset_helper(form_tag=False)
     helper.daisyui = FormChoices(**choices)

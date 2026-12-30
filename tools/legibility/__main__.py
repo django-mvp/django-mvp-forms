@@ -1,6 +1,6 @@
 """Print the known-exceptions table and the dimmed pairings.
 
-Run it as `uv run python -m tests.legibility`.
+Run it as `uv run python -m tools.legibility`.
 """
 
 import os
@@ -13,9 +13,9 @@ def main() -> None:
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "tests.settings")
     django.setup()
 
-    from tests.legibility.catalogue import Catalogue
-    from tests.legibility.exceptions import KnownExceptions
-    from tests.legibility.themes import Themes
+    from tools.legibility.catalogue import Catalogue
+    from tools.legibility.exceptions import KnownExceptions
+    from tools.legibility.themes import Themes
 
     themes = Themes.shipped()
     measurements = Catalogue.measurements()
