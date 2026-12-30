@@ -22,3 +22,12 @@ the first group is closed and the second open.
 
 ../../../examples/layout_objects/accordion.py
 ```
+
+A group can hold a Tom Select control. Its list opens over the fields after the
+group, as it does in a tab or a modal.
+
+```{live-example} /examples/accordion-list/
+:title: A Tom Select control in a group
+
+../../../examples/layout_objects/accordion.py
+```

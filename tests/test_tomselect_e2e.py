@@ -1113,3 +1113,36 @@ class TestAControlWithNoLabelAboveIt:
         )
 
         assert named == page.locator(f"#id_{name}").get_attribute("aria-label")
+
+
+# The value of the first option drawn across the box of the field after the group.
+OVER_THE_NEXT_FIELD = """
+() => {
+  const field = document.getElementById("id_note").getBoundingClientRect();
+  const options = document.querySelectorAll("#id_fruit-ts-dropdown .option");
+  const over = [...options].find((option) => {
+    const box = option.getBoundingClientRect();
+    return box.top < field.bottom && box.bottom > field.top;
+  });
+  return over ? over.dataset.value : null;
+}
+"""
+
+
+class TestAControlInAnAccordionGroup:
+    def test_an_option_over_the_field_after_the_group_can_be_clicked(
+        self, page, live_server
+    ):
+        page.goto(f"{live_server.url}{reverse('accordion-page')}")
+        page.locator("#id_fruit + .ts-wrapper .ts-control").click()
+        expect(page.locator("#id_fruit-ts-dropdown .option").last).to_be_visible()
+        value = page.evaluate(OVER_THE_NEXT_FIELD)
+        assert value
+
+        page.locator(f'#id_fruit-ts-dropdown .option[data-value="{value}"]').click(
+            timeout=3000
+        )
+
+        expect(
+            page.locator(f'#id_fruit + .ts-wrapper .item[data-value="{value}"]')
+        ).to_have_count(1)

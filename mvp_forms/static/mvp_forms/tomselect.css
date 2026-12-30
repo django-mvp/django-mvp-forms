@@ -651,6 +651,13 @@ html:root [id$="_sr_status"].visually-hidden {
   overflow: visible;
 }
 
+/* daisyUI's collapse (an accordion group) isolates what it holds, so an open
+   control's layer counts only inside it and the fields after the group would
+   be drawn over the dropdown. The group is lifted while a control is open. */
+.collapse:has(.ts-wrapper.dropdown-active) {
+  z-index: 50;
+}
+
 /* A toolbar dropdown's panel may be a sheet across the foot of the screen, and
    a list that floats under its control would then hang below the screen. The
    panel states the room a list needs, as --mvp-toolbar-dropdown-list-room, and

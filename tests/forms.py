@@ -35,7 +35,7 @@ from quantityfield.fields import QuantityFormField
 
 from mvp_forms.countries import CountrySelect, CountrySelectMultiple
 from mvp_forms.fields import PartialDateField
-from mvp_forms.layout import Join, ToolbarDropdown
+from mvp_forms.layout import Accordion, AccordionGroup, Join, ToolbarDropdown
 from mvp_forms.widgets import (
     CardSelect,
     CardSelectMultiple,
@@ -1722,6 +1722,26 @@ class TomSelectDialogForm(forms.Form):
         self.helper.include_media = False
         self.helper.layout = Layout(
             Modal("nearby", css_id="nearby-dialog", title="Nearby")
+        )
+
+
+class TomSelectAccordionForm(forms.Form):
+    """A Tom Select control in an open accordion group, and a field after it."""
+
+    fruit = forms.MultipleChoiceField(
+        choices=[*FRUIT, ("c", "Cherry"), ("d", "Date"), ("e", "Elderberry")],
+        widget=TomSelectMultiple,
+        required=False,
+    )
+    note = forms.CharField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.include_media = False
+        self.helper.layout = Layout(
+            Accordion(AccordionGroup("Fruit", "fruit", active=True)), "note"
         )
 
 

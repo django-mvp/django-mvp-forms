@@ -71,7 +71,7 @@ from demo.examples.formsets.table import OrderHelper as TableOrderHelper
 from demo.examples.formsets.table import OrderLineFormSet as TableOrderLineFormSet
 from demo.examples.formsets.table import TitledHelper as TableTitledHelper
 from demo.examples.formsets.table import sent_back as table_sent_back
-from demo.examples.layout_objects.accordion import ChosenGroupForm
+from demo.examples.layout_objects.accordion import ChosenGroupForm, GroupWithAListForm
 from demo.examples.layout_objects.accordion import ProfileForm as AccordionForm
 from demo.examples.layout_objects.alert import NoticeForm
 from demo.examples.layout_objects.buttons import ActionsForm, HolderForm
@@ -176,6 +176,7 @@ urlpatterns = [
     path("multi-widget-field/", ExampleView.as_view(form_class=EventForm)),
     path("accordion/", ExampleView.as_view(form_class=AccordionForm)),
     path("accordion-chosen/", ExampleView.as_view(form_class=ChosenGroupForm)),
+    path("accordion-list/", ExampleView.as_view(form_class=GroupWithAListForm)),
     path(
         "modal/",
         ExampleView.as_view(

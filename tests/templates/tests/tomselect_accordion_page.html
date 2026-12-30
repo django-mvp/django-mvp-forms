@@ -1,0 +1,16 @@
+{% load crispy_forms_tags static %}<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <title>A Tom Select control in an accordion group</title>
+    {# daisyUI, from the stylesheet django-mvp builds, which the development dependencies install. #}
+    <link rel="stylesheet" href="{% static 'css/django-mvp.css' %}">
+    {{ form.media.css }}
+  </head>
+  <body>
+    <form id="page" method="post" action="" class="w-96 p-4">
+      {% crispy form %}
+    </form>
+    {{ form.media.js }}
+  </body>
+</html>
