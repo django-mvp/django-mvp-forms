@@ -1780,6 +1780,26 @@ class TomSelectDialogForm(forms.Form):
         )
 
 
+class TomSelectAccordionForm(forms.Form):
+    """A Tom Select control in an open accordion group, and a field after it."""
+
+    fruit = forms.MultipleChoiceField(
+        choices=[*FRUIT, ("c", "Cherry"), ("d", "Date"), ("e", "Elderberry")],
+        widget=TomSelectMultiple,
+        required=False,
+    )
+    note = forms.CharField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.helper = FormHelper(self)
+        self.helper.form_tag = False
+        self.helper.include_media = False
+        self.helper.layout = Layout(
+            Accordion(AccordionGroup("Fruit", "fruit", active=True)), "note"
+        )
+
+
 FRUITS_MORE = [(name[0].lower() * 2, name) for name in ("Elderberry", "Fig", "Grape")]
 FRUITS = [(name[0].lower(), name) for name in ("Apple", "Banana", "Cherry", "Date")]
 

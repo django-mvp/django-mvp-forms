@@ -14,6 +14,7 @@ CONTROL = re.compile(r"(?:div)?\.ts-(?:wrapper|dropdown)(?![\w-])")
 NAMED_EXCEPTIONS = frozenset(
     {
         '[id$="_sr_status"].visually-hidden',
+        ".collapse:has(.ts-wrapper.dropdown-active)",
         ".modal-box:has(.ts-wrapper.dropdown-active)",
         ".mvp-toolbar-dropdown-body:has(.ts-wrapper.dropdown-active)",
         ".mvp-toolbar-dropdown-body:has("

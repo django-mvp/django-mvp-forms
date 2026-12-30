@@ -37,6 +37,7 @@ from tests.forms import (
     PartialDateDialogForm,
     PartialDatePageForm,
     PartialDatePageLineFormSet,
+    TomSelectAccordionForm,
     TomSelectDialogForm,
     TomSelectForm,
     TomSelectLineFormSet,
@@ -314,6 +315,16 @@ class ChoicesPage(TemplateView):
         return JsonResponse({name: request.POST.getlist(name) for name in request.POST})
 
 
+class AccordionPage(TemplateView):
+    """A Tom Select control in an accordion group, drawn with daisyUI."""
+
+    template_name = "tests/tomselect_accordion_page.html"
+
+    def get_context_data(self, **kwargs):
+        """Draw the form."""
+        return super().get_context_data(form=TomSelectAccordionForm(), **kwargs)
+
+
 class StyledPage(TemplateView):
     """Controls drawn with daisyUI and the package's stylesheet, as a project has."""
 
@@ -557,6 +568,7 @@ urlpatterns = [
         name="masked-strict",
     ),
     path("choices-page/", ChoicesPage.as_view(), name="choices-page"),
+    path("accordion-page/", AccordionPage.as_view(), name="accordion-page"),
     path(
         "choices-page/three-copies/",
         ChoicesPage.as_view(copies=3),
