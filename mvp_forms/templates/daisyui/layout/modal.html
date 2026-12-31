@@ -1,10 +1,11 @@
-{% load daisyui i18n %}{% daisyui_in_error modal fields as in_error %}
+{% load daisyui i18n static %}{% daisyui_in_error modal fields as in_error %}
 <dialog id="{{ modal.css_id }}" class="modal{% if modal.css_class %} {{ modal.css_class }}{% endif %}"{{ modal.flat_attrs }}{% if in_error %} open autofocus{% endif %}>
   <div class="modal-box">
     <h3 id="{{ modal.title_id }}-label"{% if modal.title_class %} class="{{ modal.title_class }}"{% endif %}>{{ modal.title }}</h3>
     {{ fields }}
     <div class="modal-action">
-      <button type="button" class="btn daisyui-size" onclick="this.closest('dialog').close()">{% translate "Close" %}</button>
+      <button type="button" class="btn daisyui-size" command="close" commandfor="{{ modal.css_id }}">{% translate "Close" %}</button>
     </div>
   </div>
 </dialog>
+<script src="{% static 'mvp_forms/dismiss.js' %}" defer></script>

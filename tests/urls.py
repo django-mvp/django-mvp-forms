@@ -429,7 +429,21 @@ class BoostedPage(TemplateView):
         )
 
 
-class ToolbarPage(TemplateView):
+class ScriptPolicy:
+    """Serve the page under a policy that allows the site's own script files only.
+
+    The browser then refuses any script written into the markup, such as an
+    inline event handler, so a control that leans on one stops working.
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        """Answer as the view does, with the policy header added."""
+        response = super().dispatch(request, *args, **kwargs)
+        response["Content-Security-Policy"] = "script-src 'self'"
+        return response
+
+
+class ToolbarPage(ScriptPolicy, TemplateView):
     """A page of filters behind toolbar dropdowns, sent by GET to the page itself."""
 
     template_name = "tests/toolbar_page.html"
@@ -443,7 +457,7 @@ class ToolbarPage(TemplateView):
         return super().get_context_data(form=form, **kwargs)
 
 
-class ToolbarComponentPage(TemplateView):
+class ToolbarComponentPage(ScriptPolicy, TemplateView):
     """A toolbar dropdown drawn by its component, with no form around it."""
 
     template_name = "tests/toolbar_component_page.html"
@@ -455,7 +469,7 @@ class ToolbarComponentPage(TemplateView):
         )
 
 
-class LayoutPage(TemplateView):
+class LayoutPage(ScriptPolicy, TemplateView):
     """A form laid out in collapsible fieldsets, tabs, accordions, a modal, an alert.
 
     The page answers a post with the fields it was sent, as JSON.

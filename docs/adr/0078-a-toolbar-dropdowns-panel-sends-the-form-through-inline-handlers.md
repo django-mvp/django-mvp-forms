@@ -1,6 +1,6 @@
 # ADR 0078 — A toolbar dropdown's panel sends the form through inline handlers
 
-**Status:** accepted, amends [ADR 0014](0014-interactive-layout-objects-need-only-daisyui.md)
+**Status:** superseded by [ADR 0084](0084-the-pack-writes-no-inline-handler.md): what the panel does stands, and is done by `mvp_forms/toolbar-dropdown.js` instead of inline handlers
 
 ## Decision
 

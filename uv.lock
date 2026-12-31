@@ -533,7 +533,7 @@ wheels = [
 
 [[package]]
 name = "django-controlled-vocabularies"
-version = "0.4.2"
+version = "0.4.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "defusedxml" },
@@ -541,9 +541,9 @@ dependencies = [
     { name = "django-tomselect" },
     { name = "rdflib" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/38/36/445c9dbe6a2ca798896f3870c50a443976a26df657a56d88b5a3ebfb5e9e/django_controlled_vocabularies-0.4.2.tar.gz", hash = "sha256:516416f2671e5727ad88e189685225b3d7bb7d59a7918b4e3d6f176edab6cca7", size = 78511, upload-time = "2026-12-14T06:14:56.372Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0c/18/c2cacf99611d6f69936cc9ae8d019f0db300aae1a079ec3b8ce8c1a77a78/django_controlled_vocabularies-0.4.4.tar.gz", hash = "sha256:acf048ae5d391eb3f5a93575f971768ab6e897eab587abd0cb11b13b2b4ad061", size = 79732, upload-time = "2026-12-30T17:41:57.727Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1b/b4/399a656bdccda76bea1f43ba539025a21c52ec9bd6b61ecfe804c407a434/django_controlled_vocabularies-0.4.2-py3-none-any.whl", hash = "sha256:be30afcaf931de50468013fb1ad3bb35414f8ad85a689bb741db0e9890bffc07", size = 101661, upload-time = "2026-12-14T06:14:55.075Z" },
+    { url = "https://files.pythonhosted.org/packages/62/93/42e41060b9ee9d4f96d6e61f68f6dce55d89b2a5921aea8b20b52d5fc8a5/django_controlled_vocabularies-0.4.4-py3-none-any.whl", hash = "sha256:ba3dac52ba6aff77f55dcc078adaa66edca7e90dbd710eb42f735f45a0c18b2c", size = 103239, upload-time = "2026-12-30T17:41:56.152Z" },
 ]
 
 [[package]]
@@ -611,14 +611,14 @@ wheels = [
 
 [[package]]
 name = "django-easy-icons"
-version = "0.7.0"
+version = "0.7.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7a/76/3b01117f7a0002140fe97d814e962a977d0d9c5c41328da63cb8f1fa0ea9/django_easy_icons-0.7.0.tar.gz", hash = "sha256:0c88c35344259df389a738bc892b1c3ad16307e0770539b235e718737d7eb999", size = 16569, upload-time = "2026-12-14T05:14:02.289Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/39/54/8de5b0a9da0c6bc10a9c595dfe46eeef7ffeedf40b285e307bebeb8553fc/django_easy_icons-0.7.1.tar.gz", hash = "sha256:b5910b70fd2ef58c38c4871c60b56b0378a22488e22bbaf460ba99ec4d22ee33", size = 16573, upload-time = "2026-12-28T06:10:39.054Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e0/46/e53c523cc2e7aba4f85ce24162181e89eb2f7f0a262267bf84600647da2a/django_easy_icons-0.7.0-py3-none-any.whl", hash = "sha256:db92145e1efeaf0b86f4f845c5c525107dba4240e90f432f18633e9160d1bbba", size = 16091, upload-time = "2026-12-14T05:14:00.744Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/5f/11e867c87d7ecac3bdd6e9b6a91ac398475a3d3b5c3573e6feecdc9c7c09/django_easy_icons-0.7.1-py3-none-any.whl", hash = "sha256:21da9699437c0dfea13e287e92ea073d95d1665746da95f5b66423b7a12401cd", size = 16090, upload-time = "2026-12-28T06:10:37.879Z" },
 ]
 
 [[package]]
@@ -647,15 +647,15 @@ wheels = [
 
 [[package]]
 name = "django-flex-menus"
-version = "0.4.7"
+version = "0.4.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anytree" },
     { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cb/b0/f9d8304e8bd0f1e556ac6daef131badf977dd02cc1f718de2ab4dd2d14ed/django_flex_menus-0.4.7.tar.gz", hash = "sha256:2126fd0d053da219867f0cde7bdfcad9ed5e2e13efc0322c4a36cce06ec72bc5", size = 18061, upload-time = "2026-12-09T10:17:56.96Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/75/34/0cfbcf9606a0eaafa424e8ca0c4012999d91b0e5ae7f2db6f17baf171f19/django_flex_menus-0.4.8.tar.gz", hash = "sha256:9183cd0b444783148f97f00bedb78c6b00a3c513188850e926e08b885a36181c", size = 18059, upload-time = "2026-12-28T06:35:01.629Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4f/ab/40fb6fe7192b79033b6cfa21c4b4e858ffc8354ca87fbf23dd0c51ffc3ae/django_flex_menus-0.4.7-py3-none-any.whl", hash = "sha256:96e63c49256f00f50a9510e88a860a88e873033dfa37c1d957366ad40316009c", size = 20402, upload-time = "2026-12-09T10:17:55.842Z" },
+    { url = "https://files.pythonhosted.org/packages/47/a2/ff856f2e442db2dd7712acdd45e688d164968df2d0e90f790b29c1c686b9/django_flex_menus-0.4.8-py3-none-any.whl", hash = "sha256:2acba61b747a0c1ee78970ab67cd50feda28fd8bb83b70fa06acabb00d493b55", size = 20402, upload-time = "2026-12-28T06:35:00.647Z" },
 ]
 
 [[package]]

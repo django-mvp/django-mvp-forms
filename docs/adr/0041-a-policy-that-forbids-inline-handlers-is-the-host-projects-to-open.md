@@ -1,6 +1,6 @@
 # ADR 0041 — A policy that forbids inline handlers is the host project's to open
 
-**Status:** accepted
+**Status:** superseded by [ADR 0084](0084-the-pack-writes-no-inline-handler.md): the pack writes no inline handler, and works in full under such a policy
 
 ## Decision
 

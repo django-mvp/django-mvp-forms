@@ -100,7 +100,7 @@ class TestMarkup:
         )
 
         (panel,) = soup.find_all(attrs={"popover": True})
-        assert not panel.has_attr("onchange")
+        assert not panel.has_attr("data-mvp-apply-on-change")
 
 
 class TestApplyOnChangeAsText:
@@ -113,7 +113,7 @@ class TestApplyOnChangeAsText:
         )
 
         (panel,) = soup.find_all(attrs={"popover": True})
-        assert panel.has_attr("onchange") is applies
+        assert panel.has_attr("data-mvp-apply-on-change") is applies
 
     def test_any_other_text_is_refused(self, parse):
         with pytest.raises(ValueError, match="maybe"):
