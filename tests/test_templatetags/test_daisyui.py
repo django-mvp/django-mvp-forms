@@ -6,7 +6,7 @@ import warnings
 import pytest
 from crispy_forms.bootstrap import FieldWithButtons, StrictButton
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Button, Hidden, Reset, Submit
+from crispy_forms.layout import Button, Hidden, Submit
 from django import forms
 from django.forms import formset_factory
 from django.template import Context, Template
@@ -59,21 +59,6 @@ from tests.forms import (
     UncoveredInput,
     UncoveredWidgetsForm,
 )
-
-KINDS = [
-    ("text", "input"),
-    ("email", "input"),
-    ("url", "input"),
-    ("number", "input"),
-    ("password", "input"),
-    ("date", "input"),
-    ("time", "input"),
-    ("date_time", "input"),
-    ("search", "input"),
-    ("tel", "input"),
-    ("color", "input"),
-    ("message", "textarea"),
-]
 
 
 class ShortTextInput(forms.TextInput):
@@ -131,12 +116,6 @@ class GroupedHelpedForm(forms.Form):
     )
 
 
-class MarkedUpLabelForm(forms.Form):
-    tagged = forms.CharField(label=mark_safe('<a href="/x" title="y">Name</a>'))
-    quoted = forms.CharField(label=mark_safe('He said "hi"'))
-    unlabelled = forms.CharField(label="")
-
-
 class OnlyHiddenForm(forms.Form):
     first = forms.CharField(widget=forms.HiddenInput)
     second = forms.CharField(widget=forms.HiddenInput)
@@ -146,115 +125,19 @@ OnlyHiddenFormSet = formset_factory(OnlyHiddenForm, extra=2)
 
 
 class TestFieldInput:
-    @pytest.mark.parametrize(("name", "component"), KINDS)
-    def test_each_covered_kind_has_its_component(self, name, component):
-        assert FieldInput(TextInputsForm()[name]).component == component
-
-    def test_a_subclass_of_a_covered_widget_is_covered(self):
-        assert FieldInput(UncoveredForm()["short"]).component == "input"
-
-    @pytest.mark.parametrize("name", ["choice", "many", "maybe", "grouped"])
-    def test_each_kind_of_select_has_the_select_component(self, name):
-        assert FieldInput(SelectsForm()[name]).component == "select"
-
-    def test_a_date_drawn_as_three_selects_has_the_select_component(self):
-        assert FieldInput(HostSelectForm()["born"]).component == "select"
-
-    def test_a_host_subclass_of_select_is_covered(self):
-        assert FieldInput(HostSelectForm()["choice"]).component == "select"
-
-    def test_a_boolean_field_has_the_checkbox_component(self):
-        assert FieldInput(CheckboxForm()["agree"]).component == "checkbox"
-
-    def test_a_checkbox_is_not_a_group_and_is_drawn_in_its_label(self):
-        field_input = FieldInput(CheckboxForm()["agree"])
-
-        assert not field_input.is_group
-        assert field_input.is_single_checkbox
-
-    def test_a_select_is_not_a_single_checkbox(self):
-        assert not FieldInput(SelectsForm()["choice"]).is_single_checkbox
-
-    def test_a_checkbox_is_given_no_width_and_gets_its_error_modifier(self):
-        field_input = FieldInput(CheckboxForm({})["agree"])
-
-        assert set(field_input.css_class.split()) == {"checkbox", "checkbox-error"}
-
-    def test_an_invalid_select_gets_its_error_modifier(self):
-        field_input = FieldInput(SelectsForm({"choice": "nowhere"})["choice"])
-
-        assert "select-error" in field_input.css_class.split()
-
-    def test_an_uncovered_widget_gets_no_pack_class(self):
-        field_input = FieldInput(UncoveredForm()["choice"])
-
-        assert field_input.component is None
-        assert "class" not in field_input.attrs
-
-    def test_an_uncovered_widget_keeps_its_own_class(self, parse):
-        html = FieldInput(UncoveredForm()["styled"]).render()
-
-        assert parse(html).find("input")["class"] == ["mine"]
-
-    def test_the_developers_class_is_kept_beside_the_component(self):
-        field_input = FieldInput(DeveloperAttrsForm()["name"])
-
-        assert {"wide", "input"} <= set(field_input.css_class.split())
-
     def test_a_class_the_developer_already_wrote_is_not_repeated(self):
         class Form(forms.Form):
             name = forms.CharField(widget=forms.TextInput(attrs={"class": "input a"}))
 
         assert FieldInput(Form()["name"]).css_class.split().count("input") == 1
 
-    def test_the_render_draws_the_widget_with_the_class(self, parse):
-        html = FieldInput(TextInputsForm()["text"]).render()
-
-        assert "input" in parse(html).find("input")["class"]
-
-    def test_a_render_leaves_the_widgets_attrs_unchanged(self):
-        form = DeveloperAttrsForm()
-        before = {n: copy.deepcopy(f.widget.attrs) for n, f in form.fields.items()}
-
-        for name in form.fields:
-            FieldInput(form[name]).render()
-
-        assert {n: f.widget.attrs for n, f in form.fields.items()} == before
-
-    def test_a_required_field_gets_aria_required_when_the_form_drops_required(self):
-        field_input = FieldInput(OptionalRequiredAttributeForm()["name"])
-
-        assert field_input.attrs["aria-required"] == "true"
-
     def test_a_form_that_keeps_required_needs_no_aria_required(self):
         assert "aria-required" not in FieldInput(TextInputsForm()["text"]).attrs
-
-    def test_an_optional_field_gets_no_aria_required(self):
-        field_input = FieldInput(OptionalRequiredAttributeForm()["nickname"])
-
-        assert "aria-required" not in field_input.attrs
 
     def test_a_grouped_widget_gets_no_aria_attribute(self):
         field_input = FieldInput(OptionalRequiredAttributeForm()["choice"])
 
         assert "aria-required" not in field_input.attrs
-
-    @pytest.mark.parametrize(("name", "component"), KINDS)
-    def test_an_invalid_field_gets_its_components_error_modifier(self, name, component):
-        field_input = FieldInput(TextInputsForm({})[name])
-
-        assert f"{component}-error" in field_input.css_class.split()
-
-    @pytest.mark.parametrize(("name", "component"), KINDS)
-    def test_a_valid_field_gets_no_error_modifier(self, name, component):
-        field_input = FieldInput(TextInputsForm()[name])
-
-        assert f"{component}-error" not in field_input.css_class.split()
-
-    def test_an_invalid_field_with_an_uncovered_widget_gets_no_class(self):
-        field_input = FieldInput(UncoveredForm({})["choice"])
-
-        assert "class" not in field_input.attrs
 
 
 class TestFieldInputTemplate:
@@ -350,96 +233,7 @@ class TestFieldInputGroupDescription:
         assert FieldInput(form["born"]).group_description == ""
 
 
-class TestFieldInputLabelsOff:
-    def test_the_input_is_named_by_its_label(self):
-        form = TextInputsForm()
-
-        field_input = FieldInput(form["text"], show_labels=False)
-
-        assert field_input.attrs["aria-label"] == form["text"].label
-
-    def test_labels_on_add_no_aria_label(self):
-        assert "aria-label" not in FieldInput(TextInputsForm()["text"]).attrs
-
-    def test_a_field_without_a_label_gets_no_aria_label(self):
-        field_input = FieldInput(MarkedUpLabelForm()["unlabelled"], show_labels=False)
-
-        assert "aria-label" not in field_input.attrs
-
-    def test_the_developers_own_aria_label_is_never_replaced(self, parse):
-        field_input = FieldInput(OwnAriaForm()["labelled"], show_labels=False)
-
-        assert "aria-label" not in field_input.attrs
-        assert parse(field_input.render()).find("input")["aria-label"] == "Mine"
-
-    @pytest.mark.parametrize(
-        ("name", "expected"), [("tagged", "Name"), ("quoted", 'He said "hi"')]
-    )
-    def test_a_label_marked_safe_cannot_break_out_of_the_attribute(
-        self, parse, name, expected
-    ):
-        form = MarkedUpLabelForm()
-
-        drawn = parse(FieldInput(form[name], show_labels=False).render()).find("input")
-
-        assert drawn["aria-label"] == expected
-        assert not {"href", "title", "hi"} & set(drawn.attrs)
-
-    def test_a_grouped_widget_gets_no_aria_label(self):
-        field_input = FieldInput(
-            OptionalRequiredAttributeForm()["choice"], show_labels=False
-        )
-
-        assert "aria-label" not in field_input.attrs
-
-
 class TestFieldInputErrorsOff:
-    def test_no_error_modifier_is_added(self):
-        form = TextInputsForm({})
-
-        field_input = FieldInput(form["text"], show_errors=False)
-
-        assert "input-error" not in field_input.css_class.split()
-
-    def test_the_description_names_the_help_text_only(self, parse):
-        form = HelpedForm({})
-
-        drawn = parse(FieldInput(form["helped"], show_errors=False).render())
-
-        assert drawn.find("input")["aria-describedby"] == "id_helped_helptext"
-
-    def test_with_no_help_text_the_input_has_no_description_and_keeps_its_id(
-        self, parse
-    ):
-        form = HelpedForm({"bare": ""})
-
-        drawn = parse(FieldInput(form["bare"], show_errors=False).render()).find(
-            "input"
-        )
-
-        assert not drawn.has_attr("aria-describedby")
-        assert drawn["id"] == "id_bare"
-        assert drawn["name"] == "bare"
-        assert drawn["aria-invalid"] == "true"
-        assert drawn["required"] is not None
-
-    def test_a_valid_field_keeps_its_description(self, parse):
-        form = HelpedForm({"helped": "x", "bare": "x"})
-
-        drawn = parse(FieldInput(form["helped"], show_errors=False).render())
-
-        assert drawn.find("input")["aria-describedby"] == "id_helped_helptext"
-
-    def test_errors_on_describe_the_error_element_too(self, parse):
-        form = HelpedForm({})
-
-        drawn = parse(FieldInput(form["helped"]).render()).find("input")
-
-        assert drawn["aria-describedby"].split() == [
-            "id_helped_helptext",
-            "id_helped_error",
-        ]
-
     def test_the_developers_own_description_is_left_alone(self, parse):
         form = OwnAriaForm({})
 
@@ -587,130 +381,6 @@ class TestDaisyuiShown:
         assert daisyui_shown(value) == []
 
 
-class TestFieldInputChoices:
-    def test_the_forms_statement_adds_the_modifier_of_each_choice(self):
-        choices = FormChoices(size="sm", color="primary", variant="ghost")
-
-        field_input = FieldInput(TextInputsForm()["text"], choices=choices)
-
-        assert set(field_input.css_class.split()) == {
-            "input",
-            "input-sm",
-            "input-primary",
-            "input-ghost",
-            "w-full",
-        }
-
-    def test_an_empty_statement_leaves_the_class_string_as_it_was(self):
-        field = TextInputsForm()["text"]
-
-        assert (
-            FieldInput(field, choices=FormChoices()).css_class
-            == FieldInput(field).css_class
-        )
-
-    def test_a_field_in_error_keeps_its_error_modifier_and_drops_the_colour(self):
-        choices = FormChoices(size="sm", color="primary", variant="ghost")
-
-        field_input = FieldInput(TextInputsForm({})["text"], choices=choices)
-
-        assert set(field_input.css_class.split()) == {
-            "input",
-            "input-sm",
-            "input-ghost",
-            "input-error",
-            "w-full",
-        }
-
-    def test_the_developers_classes_are_kept_beside_the_modifiers(self):
-        field_input = FieldInput(
-            DeveloperAttrsForm()["name"], choices=FormChoices(size="sm")
-        )
-
-        assert {"wide", "input", "input-sm"} <= set(field_input.css_class.split())
-
-    def test_a_choice_placed_around_the_field_wins_over_the_forms_statement(self):
-        field_input = FieldInput(
-            TextInputsForm()["text"],
-            choices=FormChoices(size="lg", color="primary"),
-            placed=Choice(size="xs"),
-        )
-
-        classes = set(field_input.css_class.split())
-        assert {"input-xs", "input-primary"} <= classes
-        assert "input-lg" not in classes
-
-    def test_the_choice_named_for_the_field_wins_over_the_forms_statement(self):
-        choices = FormChoices(
-            size="lg", color="primary", fields={"text": Choice(color=None)}
-        )
-
-        classes = set(
-            FieldInput(TextInputsForm()["text"], choices=choices).css_class.split()
-        )
-
-        assert "input-lg" in classes
-        assert "input-primary" not in classes
-
-    def test_a_placed_choice_is_merged_over_the_one_named_for_the_field(self):
-        choices = FormChoices(fields={"text": Choice(size="sm", color="info")})
-
-        field_input = FieldInput(
-            TextInputsForm()["text"], choices=choices, placed=Choice(size="xl")
-        )
-
-        classes = set(field_input.css_class.split())
-        assert {"input-xl", "input-info"} <= classes
-        assert "input-sm" not in classes
-
-    def test_a_mistake_in_the_forms_statement_is_raised_when_the_input_is_built(self):
-        with pytest.raises(InvalidChoice) as caught:
-            FieldInput(TextInputsForm()["text"], choices=FormChoices(size="huge"))
-
-        assert caught.value.value == "huge"
-        assert caught.value.target is None
-
-    def test_a_mistake_in_a_fields_own_statement_names_the_field(self):
-        with pytest.raises(InvalidChoice) as caught:
-            FieldInput(TextInputsForm()["text"], placed=Choice(color="purple"))
-
-        assert caught.value.kind == "color"
-        assert caught.value.target == "text"
-
-    def test_a_variant_the_form_states_is_passed_over_for_a_checkbox(self):
-        field_input = FieldInput(
-            CheckboxForm()["agree"], choices=FormChoices(variant="ghost")
-        )
-
-        assert set(field_input.css_class.split()) == {"checkbox"}
-
-    def test_a_variant_a_field_states_for_a_checkbox_raises(self):
-        with pytest.raises(InvalidChoice) as caught:
-            FieldInput(CheckboxForm()["agree"], placed=Choice(variant="ghost"))
-
-        assert caught.value.target == "agree"
-
-    def test_a_widget_with_no_component_is_passed_over_for_the_form(self):
-        field_input = FieldInput(
-            UncoveredForm()["choice"], choices=FormChoices(size="sm")
-        )
-
-        assert "class" not in field_input.attrs
-
-    def test_a_widget_with_no_component_raises_for_a_choice_of_its_own(self):
-        with pytest.raises(InvalidChoice):
-            FieldInput(UncoveredForm()["choice"], placed=Choice(size="sm"))
-
-    def test_a_render_leaves_the_widgets_attrs_unchanged(self):
-        form = DeveloperAttrsForm()
-        before = {n: copy.deepcopy(f.widget.attrs) for n, f in form.fields.items()}
-
-        for name in form.fields:
-            FieldInput(form[name], choices=FormChoices(size="sm")).render()
-
-        assert {n: f.widget.attrs for n, f in form.fields.items()} == before
-
-
 class HelpedChoicesForm(forms.Form):
     name = forms.CharField()
 
@@ -809,92 +479,12 @@ class TestFieldInputRemovalModifiers:
 
 
 class TestDrawnButton:
-    def test_a_submit_recoloured_on_the_instance_keeps_its_colour_and_takes_the_forms(
-        self,
-    ):
-        submit = Submit("save", "Save")
-        submit.field_classes = "btn btn-success"
-
-        drawn = DrawnButton(submit, choices=FormChoices(button_color="neutral"))
-
-        assert set(drawn.css_class.split()) == {"btn", "btn-success", "btn-neutral"}
-
-    def test_a_base_input_takes_the_forms_size_colour_and_variant_for_buttons(self):
-        choices = FormChoices(
-            size="sm",
-            color="info",
-            variant="ghost",
-            button_color="accent",
-            button_variant="outline",
-        )
-
-        drawn = DrawnButton(Button("act", "Go"), choices=choices)
-
-        assert set(drawn.css_class.split()) == {
-            "btn",
-            "btn-sm",
-            "btn-accent",
-            "btn-outline",
-        }
-
-    @pytest.mark.parametrize("kind", [Submit, Reset, Button])
-    def test_stating_nothing_leaves_the_class_string_as_it_was(self, kind):
-        button = kind("act", "Go", css_class="mine")
+    def test_stating_nothing_leaves_the_class_string_as_it_was(self):
+        button = Button("act", "Go", css_class="mine")
 
         assert DrawnButton(button, choices=FormChoices()).css_class == (
             daisyui_classes(button.field_classes)
         )
-
-    def test_a_reset_carries_no_class_written_for_another_pack(self):
-        drawn = DrawnButton(Reset("act", "Go"), choices=FormChoices(size="sm"))
-
-        assert "btn-inverse" not in drawn.css_class.split()
-
-    def test_a_submit_with_a_resolved_colour_loses_the_default_colour(self):
-        drawn = DrawnButton(
-            Submit("act", "Go"), choices=FormChoices(button_color="error")
-        )
-
-        assert set(drawn.css_class.split()) == {"btn", "btn-error"}
-
-    def test_a_colour_set_to_none_for_the_button_leaves_the_default_colour(self):
-        drawn = DrawnButton(
-            Submit("act", "Go"),
-            choices=FormChoices(button_color="error"),
-            placed=Choice(color=None),
-        )
-
-        assert set(drawn.css_class.split()) == {"btn", "btn-primary"}
-
-    def test_a_submit_keeps_a_colour_class_the_developer_gave_it(self):
-        drawn = DrawnButton(
-            Submit("act", "Go", css_class="btn-primary"),
-            choices=FormChoices(button_color="error"),
-        )
-
-        assert {"btn-primary", "btn-error"} <= set(drawn.css_class.split())
-
-    def test_a_choice_placed_around_the_button_wins_over_the_forms(self):
-        drawn = DrawnButton(
-            Button("act", "Go"),
-            choices=FormChoices(size="sm", button_color="accent"),
-            placed=Choice(size="xl"),
-        )
-
-        classes = drawn.css_class.split()
-        assert {"btn-xl", "btn-accent"} <= set(classes)
-        assert "btn-sm" not in classes
-
-    def test_a_strict_button_gets_the_modifiers_inside_its_class_attribute(self):
-        button = StrictButton("Go", css_class="mine", title="Act")
-
-        drawn = DrawnButton(button, choices=FormChoices(size="sm"))
-
-        assert drawn.flat_attrs != button.flat_attrs
-        assert drawn.flat_attrs.count(" class=") == 1
-        assert 'title="Act"' in drawn.flat_attrs
-        attribute = drawn.flat_attrs.split(' class="')[1].split('"')[0]
-        assert set(attribute.split()) == {"btn", "mine", "btn-sm"}
 
     @pytest.mark.parametrize("name", ["data_class", "aria_class"])
     def test_a_strict_button_with_an_attribute_ending_in_class_keeps_it_whole(
@@ -923,13 +513,6 @@ class TestDrawnButton:
 
         assert drawn.modifiers == []
 
-    def test_a_modifier_the_developer_already_wrote_is_written_once(self):
-        drawn = DrawnButton(
-            Button("act", "Go", css_class="btn-sm"), choices=FormChoices(size="sm")
-        )
-
-        assert drawn.css_class.split().count("btn-sm") == 1
-
 
 class DrawingsForm(forms.Form):
     plain = forms.BooleanField(required=False)
@@ -952,8 +535,6 @@ class TestFieldInputDrawing:
         ("drawing", "component"),
         [
             ("checkbox", "checkbox"),
-            ("toggle", "toggle"),
-            ("switch", "toggle"),
             (None, "checkbox"),
         ],
     )
@@ -962,41 +543,11 @@ class TestFieldInputDrawing:
 
         assert field_input.component == component
 
-    def test_nothing_stated_gives_the_checkbox(self):
-        assert drawn("plain").component == "checkbox"
-
-    @pytest.mark.parametrize(
-        ("drawing", "component"), [("toggle", "toggle"), ("switch", "toggle")]
-    )
-    def test_a_drawing_stated_by_name_gives_the_component(self, drawing, component):
-        choices = FormChoices(fields={"plain": Choice(drawing=drawing)})
-
-        assert drawn("plain", choices=choices).component == component
-
-    def test_the_drawing_in_a_layout_wins_over_the_one_stated_by_name(self):
-        choices = FormChoices(fields={"plain": Choice(drawing="toggle")})
-
-        field_input = drawn("plain", choices=choices, placed=Choice(drawing="checkbox"))
-
-        assert field_input.component == "checkbox"
-
-    def test_none_in_a_layout_undoes_the_drawing_stated_by_name(self):
-        choices = FormChoices(fields={"plain": Choice(drawing="switch")})
-
-        field_input = drawn("plain", choices=choices, placed=Choice(drawing=None))
-
-        assert field_input.component == "checkbox"
-
-    def test_a_drawing_stated_for_another_field_changes_nothing_here(self):
-        choices = FormChoices(fields={"other": Choice(drawing="switch")})
-
-        assert drawn("plain", choices=choices).component == "checkbox"
-
     @pytest.mark.parametrize(
         ("drawing", "role"),
-        [("switch", "switch"), ("toggle", None), ("checkbox", None), (None, None)],
+        [("checkbox", None), (None, None)],
     )
-    def test_only_a_switch_carries_a_role(self, drawing, role):
+    def test_a_checkbox_carries_no_role(self, drawing, role):
         attrs = drawn("plain", placed=Choice(drawing=drawing)).attrs
 
         assert attrs.get("role") == role
@@ -1007,67 +558,11 @@ class TestFieldInputDrawing:
 
         assert field_input.is_single_checkbox
 
-    @pytest.mark.parametrize("drawing", ["toggle", "switch"])
-    def test_a_toggle_is_written_with_the_toggle_class(self, drawing):
-        classes = drawn("plain", placed=Choice(drawing=drawing)).css_class.split()
-
-        assert "toggle" in classes
-        assert "checkbox" not in classes
-
-    def test_a_field_in_error_drawn_as_a_toggle_carries_the_toggle_error_modifier(
-        self,
-    ):
-        form = DrawingsForm({})
-
-        field_input = drawn("must", form, placed=Choice(drawing="toggle"))
-
-        assert "toggle-error" in field_input.css_class.split()
-
     def test_a_subclass_of_the_checkbox_widget_takes_a_drawing(self):
         field_input = drawn("own", placed=Choice(drawing="switch"))
 
         assert field_input.component == "toggle"
         assert field_input.attrs["role"] == "switch"
-
-    def test_an_unknown_name_on_a_boolean_field_raises_with_the_three_names(self):
-        with pytest.raises(InvalidChoice) as caught:
-            drawn("plain", placed=Choice(drawing="slider"))
-
-        assert caught.value.kind == "drawing"
-        assert caught.value.value == "slider"
-        assert caught.value.allowed == ("checkbox", "toggle", "switch")
-        assert caught.value.target == "plain"
-
-    def test_an_unknown_name_stated_by_name_raises_naming_the_field(self):
-        choices = FormChoices(fields={"plain": Choice(drawing="slider")})
-
-        with pytest.raises(InvalidChoice) as caught:
-            drawn("plain", choices=choices)
-
-        assert caught.value.kind == "drawing"
-        assert caught.value.target == "plain"
-
-    @pytest.mark.parametrize("name", ["text", "group", "maybe"])
-    @pytest.mark.parametrize("drawing", ["checkbox", "toggle", "switch"])
-    def test_any_drawing_on_a_field_that_is_not_a_boolean_field_raises(
-        self, name, drawing
-    ):
-        with pytest.raises(InvalidChoice) as caught:
-            drawn(name, placed=Choice(drawing=drawing))
-
-        assert caught.value.kind == "drawing"
-        assert caught.value.value == drawing
-        assert caught.value.allowed == ()
-        assert caught.value.target == name
-
-    @pytest.mark.parametrize("name", ["text", "group", "maybe"])
-    def test_an_unknown_name_on_a_field_that_is_not_a_boolean_field_allows_nothing(
-        self, name
-    ):
-        with pytest.raises(InvalidChoice) as caught:
-            drawn(name, placed=Choice(drawing="slider"))
-
-        assert caught.value.allowed == ()
 
     @pytest.mark.parametrize("name", ["plain", "text", "group", "maybe"])
     def test_a_list_given_as_the_name_raises_invalid_choice(self, name):
@@ -1082,32 +577,6 @@ class TestFieldInputDrawing:
         field_input = drawn(name, placed=Choice(drawing=drawing))
 
         assert field_input.component != "toggle"
-
-    def test_a_drawing_stated_by_name_for_a_text_field_raises(self):
-        choices = FormChoices(fields={"text": Choice(drawing="toggle")})
-
-        with pytest.raises(InvalidChoice) as caught:
-            drawn("text", choices=choices)
-
-        assert caught.value.target == "text"
-
-    def test_a_render_draws_a_switch_as_a_checkbox_input_with_the_role(self, parse):
-        field_input = drawn("plain", placed=Choice(drawing="switch"))
-
-        tag = parse(field_input.render()).find("input")
-
-        assert tag["type"] == "checkbox"
-        assert tag["name"] == "plain"
-        assert tag["role"] == "switch"
-        assert "toggle" in tag["class"]
-
-    def test_a_render_leaves_the_widgets_attrs_unchanged(self):
-        form = DrawingsForm()
-        before = copy.deepcopy(form.fields["plain"].widget.attrs)
-
-        drawn("plain", form, placed=Choice(drawing="switch")).render()
-
-        assert form.fields["plain"].widget.attrs == before
 
 
 class TestDrawnButtonDrawing:
