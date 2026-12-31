@@ -1,6 +1,6 @@
 # ADR 0014 — Interactive layout objects need only daisyUI
 
-**Status:** accepted, amended by [ADR 0041](0041-a-policy-that-forbids-inline-handlers-is-the-host-projects-to-open.md) and [ADR 0078](0078-a-toolbar-dropdowns-panel-sends-the-form-through-inline-handlers.md): issue #47 is answered, and a Content Security Policy that forbids inline script no longer reopens this record
+**Status:** accepted, amended by [ADR 0041](0041-a-policy-that-forbids-inline-handlers-is-the-host-projects-to-open.md) and [ADR 0078](0078-a-toolbar-dropdowns-panel-sends-the-form-through-inline-handlers.md): issue #47 is answered, and a Content Security Policy that forbids inline script no longer reopens this record; amended by [ADR 0084](0084-the-pack-writes-no-inline-handler.md): "The pack's templates need no script file" and "An inline handler is written only where neither HTML nor daisyUI has a script-free mechanism" no longer hold, and where there is none the template links a script of the package's instead
 
 ## Decision
 

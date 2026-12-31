@@ -21,6 +21,7 @@ from django.template.defaulttags import (
 from django.template.library import SimpleNode
 from django.template.loader_tags import IncludeNode
 from django.templatetags.i18n import BlockTranslateNode
+from django.templatetags.static import StaticNode
 
 from mvp_forms.drawing import FieldInput
 from mvp_forms.widgets import (
@@ -356,6 +357,10 @@ class TemplateSurface:
                         name = token.contents.split(".")[0]
                         if name not in inside:
                             names.add(name)
+            elif isinstance(node, StaticNode):
+                self.read_expression(node.path, bound, names)
+                if node.varname:
+                    bound = bound | {node.varname}
             elif isinstance(node, CsrfTokenNode):
                 if "csrf_token" not in bound:
                     names.add("csrf_token")

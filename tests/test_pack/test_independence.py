@@ -31,6 +31,7 @@ PACK_OWN_TEMPLATES = sorted((PACKAGE / "templates" / "daisyui").rglob("*.html"))
 SUPPORTED_PACKAGE_TEMPLATES = sorted(
     (PACKAGE / "templates" / "django_tomselect").rglob("*.html")
 )
+INLINE_HANDLER = re.compile(r"(?<![\w-])on[a-z]+\s*=", re.IGNORECASE)
 FORBIDDEN_MODULES = {
     "mvp",
     "django_cotton",
@@ -151,6 +152,17 @@ class TestDistributedFiles:
         allowed = SUPPORTED_PACKAGE_MODULES.get(str(path.relative_to(PACKAGE)), set())
         assert not imported_modules(path) & (FORBIDDEN_MODULES - allowed)
 
+    def test_no_template_writes_an_inline_event_handler(self):
+        # A policy that forbids inline script blocks every handler written in
+        # an attribute, so the control it drives stops working.
+        handlers = {
+            path.relative_to(PACKAGE).as_posix(): found
+            for path in TEMPLATES
+            if (found := INLINE_HANDLER.findall(path.read_text()))
+        }
+
+        assert handlers == {}
+
     def test_the_package_static_directory_holds_its_own_files_and_tom_select(self):
         files = sorted(
             path.relative_to(PACKAGE / "static").as_posix()
@@ -162,12 +174,14 @@ class TestDistributedFiles:
             "mvp_forms/characters-left.js",
             "mvp_forms/choice-fold.js",
             "mvp_forms/controls.js",
+            "mvp_forms/dismiss.js",
             "mvp_forms/image-input.js",
             "mvp_forms/imask.js",
             "mvp_forms/partial-date.js",
             "mvp_forms/tomselect.css",
             "mvp_forms/tomselect.js",
             "mvp_forms/toolbar-dropdown.css",
+            "mvp_forms/toolbar-dropdown.js",
             "mvp_forms/vendor/tom-select/LICENSE",
             "mvp_forms/vendor/tom-select/README.md",
             "mvp_forms/vendor/tom-select/tom-select.complete.min.js",

@@ -116,8 +116,8 @@ class TestApplyOnChange:
         )
 
         listening, plain = panels(soup)
-        assert listening.has_attr("onchange")
-        assert not plain.has_attr("onchange")
+        assert listening.has_attr("data-mvp-apply-on-change")
+        assert not plain.has_attr("data-mvp-apply-on-change")
 
     def test_it_is_off_by_default(self):
         assert ToolbarDropdown("status").apply_on_change is False

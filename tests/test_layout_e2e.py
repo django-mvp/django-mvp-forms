@@ -212,6 +212,25 @@ class TestModal:
         inside = "document.getElementById('box').contains(document.activeElement)"
         assert page.evaluate(inside)
 
+    def test_one_drawn_open_for_an_error_closes_in_a_browser_without_commands(
+        self, page, layout, submits
+    ):
+        # The browser forgets command buttons: the button's own command is
+        # cancelled, and the script sees no support for them.
+        page.add_init_script(
+            "delete HTMLButtonElement.prototype.command;"
+            "document.addEventListener('click', (event) => {"
+            "  if (event.target.closest('[commandfor]')) event.preventDefault();"
+            "}, true);"
+        )
+        page = layout("?invalid")
+        expect(page.locator("#box")).to_have_js_property("open", True)
+
+        page.locator("#box").get_by_role("button", name="Close").click()
+
+        expect(page.locator("#box")).to_have_js_property("open", False)
+        assert submits == []
+
 
 class TestAlert:
     def test_dismissing_it_removes_it_without_submitting_or_reloading(

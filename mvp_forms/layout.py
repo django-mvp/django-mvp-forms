@@ -943,7 +943,8 @@ class ToolbarDropdown(ToolbarItem):
 
     The panel is a popover, so it opens, closes on Escape and closes on a press
     outside it with no script. The first dropdown a page draws links the
-    stylesheet that places the panel, and no other does.
+    stylesheet that places the panel and the script that sends the form when
+    the panel closes after a change and empties it on Clear, and no other does.
 
     A button with a value chosen carries ``mvp-toolbar-dropdown-chosen``, a class the
     package draws nothing from, so a project can style a set filter its own way.
@@ -977,7 +978,8 @@ class ToolbarDropdown(ToolbarItem):
     template = "%s/layout/toolbar_dropdown.html"
     alignments = ("start", "end")
     stylesheet = "mvp_forms/toolbar-dropdown.css"
-    stylesheet_mark = "mvp_forms_toolbar_dropdown_stylesheet"
+    script = "mvp_forms/toolbar-dropdown.js"
+    first_mark = "mvp_forms_toolbar_dropdown_files"
 
     def __init__(
         self,
@@ -1030,7 +1032,7 @@ class ToolbarDropdown(ToolbarItem):
             or ""
         )
 
-    def links_stylesheet(self, context: Context) -> bool:
+    def first_drawn(self, context: Context) -> bool:
         """Say whether this dropdown is the first of its render to be drawn.
 
         The mark is kept at the bottom scope of the render context, which lasts
@@ -1044,9 +1046,9 @@ class ToolbarDropdown(ToolbarItem):
             True for the first dropdown a render draws, and False after it.
         """
         marks = cast(dict[Any, Any], context.render_context.dicts[0])
-        if self.stylesheet_mark in marks:
+        if self.first_mark in marks:
             return False
-        marks[self.stylesheet_mark] = True
+        marks[self.first_mark] = True
         return True
 
     def render(
@@ -1079,6 +1081,7 @@ class ToolbarDropdown(ToolbarItem):
         if not names:
             return SafeString("")
         bound = [form[name] for name in names]
+        first = self.first_drawn(context)
         panel_id = self.css_id or slugify(
             "-".join(filter(None, [form.prefix, names[0], "dropdown"]))
         )
@@ -1096,9 +1099,8 @@ class ToolbarDropdown(ToolbarItem):
                 "css_class": self.css_class,
                 "attrs": self.flat_attrs,
                 "fields": drawn,
-                "stylesheet": (
-                    static(self.stylesheet) if self.links_stylesheet(context) else ""
-                ),
+                "stylesheet": static(self.stylesheet) if first else "",
+                "script": static(self.script) if first else "",
             },
         )
 

@@ -532,6 +532,26 @@ class TestOpenList:
         assert stays[0] == stays[1]
         assert floats[0] != floats[1]
 
+    def test_apply_sends_once_when_the_press_closes_a_floating_list(
+        self, toolbar, sent, submits
+    ):
+        # The press closes the list, which takes away the room the panel kept
+        # for it and moves Apply down. A press near its top edge comes up
+        # above it, so only the press itself can send the form.
+        page = toolbar()
+        open_panel(page, "place").locator(".ts-control").click()
+        expect(page.locator("#place-dropdown .ts-dropdown")).to_be_visible()
+        box = panel(page, "place").get_by_role("button", name="Apply").bounding_box()
+        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + 2)
+
+        with page.expect_navigation():
+            page.mouse.down()
+            page.mouse.up()
+
+        quiet(page)
+        assert len(sent) == 1
+        assert len(submits) == 1
+
     @pytest.mark.parametrize("width", [390, 1280])
     def test_a_list_that_stays_open_is_not_cut_off(self, toolbar, width):
         page = toolbar(width=width)
@@ -597,39 +617,6 @@ class TestMarks:
         page = toolbar(bound="1", kind="well")
         chosen = box(page, "#kind-dropdown-button")["width"]
         assert empty == chosen
-
-
-class TestStrictScriptPolicy:
-    @pytest.fixture
-    def strict(self, page):
-        """Serve the toolbar page with a policy that forbids inline handlers."""
-
-        def forbid(route):
-            response = route.fetch()
-            headers = {
-                **response.headers,
-                "content-security-policy": "script-src-attr 'none'",
-            }
-            route.fulfill(response=response, headers=headers)
-
-        page.route(re.compile(r"/toolbar-page/"), forbid)
-
-    def test_the_panel_opens_and_closes_and_apply_sends_once(
-        self, strict, toolbar, sent, submits
-    ):
-        page = toolbar()
-        open_panel(page, "kind").locator("select").select_option("well")
-        page.keyboard.press("Escape")
-        expect(panel(page, "kind")).to_be_hidden()
-
-        open_panel(page, "kind")
-        with page.expect_navigation():
-            press(page, "kind", "Apply")
-
-        quiet(page)
-        assert len(sent) == 1
-        assert len(submits) == 1
-        assert sent[0]["kind"] == ["well"]
 
 
 class TestBackButton:

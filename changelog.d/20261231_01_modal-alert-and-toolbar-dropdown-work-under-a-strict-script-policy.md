@@ -1,0 +1,3 @@
+### Fixed
+
+- A `Modal`'s close button, an `Alert`'s dismiss button and a `ToolbarDropdown`'s panel, Clear and Apply now work under a Content Security Policy that forbids inline script, such as `script-src 'self'`. No template the package ships writes an inline event handler any more. The close button closes its dialog through `command="close"` and `commandfor`, and the modal links `mvp_forms/dismiss.js`, which closes it in a browser without that attribute. The alert links the same script for its dismiss button. The first toolbar dropdown of a page links `mvp_forms/toolbar-dropdown.js` beside its stylesheet. Each looks and behaves as before. A project that allowed the old handlers by hash with `'unsafe-hashes'` can drop those hashes.
