@@ -15,7 +15,7 @@ function masks, `prepare`, `prepareChar`, `commit`, `validate`, `dispatch`, `for
 The four widgets take no function, so none of them is a date widget: IMask's date mask needs two
 of those functions for any format but its default. A date is a pattern whose day, month and year
 are `RangeBlock`s. A partial date has a widget of its own, `PartialDateMaskInput`, described under
-[Partial dates](https://github.com/django-mvp/django-mvp-forms#partial-dates).
+[Partial dates](https://github.com/django-mvp/django-mvp-forms/blob/main/docs/developer/partial-dates.md#partial-dates).
 
 A developer who needs one of those options listens for the `mvp-forms:imask` event, which carries
 the IMask instance.
