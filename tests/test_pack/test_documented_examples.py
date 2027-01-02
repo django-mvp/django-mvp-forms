@@ -1,7 +1,6 @@
 """The examples in django-crispy-forms' own docstrings, drawn as written."""
 
 import re
-from pathlib import Path
 
 import pytest
 from crispy_forms.bootstrap import (
@@ -38,6 +37,7 @@ from crispy_forms.layout import (
 )
 
 from tests.conftest import PACK_TEMPLATES
+from tests.documentation import documentation
 from tests.forms import DocumentedExamplesForm, HelpedForm
 from tests.template_surface import TemplateSurface
 
@@ -310,11 +310,8 @@ class TestDocumentedExamples:
         assert (SAVED_TEXT in soup.get_text()) == saved
 
 
-README = Path(__file__).parents[2] / "README.md"
-
-
 def readme_example(heading):
-    section = README.read_text().split(f"### {heading}\n", 1)[1]
+    section = documentation().split(f"### {heading}\n", 1)[1]
     code = re.search(r"```python\n(.*?)```", section, re.DOTALL).group(1)
     namespace = {}
     exec(code, namespace)  # noqa: S102
@@ -610,7 +607,7 @@ class TestReadmeRange:
 
 
 def readme_template(heading):
-    section = README.read_text().split(f"#### {heading}\n", 1)[1]
+    section = documentation().split(f"#### {heading}\n", 1)[1]
     return re.search(r"```django\n(.*?)```", section, re.DOTALL).group(1)
 
 
@@ -640,7 +637,7 @@ class TestReadmeReplacement:
         assert soup.find(attrs={"aria-hidden": "true"}) is None
 
     def test_the_example_reads_only_what_the_list_hands_its_template(self):
-        surface = TemplateSurface(README.read_text(), PACK_TEMPLATES)
+        surface = TemplateSurface(documentation(), PACK_TEMPLATES)
         handed = {row["path"]: row["handed"] for row in surface.listed()}[
             "daisyui/required_marker.html"
         ]

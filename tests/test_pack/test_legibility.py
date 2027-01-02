@@ -7,13 +7,13 @@ from pathlib import Path
 import pytest
 from bs4 import BeautifulSoup
 
+from tests.documentation import documentation
 from tools.legibility.catalogue import Catalogue
 from tools.legibility.exceptions import KnownExceptions
 from tools.legibility.reader import Reader, Uncovered
 from tools.legibility.themes import COLOURS, THEMES_CSS, Themes
 
 ROOT = Path(__file__).parent.parent.parent
-README = ROOT / "README.md"
 TEMPLATES = ROOT / "mvp_forms" / "templates"
 TAGS = re.compile(r"\{%.*?%\}|\{\{.*?\}\}|\{#.*?#\}", re.DOTALL)
 CLASS_ATTRIBUTE = re.compile(r'\bclass="([^"]*)"')
@@ -21,7 +21,7 @@ THEMES = Themes.shipped()
 
 
 def published():
-    return KnownExceptions.published(README.read_text())
+    return KnownExceptions.published(documentation())
 
 
 class TestEveryTheme:

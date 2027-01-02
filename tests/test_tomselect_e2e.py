@@ -9,6 +9,7 @@ import pytest
 from django.urls import reverse
 from playwright.sync_api import expect
 
+from tests.documentation import documentation
 from tests.urls import (
     DJANGO_TOMSELECT_URL,
     HTMX_URL,
@@ -27,7 +28,6 @@ DJANGO_TOMSELECT = (
     / "django-tomselect.min.js"
 )
 HTMX = Path(__file__).parent / "data" / "htmx-2.0.10.min.js"
-README = Path(__file__).parents[1] / "README.md"
 # Marks the Tom Select a page loads itself, so a test can tell it from the
 # package's copy.
 PAGE_COPY = b"\nwindow.TomSelect.pageCopy = true;\n"
@@ -1031,7 +1031,7 @@ class TestTheEvent:
         self, page, choices_page
     ):
         widgets = re.search(
-            r"^### Tom Select widgets$(.*?)^### ", README.read_text(), re.M | re.S
+            r"^### Tom Select widgets$(.*?)^### ", documentation(), re.M | re.S
         ).group(1)
         section = re.search(r"^#### The event$(.*?)^#", widgets, re.M | re.S).group(1)
         source = re.search(r"```js\n(.*?)```", section, re.S).group(1)
