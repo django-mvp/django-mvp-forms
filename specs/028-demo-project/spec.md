@@ -68,7 +68,9 @@ Delivered before this spec was written; described from the code in https://githu
 4. **Given** the State page under Modifiers, **When** it is opened, **Then** its first example shows a disabled input and a read-only text input beside a field with help text and a required field.
 5. **Given** the same page, **When** its second example is opened, **Then** it shows two uneditable fields, one of them disabled by Django, beside an editable one.
 
-### US-5 — A developer sees the Standard fields example come back with a form-wide error
+### US-5 — A developer sees the Standard fields example come back with a form-wide error — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp-forms/pull/384
 
 Issue: https://github.com/django-mvp/django-mvp-forms/issues/366
 
@@ -93,7 +95,9 @@ Delivered before this spec was written; described from the code in https://githu
 9. **Given** the Toolbar dropdown page, **When** it is opened, **Then** its examples draw a row of filters above a list of sites: with nothing chosen, applying as soon as a value is chosen, drawn by the `<c-toolbar-dropdown>` component, with filters chosen and with a filter in error.
 10. **Given** the Toolbar inline page, **When** it is opened, **Then** its examples draw a row with fields in it, with nothing chosen, with values chosen and with a field in error.
 
-### US-7 — A developer sees every size, colour and variant, and the states of each special field and modifier
+### US-7 — A developer sees every size, colour and variant, and the states of each special field and modifier — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp-forms/pull/384
 
 Issue: https://github.com/django-mvp/django-mvp-forms/issues/366
 
@@ -105,7 +109,9 @@ Issue: https://github.com/django-mvp/django-mvp-forms/issues/366
 4. **Given** the Rating and range page, **When** it is opened, **Then** a rating and a range each carry help text and are shown in the sizes and colours they take.
 5. **Given** the Floating labels and Joined groups pages, **When** they are opened, **Then** between them they show the states that matter for a floating label and a joined group, and the sizes, colours and variants each takes.
 
-### US-8 — A developer finds every layout object the pack draws on the Layout objects pages
+### US-8 — A developer finds every layout object the pack draws on the Layout objects pages — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp-forms/pull/384
 
 Issue: https://github.com/django-mvp/django-mvp-forms/issues/366
 
@@ -124,7 +130,9 @@ Delivered before this spec was written; described from the code in https://githu
 3. **Given** the Table page, **When** it is opened, **Then** it also shows the table under a legend, a table that collapses and a collapsing table that opens because a row holds an error.
 4. **Given** the sent-back examples on either page, **When** they are opened, **Then** each arrives with a field error on a row, with no submit.
 
-### US-10 — A developer sees a formset with ordering on come back with all three kinds of error
+### US-10 — A developer sees a formset with ordering on come back with all three kinds of error — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp-forms/pull/384
 
 Issue: https://github.com/django-mvp/django-mvp-forms/issues/366
 
@@ -148,7 +156,9 @@ Delivered before this spec was written; described from the code in https://githu
 7. **Given** the Characters left page, **When** it is opened, **Then** it shows the line on a text input, on a textarea, in a formset whose rows can be added, and on a field drawn with a value already over its limit.
 8. **Given** the Choice widgets page, **When** it is opened, **Then** it shows each widget with its settings, a field in error, a disabled field, a fold, a fold set by the form for the person using it, a small size, and a fold in a formset whose rows can be added.
 
-### US-12 — A developer sees the package's own widgets in a formset whose rows can be added and in a modal
+### US-12 — A developer sees the package's own widgets in a formset whose rows can be added and in a modal — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp-forms/pull/384
 
 Issue: https://github.com/django-mvp/django-mvp-forms/issues/366
 
@@ -172,7 +182,9 @@ Delivered before this spec was written; described from the code in https://githu
 5. **Given** the django-pint page, **When** it is opened, **Then** it shows a quantity's number and unit joined, a sent form, a disabled field, the five sizes and a named unit.
 6. **Given** the django-timezone-field page, **When** it is opened, **Then** it shows a timezone control, and one with each zone's offset from GMT.
 
-### US-14 — A developer sees django-tomselect's controls in every setting the pack supports
+### US-14 — A developer sees django-tomselect's controls in every setting the pack supports — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp-forms/pull/384
 
 Issue: https://github.com/django-mvp/django-mvp-forms/issues/366
 
@@ -200,7 +212,9 @@ Delivered before this spec was written; described from the code in https://githu
 
 1. **Given** the README's "Template pack `daisyui`" section, **When** a developer reads it, **Then** every Django widget the pack draws is named there with the daisyUI component it becomes.
 
-### US-17 — A contributor runs an automated accessibility check over the demo's examples
+### US-17 — A contributor runs an automated accessibility check over the demo's examples — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp-forms/pull/384
 
 Issue: https://github.com/django-mvp/django-mvp-forms/issues/366
 

@@ -64,7 +64,9 @@ Delivered before this spec was written; described from the code in https://githu
 6. **Given** a required checkbox group, **When** a person ticks one option and submits, **Then** the browser does not hold the form back for the others.
 7. **Given** choices divided into named groups, **When** the form is drawn, **Then** each option sits under its group's name in a nested `<fieldset>`. **Given** an attribute a widget sets on one option, **When** the form is drawn, **Then** it stays on that option.
 
-### US-5 — A person using assistive technology hears that a required group of options is required
+### US-5 — A person using assistive technology hears that a required group of options is required — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp-forms/pull/384
 
 Issue: https://github.com/django-mvp/django-mvp-forms/issues/346
 
