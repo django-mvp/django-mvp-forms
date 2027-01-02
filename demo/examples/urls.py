@@ -106,7 +106,7 @@ from demo.examples.modifiers.variant import GhostForm
 from demo.examples.special_fields.checkbox_toggle_switch import NotificationsForm
 from demo.examples.special_fields.inline_choices import SurveyForm
 from demo.examples.special_fields.rating_and_range import ReviewForm
-from demo.examples.standard_fields import StandardFieldsForm
+from demo.examples.standard_fields import StandardFieldsForm, DISAGREEING
 from demo.examples.third_party.countries import (
     AddressForm,
     CountriesFirstForm,
@@ -140,6 +140,14 @@ urlpatterns = [
         ExampleView.as_view(
             form_class=StandardFieldsForm,
             template_name="demo/examples/plain_form.html",
+        ),
+    ),
+    path(
+        "standard-fields-sent/",
+        ExampleView.as_view(
+            form_class=StandardFieldsForm,
+            template_name="demo/examples/plain_form.html",
+            sent_data=DISAGREEING,
         ),
     ),
     path(

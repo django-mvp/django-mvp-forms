@@ -12,6 +12,17 @@ Send it empty to see how each kind of field shows an error.
 ../../templates/demo/examples/plain_form.html
 ```
 
+A check across two fields belongs to the form as a whole. This copy of the form
+opens as though it was just sent with Select and Radio naming different colours
+and the text left out. The form-wide error is drawn ahead of the fields, in an
+element with `role="alert"`, beside the text field's own error.
+
+```{live-example} /examples/standard-fields-sent/
+:title: A form-wide error beside a field error
+
+../../examples/standard_fields.py
+```
+
 ## What each field becomes
 
 | Django widget | daisyUI component |

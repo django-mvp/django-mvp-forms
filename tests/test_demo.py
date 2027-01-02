@@ -242,3 +242,28 @@ class TestLiveExamplesInABrowser:
                 "document.documentElement.getAttribute('data-theme') === 'dim'"
             )
         assert errors == []
+
+
+def soup_of(client, address, data=None):
+    """Return the parsed answer to a GET, or to a POST of ``data``."""
+    answer = client.get(address) if data is None else client.post(address, data)
+    return BeautifulSoup(answer.content, "html.parser")
+
+
+class TestStandardFieldsExample:
+    def test_the_sent_example_shows_a_form_wide_error_ahead_of_a_field_error(
+        self, client, db
+    ) -> None:
+        soup = soup_of(client, "/examples/standard-fields-sent/")
+
+        alert = soup.find(attrs={"role": "alert"})
+        assert "Select and Radio name different colours" in alert.get_text()
+        assert soup.find(id="id_text")["aria-invalid"] == "true"
+        first_field = soup.find(id="div_id_text")
+        assert alert.find_all_next(id="div_id_text") == [first_field]
+
+    def test_the_form_stays_a_plain_django_form(self) -> None:
+        from demo.examples.standard_fields import StandardFieldsForm
+
+        form = StandardFieldsForm()
+        assert not hasattr(form, "helper")

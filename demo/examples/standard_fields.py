@@ -43,3 +43,26 @@ class StandardFieldsForm(forms.Form):
 
     file = forms.FileField(widget=forms.FileInput, required=False)
     clearable_file = forms.FileField(required=False)
+
+    def clean(self):
+        """Refuse a select and a radio group that name different colours."""
+        cleaned = super().clean()
+        select, radio = cleaned.get("select"), cleaned.get("radio")
+        if select and radio and select != radio:
+            raise forms.ValidationError(
+                "Select and Radio name different colours. Pick the same one in both."
+            )
+        return cleaned
+
+
+# Sent back with Select and Radio disagreeing and the text left out, so the
+# form-wide error shows beside a field error on the first visit.
+DISAGREEING = {
+    "email": "someone@example.com",
+    "password": "secret",
+    "date": "2026-01-01",
+    "textarea": "Some words",
+    "select": "red",
+    "radio": "blue",
+    "checkbox": "on",
+}
