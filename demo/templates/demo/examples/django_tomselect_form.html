@@ -9,4 +9,6 @@
 {% endblock styles %}
 {% block example %}
   {% crispy form %}
+  {# A form that also holds a control of this package's own writes that control's media here, since the crispy tag writes none on this page. #}
+  {% if form.own_media %}{{ form.own_media }}{% endif %}
 {% endblock example %}

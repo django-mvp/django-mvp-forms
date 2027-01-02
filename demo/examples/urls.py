@@ -3,7 +3,16 @@
 from django.urls import path
 
 from demo.examples.custom_fields.coordinate_fields import SiteForm
+from demo.examples.custom_fields.coordinate_rows import (
+    PlaceModalForm,
+    StationLineFormSet,
+)
 from demo.examples.custom_fields.partial_date_field import SampleForm
+from demo.examples.custom_fields.partial_date_rows import (
+    VISITS,
+    DatesModalForm,
+    VisitLineFormSet,
+)
 from demo.examples.custom_widgets.characters_left import (
     NoteLineFormSet,
     NoteLineHelper,
@@ -40,6 +49,7 @@ from demo.examples.custom_widgets.image_input import (
 from demo.examples.custom_widgets.image_input import (
     ProfileForm as ImageProfileForm,
 )
+from demo.examples.custom_widgets.mask_rows import PhoneLineFormSet, PhoneModalForm
 from demo.examples.custom_widgets.number_mask import InvoiceForm
 from demo.examples.custom_widgets.partial_date_input import PartDatesForm
 from demo.examples.custom_widgets.partial_date_mask import MaskedDatesForm
@@ -56,6 +66,11 @@ from demo.examples.custom_widgets.tom_select import TopicsForm
 from demo.examples.custom_widgets.tom_select_open_list import (
     FillOrganisationForm,
     OrganisationForm,
+)
+from demo.examples.custom_widgets.tom_select_rows import (
+    BesideForm,
+    TopicLineFormSet,
+    TopicModalForm,
 )
 from demo.examples.formsets.collapsible import (
     MEMBERS,
@@ -111,6 +126,7 @@ from demo.examples.modifiers.size import SmallForm
 from demo.examples.modifiers.state import StateForm
 from demo.examples.modifiers.uneditable_field import ProfileForm as UneditableForm
 from demo.examples.modifiers.variant import GhostForm
+from demo.examples.rows import RowsHelper
 from demo.examples.special_fields.checkbox_toggle_switch import NotificationsForm
 from demo.examples.special_fields.inline_choices import SurveyForm
 from demo.examples.special_fields.rating_and_range import ReviewForm
@@ -140,6 +156,8 @@ from demo.examples.views import (
 
 MASKED = "demo/examples/masked_form.html"
 TOM_SELECT = "demo/examples/tom_select_form.html"
+ROWS = "demo/examples/rows_formset.html"
+MODAL = "demo/examples/modal_form.html"
 DJANGO_TOMSELECT = "demo/examples/django_tomselect_form.html"
 
 urlpatterns = [
@@ -313,7 +331,7 @@ urlpatterns = [
         FormsetExampleView.as_view(
             form_class=NoteLineFormSet,
             helper_class=NoteLineHelper,
-            template_name="demo/examples/characters_left_formset.html",
+            template_name="demo/examples/rows_formset.html",
         ),
     ),
     path(
@@ -362,6 +380,87 @@ urlpatterns = [
     ),
     path("partial-date-input/", ExampleView.as_view(form_class=PartDatesForm)),
     path("partial-date-select/", ExampleView.as_view(form_class=SelectDatesForm)),
+    path(
+        "pattern-mask-rows/",
+        FormsetExampleView.as_view(
+            form_class=PhoneLineFormSet,
+            helper_class=RowsHelper,
+            template_name=ROWS,
+            extra_context={"needs_imask": True},
+        ),
+    ),
+    path(
+        "pattern-mask-modal/",
+        ExampleView.as_view(
+            form_class=PhoneModalForm,
+            template_name=MODAL,
+            extra_context={
+                "needs_imask": True,
+                "dialog": "phone-dialog",
+                "opens": "Edit the phone number",
+            },
+        ),
+    ),
+    path(
+        "partial-date-rows/",
+        FormsetExampleView.as_view(
+            form_class=VisitLineFormSet,
+            helper_class=RowsHelper,
+            template_name=ROWS,
+            initial=VISITS,
+        ),
+    ),
+    path(
+        "partial-date-modal/",
+        ExampleView.as_view(
+            form_class=DatesModalForm,
+            template_name=MODAL,
+            extra_context={
+                "needs_imask": True,
+                "dialog": "dates-dialog",
+                "opens": "Edit the dates",
+            },
+        ),
+    ),
+    path(
+        "coordinate-rows/",
+        FormsetExampleView.as_view(
+            form_class=StationLineFormSet,
+            helper_class=RowsHelper,
+            template_name=ROWS,
+            extra_context={"needs_imask": True},
+        ),
+    ),
+    path(
+        "coordinate-modal/",
+        ExampleView.as_view(
+            form_class=PlaceModalForm,
+            template_name=MODAL,
+            extra_context={
+                "needs_imask": True,
+                "dialog": "place-dialog",
+                "opens": "Edit the place",
+            },
+        ),
+    ),
+    path(
+        "tom-select-rows/",
+        FormsetExampleView.as_view(
+            form_class=TopicLineFormSet, helper_class=RowsHelper, template_name=ROWS
+        ),
+    ),
+    path(
+        "tom-select-modal/",
+        ExampleView.as_view(
+            form_class=TopicModalForm,
+            template_name=MODAL,
+            extra_context={"dialog": "topic-dialog", "opens": "Edit the topic"},
+        ),
+    ),
+    path(
+        "tom-select-beside/",
+        ExampleView.as_view(form_class=BesideForm, template_name=DJANGO_TOMSELECT),
+    ),
     path(
         "tom-select/",
         ExampleView.as_view(form_class=TopicsForm, template_name=TOM_SELECT),

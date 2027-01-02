@@ -302,3 +302,54 @@ class TestFormsetExamples:
         assert "This field is required." in text
         assert "Paper is sold ten sheets or more at a time." in text
         assert "Put each item on one line only." in text
+
+
+ROWS_EXAMPLES = [
+    "/examples/pattern-mask-rows/",
+    "/examples/partial-date-rows/",
+    "/examples/coordinate-rows/",
+    "/examples/tom-select-rows/",
+]
+MODAL_EXAMPLES = [
+    "/examples/pattern-mask-modal/",
+    "/examples/partial-date-modal/",
+    "/examples/coordinate-modal/",
+    "/examples/tom-select-modal/",
+]
+
+
+class TestWidgetsInFormsetsAndModals:
+    @pytest.mark.parametrize("address", ROWS_EXAMPLES)
+    def test_a_row_can_be_added_from_the_empty_form(self, client, db, address) -> None:
+        soup = soup_of(client, address)
+
+        template = soup.find("template", id="empty-row")
+        assert "__prefix__" in template.decode_contents()
+        assert soup.find("button", id="add-row")
+
+    @pytest.mark.parametrize("address", MODAL_EXAMPLES)
+    def test_the_widget_sits_in_a_modal_that_opens_for_an_error(
+        self, client, db, address
+    ) -> None:
+        closed = soup_of(client, address).find("dialog")
+        opened = soup_of(client, address, {"name": "x"}).find("dialog")
+
+        assert not closed.has_attr("open")
+        assert opened.has_attr("open")
+        assert opened.find(attrs={"aria-invalid": "true"})
+
+    def test_the_partial_dates_start_with_their_values(self, client, db) -> None:
+        soup = soup_of(client, "/examples/partial-date-rows/")
+
+        first = soup.find_all(attrs={"name": re.compile(r"^form-0-visited")})
+        assert [tag.get("value") for tag in first if tag.get("value")] == ["2019"]
+
+    def test_a_control_of_this_package_sits_beside_django_tomselect_and_a_select(
+        self, client, db
+    ) -> None:
+        soup = soup_of(client, "/examples/tom-select-beside/")
+
+        assert soup.find("select", attrs={"name": "topic", "data-tom-select": True})
+        assert soup.find("select", attrs={"name": "country"})
+        assert soup.find("select", attrs={"name": "stock"})
+        assert soup.find("script", src=re.compile("mvp_forms/tomselect.js"))

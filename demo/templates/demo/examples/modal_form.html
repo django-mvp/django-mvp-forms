@@ -3,6 +3,7 @@
 {% block example %}
   {# The pack draws nothing that opens the modal: the page does, by its id. #}
   <button type="button" class="btn btn-primary mb-4"
-          onclick="document.getElementById('address-dialog').showModal()">Edit the address</button>
+          onclick="document.getElementById('{{ dialog|default:"address-dialog" }}').showModal()">{{ opens|default:"Edit the address" }}</button>
   {% crispy form %}
+  {% if needs_imask %}{% include "demo/examples/imask.html" %}{% endif %}
 {% endblock example %}

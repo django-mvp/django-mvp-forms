@@ -54,6 +54,7 @@ is the page's own work, and this page does it with a few lines of its own.
 :title: Notes, with rows you can add
 
 ../../examples/custom_widgets/characters_left.py
+../../templates/demo/examples/rows_formset.html
 ```
 
 ## Show a value that is over the limit

@@ -14,6 +14,7 @@
     </div>
   </form>
   {{ form.media }}
+  {% if needs_imask %}{% include "demo/examples/imask.html" %}{% endif %}
   {# Adding a row to a formset is the project's job, so this page does it with a few lines of its own. #}
   <script>
     document.getElementById("add-row").addEventListener("click", function () {
