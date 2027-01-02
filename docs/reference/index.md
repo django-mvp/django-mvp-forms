@@ -82,8 +82,8 @@ of the modifiers, the `Choice` layout object and the formset panels: it still im
 
 | Name | Kind | What it is | Guide |
 | --- | --- | --- | --- |
-| `DrawnButton` | class | Draw one button for one render, with the choices that apply to it. | Listed in `__all__`; no guide describes it |
-| `FieldInput` | class | Draw one bound field's widget for one render. | Listed in `__all__`; no guide describes it |
+| `DrawnButton` | class | Draw one button for one render, with the choices that apply to it. | [Replacing one template](../developer/replacing-one-template.md#the-objects-a-replacement-reads) |
+| `FieldInput` | class | Draw one bound field's widget for one render. | [Replacing one template](../developer/replacing-one-template.md#the-objects-a-replacement-reads) |
 
 ### `mvp_forms.fields`
 
@@ -100,7 +100,7 @@ of the modifiers, the `Choice` layout object and the formset panels: it still im
 | Name | Kind | What it is | Guide |
 | --- | --- | --- | --- |
 | `FormsetPanel` | class | How a formset's panels are set out: their legend, and whether they collapse. | [Formsets](../developer/formsets.md) |
-| `FormsetTable` | class | Lay a formset's forms out as the rows and columns of one table. | Listed in `__all__`; no guide describes it |
+| `FormsetTable` | class | Lay a formset's forms out as the rows and columns of one table. | [Replacing one template](../developer/replacing-one-template.md#the-objects-a-replacement-reads) |
 | `StackedForms` | class | Each form of a stacked formset as a panel, stated as `FormChoices(forms=...)`. | [Formsets](../developer/formsets.md) |
 | `TablePanel` | class | The panel a formset's table is drawn in, stated as `FormChoices(table=...)`. | [Formsets](../developer/formsets.md) |
 
