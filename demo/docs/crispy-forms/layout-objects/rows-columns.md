@@ -1,6 +1,6 @@
 # Rows and columns
 
-`Row`, `Column` and `Div` set fields out on the page. `HTML` puts a piece of
+`Row`, `Column`, `Div` and `MultiField` set fields out on the page. `HTML` puts a piece of
 markup between them. All four come from `crispy_forms.layout`, and the pack
 draws them as daisyUI.
 
@@ -11,6 +11,22 @@ container that holds its field.
 :title: A row of two columns, a note and a div
 
 ../../../examples/layout_objects/rows_columns.py
+```
+
+## A group of fields, and a hidden input
+
+`MultiField` draws its fields in a fieldset under the label you give it. Each
+field keeps its own label, help text and error. `Hidden` adds an input nobody
+sees: this form carries `<input type="hidden" name="step" value="delivery">`
+after the notes, and sends it with the rest. Look at the page's source to find
+it. Both come from `crispy_forms.layout`.
+
+Send the form empty to see each error beside its field inside the group.
+
+```{live-example} /examples/multi-field/
+:title: Three fields grouped under one legend, and a hidden input
+
+../../../examples/layout_objects/multi_field.py
 ```
 
 ## Buttons

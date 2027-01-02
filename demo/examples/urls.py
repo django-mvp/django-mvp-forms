@@ -84,6 +84,7 @@ from demo.examples.layout_objects.joined_search import JoinedSearchForm
 from demo.examples.layout_objects.joined_text import HeatFlowForm
 from demo.examples.layout_objects.marked_errors import ApplicationForm
 from demo.examples.layout_objects.modal import AddressForm as ModalForm
+from demo.examples.layout_objects.multi_field import DeliveryForm
 from demo.examples.layout_objects.multi_widget_field import EventForm
 from demo.examples.layout_objects.rows_columns import DetailsForm
 from demo.examples.layout_objects.tabs import ProfileForm
@@ -106,7 +107,7 @@ from demo.examples.modifiers.variant import GhostForm
 from demo.examples.special_fields.checkbox_toggle_switch import NotificationsForm
 from demo.examples.special_fields.inline_choices import SurveyForm
 from demo.examples.special_fields.rating_and_range import ReviewForm
-from demo.examples.standard_fields import StandardFieldsForm, DISAGREEING
+from demo.examples.standard_fields import DISAGREEING, StandardFieldsForm
 from demo.examples.third_party.countries import (
     AddressForm,
     CountriesFirstForm,
@@ -176,6 +177,7 @@ urlpatterns = [
     path("form-text/", ExampleView.as_view(form_class=EnquiryForm)),
     path("form-text-sizes/", ExampleView.as_view(form_class=FormTextSizesForm)),
     path("rows-columns/", ExampleView.as_view(form_class=DetailsForm)),
+    path("multi-field/", ExampleView.as_view(form_class=DeliveryForm)),
     path("button-holder/", ExampleView.as_view(form_class=HolderForm)),
     path("form-actions/", ExampleView.as_view(form_class=ActionsForm)),
     path("joined-groups/", ExampleView.as_view(form_class=PhoneForm)),

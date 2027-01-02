@@ -267,3 +267,21 @@ class TestStandardFieldsExample:
 
         form = StandardFieldsForm()
         assert not hasattr(form, "helper")
+
+
+class TestLayoutObjectsExamples:
+    def test_a_multi_field_groups_its_fields_each_with_its_own_error(
+        self, client, db
+    ) -> None:
+        soup = soup_of(client, "/examples/multi-field/", {})
+
+        group = soup.find("legend", string=re.compile("Delivery address")).parent
+        for name in ("street", "town", "postcode"):
+            assert group.find(id=f"id_{name}_error") is not None
+
+    def test_the_form_carries_a_hidden_input(self, client, db) -> None:
+        soup = soup_of(client, "/examples/multi-field/")
+
+        hidden = soup.find("input", attrs={"name": "step"})
+        assert hidden["type"] == "hidden"
+        assert hidden["value"] == "delivery"
