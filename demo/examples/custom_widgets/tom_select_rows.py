@@ -47,7 +47,7 @@ class TopicModalForm(forms.Form):
 
 
 class BesideForm(forms.Form):
-    """This package's control, django-tomselect's and a stock select, one above the next."""
+    """A control of this package, one of django-tomselect and a stock select."""
 
     topic = forms.ChoiceField(
         label="Topic (TomSelect of this package)",

@@ -1,4 +1,4 @@
-"""Partial dates holding initial values, in a formset whose rows can be added and in a modal."""
+"""Partial dates with initial values, in a formset that adds rows and in a modal."""
 
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Submit

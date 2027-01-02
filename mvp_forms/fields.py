@@ -286,9 +286,11 @@ class CoordinateField(forms.DecimalField):
         Returns:
             The number with the field's decimal places, or the number.
         """
-        if (
-            not number.is_finite() or number.as_tuple().exponent >= -self.decimal_places  # type: ignore[operator]
-        ):
+        # Only NaN and infinity have an exponent that is not an int, and the
+        # field always has decimal places, which __init__ checks.
+        exponent = number.as_tuple().exponent
+        places = cast("int", self.decimal_places)
+        if not isinstance(exponent, int) or exponent >= -places:
             return number
         try:
             return number.quantize(self.places(), rounding=rounding)
