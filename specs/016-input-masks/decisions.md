@@ -44,7 +44,7 @@ the goals, the constitution and the decision records. Longer rationale is in `de
   `dispatch`, `format` and `parse`. IMask's date mask needs two of those functions for any format
   but its default, so the four widgets take no JavaScript function, and a date is masked with a
   pattern whose day, month and year are number ranges. A partial date has a widget of its own,
-  described under [Partial dates](https://github.com/django-mvp/django-mvp-forms#partial-dates).
+  described under [Partial dates](https://github.com/django-mvp/django-mvp-forms/blob/main/docs/developer/partial-dates.md#partial-dates).
   Recorded as FR-005 to FR-016 and under Out of scope.
 
 ### D1. One widget for each kind of mask
