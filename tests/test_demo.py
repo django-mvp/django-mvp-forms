@@ -398,3 +398,39 @@ class TestDjangoTomselectExamples:
         assert page.find("form", attrs={"hx-get": True})
         assert page.find("select") is None
         assert fetched.find(id="fetched-form").find("select", attrs={"name": "country"})
+
+
+def classes_on(soup, *tags):
+    """Return every class on the elements of the given tag names."""
+    return {name for tag in soup.find_all(tags) for name in tag.get("class", [])}
+
+
+class TestEveryChoiceExamples:
+    def test_every_size_colour_and_variant_is_on_an_input_and_a_button(
+        self, client, db
+    ) -> None:
+        from mvp_forms.modifiers import Modifiers
+
+        drawn = set()
+        for address in ("every-size", "every-colour", "every-variant"):
+            drawn |= classes_on(
+                soup_of(client, f"/examples/{address}/"), "input", "button"
+            )
+
+        for kind in ("size", "color", "variant"):
+            for component in ("input", "btn"):
+                table = Modifiers.tables[kind][component]
+                assert set(table.values()) <= drawn, (kind, component)
+
+    def test_the_size_example_draws_one_field_and_one_button_apart(
+        self, client, db
+    ) -> None:
+        soup = soup_of(client, "/examples/size/")
+
+        assert "textarea-lg" in soup.find("textarea")["class"]
+        buttons = {
+            tag.get_text(strip=True): tag["class"]
+            for tag in soup.find_all(["button", "input"])
+            if "btn" in tag.get("class", [])
+        }
+        assert "btn-lg" in buttons["Preview"]

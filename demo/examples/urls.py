@@ -103,6 +103,7 @@ from demo.examples.layout_objects.form_text import EnquiryForm
 from demo.examples.layout_objects.form_text_sizes import FormTextSizesForm
 from demo.examples.layout_objects.joined_groups import PhoneForm
 from demo.examples.layout_objects.joined_search import JoinedSearchForm
+from demo.examples.layout_objects.joined_states import JoinedStatesForm
 from demo.examples.layout_objects.joined_text import HeatFlowForm
 from demo.examples.layout_objects.marked_errors import ApplicationForm
 from demo.examples.layout_objects.modal import AddressForm as ModalForm
@@ -118,18 +119,33 @@ from demo.examples.layout_objects.toolbar_dropdown import (
 from demo.examples.layout_objects.toolbar_inline import SiteInlineForm
 from demo.examples.modifiers.attached_text import PriceForm
 from demo.examples.modifiers.colour import ColouredForm
+from demo.examples.modifiers.every_choice import (
+    EveryColourForm,
+    EverySizeForm,
+    EveryVariantForm,
+)
 from demo.examples.modifiers.field_with_buttons import SearchForm
 from demo.examples.modifiers.floating_field import NameForm
 from demo.examples.modifiers.floating_labels import SignInForm
+from demo.examples.modifiers.floating_states import FloatingStatesForm
 from demo.examples.modifiers.inline_field import FilterForm
 from demo.examples.modifiers.size import SmallForm
 from demo.examples.modifiers.state import StateForm
 from demo.examples.modifiers.uneditable_field import ProfileForm as UneditableForm
 from demo.examples.modifiers.variant import GhostForm
 from demo.examples.rows import RowsHelper
+from demo.examples.special_fields.boolean_drawings import (
+    CheckboxStatesForm,
+    SwitchStatesForm,
+    ToggleStatesForm,
+)
 from demo.examples.special_fields.checkbox_toggle_switch import NotificationsForm
 from demo.examples.special_fields.inline_choices import SurveyForm
 from demo.examples.special_fields.rating_and_range import ReviewForm
+from demo.examples.special_fields.rating_range_choices import (
+    RangeChoicesForm,
+    RatingChoicesForm,
+)
 from demo.examples.standard_fields import DISAGREEING, StandardFieldsForm
 from demo.examples.third_party.countries import (
     AddressForm,
@@ -200,6 +216,31 @@ urlpatterns = [
     path("size/", ExampleView.as_view(form_class=SmallForm)),
     path("colour/", ExampleView.as_view(form_class=ColouredForm)),
     path("variant/", ExampleView.as_view(form_class=GhostForm)),
+    path("every-size/", ExampleView.as_view(form_class=EverySizeForm)),
+    path("every-colour/", ExampleView.as_view(form_class=EveryColourForm)),
+    path("every-variant/", ExampleView.as_view(form_class=EveryVariantForm)),
+    path(
+        "checkbox-states/",
+        ExampleView.as_view(form_class=CheckboxStatesForm, sent_empty=True),
+    ),
+    path(
+        "toggle-states/",
+        ExampleView.as_view(form_class=ToggleStatesForm, sent_empty=True),
+    ),
+    path(
+        "switch-states/",
+        ExampleView.as_view(form_class=SwitchStatesForm, sent_empty=True),
+    ),
+    path("rating-choices/", ExampleView.as_view(form_class=RatingChoicesForm)),
+    path("range-choices/", ExampleView.as_view(form_class=RangeChoicesForm)),
+    path(
+        "floating-states/",
+        ExampleView.as_view(form_class=FloatingStatesForm, sent_empty=True),
+    ),
+    path(
+        "joined-states/",
+        ExampleView.as_view(form_class=JoinedStatesForm, sent_empty=True),
+    ),
     path("tabs/", ExampleView.as_view(form_class=ProfileForm)),
     path(
         "marked-errors/",

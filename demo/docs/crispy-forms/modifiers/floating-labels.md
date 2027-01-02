@@ -35,3 +35,16 @@ A floating label is for an input, a textarea or a select. The form's statement
 is passed over for any other field, such as a checkbox, a radio group, a rating
 or a field with attached text. The same statement on one of those fields raises
 `InvalidChoice`. A disabled field keeps its ordinary label.
+
+## States, sizes, colours and the variant
+
+A floating label on an empty field, a filled one, one with help text, a
+disabled one, a required one left empty, and a select, then in each size, each
+colour and the ghost variant. The form opens as though sent, so the required
+field shows its error.
+
+```{live-example} /examples/floating-states/
+:title: Floating labels in each state and choice
+
+../../../examples/modifiers/floating_states.py
+```

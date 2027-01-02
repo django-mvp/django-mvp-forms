@@ -27,3 +27,20 @@ neither has a variant.
 | `range` | An `IntegerField`, a `FloatField` or a `DecimalField` | `min_value`, `max_value` and `step_size`. |
 
 Any other field raises `InvalidChoice` when the form is drawn.
+
+## Help text, sizes and colours
+
+A rating and a range each take help text, drawn under them as under any field,
+and each size and colour, stated in a `Choice`.
+
+```{live-example} /examples/rating-choices/
+:title: A rating in each size and colour
+
+../../../examples/special_fields/rating_range_choices.py
+```
+
+```{live-example} /examples/range-choices/
+:title: A range in each size and colour
+
+../../../examples/special_fields/rating_range_choices.py
+```
