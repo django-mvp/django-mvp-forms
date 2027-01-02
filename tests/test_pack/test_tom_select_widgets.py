@@ -2,13 +2,13 @@
 
 import json
 import re
-from pathlib import Path
 
 import pytest
 from django import forms
 
 from mvp_forms.modifiers import Choice, FormChoices
 from mvp_forms.widgets import TomSelectMultiple
+from tests.documentation import documentation
 from tests.forms import (
     FRUIT,
     StockMultipleForm,
@@ -27,9 +27,6 @@ SOURCES = [
 ]
 FORM_WIDE = SOURCES[:2]
 WHOLE_FORM = [*FORM_WIDE, SOURCES[3]]
-
-
-README = Path(__file__).parents[2] / "README.md"
 
 
 def selected_values(select):
@@ -295,7 +292,7 @@ class TestTomSelect:
         self, draw
     ):
         section = re.search(
-            r"^### Tom Select widgets$(.*?)^### ", README.read_text(), re.M | re.S
+            r"^### Tom Select widgets$(.*?)^### ", documentation(), re.M | re.S
         ).group(1)
         source = re.search(r"```python\n(.*?)```", section, re.S).group(1)
         names = {}
@@ -355,7 +352,7 @@ class TestTheSettings:
 class TestTheReadmesExample:
     def test_the_form_it_gives_draws_the_widgets_select(self, draw):
         section = re.search(
-            r"^### Tom Select widgets$(.*?)^### ", README.read_text(), re.M | re.S
+            r"^### Tom Select widgets$(.*?)^### ", documentation(), re.M | re.S
         ).group(1)
         source = re.search(r"```python\n(.*?)```", section, re.S).group(1)
         names = {}
@@ -372,7 +369,7 @@ class TestTheReadmesGroupsExample:
     def test_the_form_it_gives_draws_groups_and_one_disabled_option(self, draw):
         section = re.search(
             r"^#### Groups and unavailable options$(.*?)^#",
-            README.read_text(),
+            documentation(),
             re.M | re.S,
         ).group(1)
         source = re.search(r"```python\n(.*?)```", section, re.S).group(1)
