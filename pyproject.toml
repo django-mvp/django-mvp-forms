@@ -80,6 +80,7 @@ dev = [
     "django-timezone-field>=7.2.2",
     "django-controlled-vocabularies>=0.4.0",
     "pydoclint>=0.6",
+    "axe-playwright-python>=0.1.10",
 ]
 
 [tool.uv.sources]
@@ -212,6 +213,7 @@ non-mirror-paths = [
   "tests/test_plain_install.py",
   "tests/plain/",
   "tests/test_demo.py",
+  "tests/test_demo_accessibility_e2e.py",
   "tests/test_pack/",
   "tests/test_imask_e2e.py",
   "tests/test_coordinates_e2e.py",

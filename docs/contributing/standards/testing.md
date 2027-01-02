@@ -183,6 +183,11 @@ code to make a test pass.
   django-crispy-forms and this package) and draws a form through every layout object and widget.
   It fails when a template of the pack is drawn by none of them, so a new template or layout object
   is added to `tests/plain/draw.py` with it.
+- **The demo's examples are checked for accessibility** in `tests/test_demo_accessibility_e2e.py`,
+  which injects axe-core from the `axe-playwright-python` development dependency into each
+  example Playwright opens, and runs only the rules a test names. A problem it finds is filed as an
+  issue, and the examples it affects are marked as strict expected failures naming that issue, so
+  the mark has to come off once the issue is fixed.
 - **A deprecation this package raises fails the test that triggers it.** `pyproject.toml` turns
   `DeprecationWarning` and `PendingDeprecationWarning` from `mvp_forms` into errors. The layout
   objects the pack is retiring are ignored there, and the tests that check their warning catch it
