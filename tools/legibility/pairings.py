@@ -87,7 +87,7 @@ class Ink:
 
     @property
     def words(self) -> str:
-        """Describe the ink for a reader of the README.
+        """Describe the ink for a reader of the themes guide.
 
         Returns:
             Text built from names and shares, such as `` `base-content` at 60% ``.

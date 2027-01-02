@@ -65,13 +65,13 @@ class UnreadTag(Exception):
 
 
 class TemplateSurface:
-    """The templates a package distributes, read against the README's list of them.
+    """The templates a package distributes, read against the documented list.
 
     It asserts nothing: ``disagreements`` returns every way the list and the
     package differ, and a test decides what to do with them.
 
     Args:
-        readme: The text of the README holding the list.
+        readme: The text of the documentation holding the list.
         templates_directory: The directory the package's templates are in. A
             template's path is its path under this directory, as Django names it.
         withdrawn: The paths the package has moved away from. The package no
@@ -165,7 +165,7 @@ class TemplateSurface:
         return route
 
     def listed(self) -> list[dict[str, Any]]:
-        """Return the rows of the README's table.
+        """Return the rows of the documented table.
 
         Returns:
             One dict per row, in order, with ``path``, ``draws``, ``handed`` (a
@@ -185,7 +185,7 @@ class TemplateSurface:
         return rows
 
     def listed_supported(self) -> list[dict[str, Any]]:
-        """Return the rows of the README's table of a supported package's templates.
+        """Return the rows of the documented table of a supported package's templates.
 
         Returns:
             One dict per row, in order, with ``path``, ``draws`` and ``found``,
@@ -206,7 +206,7 @@ class TemplateSurface:
 
         Args:
             columns: The number of cells a row has.
-            section: The text to read. By default, the README's section on
+            section: The text to read. By default, the section on
                 replacing one template, up to the next heading of the third
                 level or above.
 

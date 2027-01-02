@@ -9,8 +9,8 @@ from tools.legibility.themes import Theme
 class KnownExceptions:
     """The pairings that fall short of the standard under a shipped theme.
 
-    The README's table is the one list. These methods find what the check measures,
-    read what the README publishes and say how the two differ.
+    The themes guide's table is the one list. These methods find what the check
+    measures, read what the themes guide publishes and say how the two differ.
     """
 
     START = "<!-- known-exceptions:start -->"
@@ -50,7 +50,7 @@ class KnownExceptions:
         Args:
             measurements: What the reader read.
             theme: The theme to calculate under.
-            published: What the README lists.
+            published: What the themes guide lists.
 
         Returns:
             One line per form state and pairing, giving the state, the theme, the
@@ -74,7 +74,7 @@ class KnownExceptions:
         """Read the table between the two markers.
 
         Args:
-            text: The README.
+            text: The themes guide.
 
         Returns:
             The themes that each pairing is published under, by the pairing's name.
@@ -127,11 +127,11 @@ class KnownExceptions:
     def unlisted(
         cls, found: Mapping[str, set[str]], published: Mapping[str, set[str]]
     ) -> dict[str, set[str]]:
-        """Find what the check finds and the README does not publish.
+        """Find what the check finds and the themes guide does not publish.
 
         Args:
             found: What the check measured.
-            published: What the README lists.
+            published: What the themes guide lists.
 
         Returns:
             The themes found and not published, by pairing name.
@@ -142,11 +142,11 @@ class KnownExceptions:
     def stale(
         cls, found: Mapping[str, set[str]], published: Mapping[str, set[str]]
     ) -> dict[str, set[str]]:
-        """Find what the README publishes and the check no longer finds.
+        """Find what the themes guide publishes and the check no longer finds.
 
         Args:
             found: What the check measured.
-            published: What the README lists.
+            published: What the themes guide lists.
 
         Returns:
             The themes published and not found, by pairing name.
