@@ -124,3 +124,13 @@ A replacement copied from one of the pack's templates calls the pack's tags and 
 A release that renames one of the two, or one of their options, keeps the old name working for one minor version. For that version the old name raises a `DeprecationWarning` naming the new one, and the CHANGELOG says what replaces it.
 
 Every other tag and filter of the pack is internal: `daisyui_button_size`, `daisyui_sized`, `daisyui_host_template`, `daisyui_layout_object`, `daisyui_formset_table` and the filters `daisyui_classes`, `daisyui_shown`, `daisyui_date_part` and `daisyui_tab_group`. Any release can rename, change or remove one, a patch release included, so a replacement that calls one may need changing when you upgrade. A tag that no longer exists fails with `TemplateSyntaxError` the first time the template is drawn, so your tests find it.
+
+## The objects a replacement reads
+
+`drawn` and `table` are objects of the pack's own classes, built for one render by the tags. A project reads their properties in a template and never builds one itself:
+
+- `drawn` from `{% daisyui_field %}` is a `mvp_forms.drawing.FieldInput`, the drawing of one bound field's widget.
+- `drawn` from `{% daisyui_button %}` is a `mvp_forms.drawing.DrawnButton`, the drawing of one button.
+- `table` in `daisyui/table_inline_formset_table.html` is a `mvp_forms.formsets.FormsetTable`, a formset laid out as one table. That template builds it itself with the internal `daisyui_formset_table` tag, and reads `table.columns`, the first form's visible fields, and `table.rows`, each with its `form` and its `cells`, one bound field for each column. A replacement of that template copies the tag with the rest.
+
+The properties a pack template reads, the ones in the table above and in this section, are promised as a listed path is, and no other member of the three classes is. That is why the classes are in their modules' `__all__` (ADR 0029).
