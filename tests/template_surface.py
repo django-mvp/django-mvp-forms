@@ -65,7 +65,7 @@ class UnreadTag(Exception):
 
 
 class TemplateSurface:
-    """The templates a package distributes, read against the documentation's list of them.
+    """The templates a package distributes, read against the documented list.
 
     It asserts nothing: ``disagreements`` returns every way the list and the
     package differ, and a test decides what to do with them.

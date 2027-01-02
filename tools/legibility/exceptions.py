@@ -9,8 +9,8 @@ from tools.legibility.themes import Theme
 class KnownExceptions:
     """The pairings that fall short of the standard under a shipped theme.
 
-    The themes guide's table is the one list. These methods find what the check measures,
-    read what the themes guide publishes and say how the two differ.
+    The themes guide's table is the one list. These methods find what the check
+    measures, read what the themes guide publishes and say how the two differ.
     """
 
     START = "<!-- known-exceptions:start -->"
