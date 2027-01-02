@@ -353,3 +353,48 @@ class TestWidgetsInFormsetsAndModals:
         assert soup.find("select", attrs={"name": "country"})
         assert soup.find("select", attrs={"name": "stock"})
         assert soup.find("script", src=re.compile("mvp_forms/tomselect.js"))
+
+
+class TestDjangoTomselectExamples:
+    def test_a_sent_form_shows_what_it_cleaned_to(self, client, db) -> None:
+        soup = soup_of(
+            client,
+            "/examples/django-tomselect/beside/",
+            {"country": "Kenya", "continent": "africa", "city": "Nairobi"},
+        )
+
+        status = soup.find(id="cleaned")
+        assert "Nairobi" in status.get_text()
+        assert "africa" in status.get_text()
+
+    def test_every_size_colour_the_variant_and_the_states_are_drawn(
+        self, client, db
+    ) -> None:
+        from demo.examples.third_party.tomselect import COLOURS, SIZES
+
+        soup = soup_of(client, "/examples/django-tomselect/modifiers/")
+        classes = {
+            name for tag in soup.find_all("select") for name in tag.get("class", [])
+        }
+
+        assert {f"select-{size}" for size in SIZES} - {"select-md"} <= classes
+        assert {f"select-{colour}" for colour in COLOURS} <= classes
+        assert "select-ghost" in classes
+        assert soup.find("select", attrs={"name": "disabled"}).has_attr("disabled")
+        assert soup.find("select", attrs={"name": "in_error"})["aria-invalid"] == "true"
+
+    def test_a_control_sits_in_a_modal_and_in_a_table(self, client, db) -> None:
+        modal = soup_of(client, "/examples/django-tomselect/modal/")
+        table = soup_of(client, "/examples/django-tomselect/table/")
+
+        assert modal.find("dialog").find("select", attrs={"name": "country"})
+        assert table.find("td").find_parent("table")
+        assert table.find("select", attrs={"name": "form-0-country"}).find_parent("td")
+
+    def test_the_fetched_form_is_drawn_only_when_fetched(self, client, db) -> None:
+        page = soup_of(client, "/examples/django-tomselect/fetched/")
+        fetched = soup_of(client, "/examples/django-tomselect/fetched/?fetch=1")
+
+        assert page.find("form", attrs={"hx-get": True})
+        assert page.find("select") is None
+        assert fetched.find(id="fetched-form").find("select", attrs={"name": "country"})

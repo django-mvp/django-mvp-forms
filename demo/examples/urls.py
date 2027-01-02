@@ -144,10 +144,18 @@ from demo.examples.third_party.pint import (
     SizedForm,
 )
 from demo.examples.third_party.timezone import MeetingForm
-from demo.examples.third_party.tomselect import ResearchForm
+from demo.examples.third_party.tomselect import (
+    BesideStockForm,
+    ResearchForm,
+    VisitFormSet,
+    VisitHelper,
+)
+from demo.examples.third_party.tomselect import ModalForm as TomSelectModalForm
+from demo.examples.third_party.tomselect import ModifiersForm as TomSelectModifiersForm
 from demo.examples.third_party.vocabularies import SENT as VOCABULARIES_SENT
 from demo.examples.third_party.vocabularies import DatasetForm
 from demo.examples.views import (
+    CleanedExampleView,
     ExampleView,
     FormsetExampleView,
     StoredFilesExampleView,
@@ -560,7 +568,46 @@ urlpatterns = [
     ),
     path(
         "django-tomselect/",
-        ExampleView.as_view(form_class=ResearchForm, template_name=DJANGO_TOMSELECT),
+        CleanedExampleView.as_view(
+            form_class=ResearchForm, template_name=DJANGO_TOMSELECT
+        ),
+    ),
+    path(
+        "django-tomselect/beside/",
+        CleanedExampleView.as_view(
+            form_class=BesideStockForm, template_name=DJANGO_TOMSELECT
+        ),
+    ),
+    path(
+        "django-tomselect/modifiers/",
+        ExampleView.as_view(
+            form_class=TomSelectModifiersForm,
+            template_name=DJANGO_TOMSELECT,
+            sent_data={},
+        ),
+    ),
+    path(
+        "django-tomselect/modal/",
+        ExampleView.as_view(
+            form_class=TomSelectModalForm,
+            template_name=DJANGO_TOMSELECT,
+            extra_context={"opens": "Edit the country", "dialog": "country-dialog"},
+        ),
+    ),
+    path(
+        "django-tomselect/table/",
+        FormsetExampleView.as_view(
+            form_class=VisitFormSet,
+            helper_class=VisitHelper,
+            template_name="demo/examples/django_tomselect_formset.html",
+        ),
+    ),
+    path(
+        "django-tomselect/fetched/",
+        ExampleView.as_view(
+            form_class=BesideStockForm,
+            template_name="demo/examples/django_tomselect_fetched.html",
+        ),
     ),
     path(
         "controlled-vocabularies/",
