@@ -19,6 +19,6 @@
   {% endif %}
   {% include "daisyui/layout/join_element.html" %}{{ inputs }}</div>
   {{ hidden }}
-  {% for field in members %}{% include "daisyui/field_messages.html" %}{% endfor %}
+  {% for field in members %}{% include "daisyui/field_messages.html" with member_label=field.label %}{% endfor %}
 </fieldset>
 {% endif %}{% endwith %}

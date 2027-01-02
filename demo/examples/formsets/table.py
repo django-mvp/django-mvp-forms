@@ -2,24 +2,15 @@
 
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Submit
-from django import forms
-from django.forms import formset_factory
 
+# The same order lines as the Stacked page, with the same checks across a line
+# and across the order, so the two pages draw the same errors.
+from demo.examples.formsets.stacked import (  # noqa: F401
+    OrderLineFormSet,
+    sent_with_every_error,
+)
 from mvp_forms.formsets import TablePanel
 from mvp_forms.modifiers import FormChoices
-
-ITEMS = [("", "---------"), ("pen", "Pen"), ("ink", "Ink"), ("paper", "Paper")]
-
-
-class OrderLineForm(forms.Form):
-    """One line of an order."""
-
-    item = forms.ChoiceField(choices=ITEMS)
-    quantity = forms.IntegerField(min_value=1, help_text="How many to order.")
-    unit_price = forms.DecimalField(min_value=0, decimal_places=2)
-
-
-OrderLineFormSet = formset_factory(OrderLineForm, extra=2, can_delete=True)
 
 
 class OrderHelper(FormHelper):

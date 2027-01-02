@@ -57,3 +57,27 @@ been typed. Use it for a value of more than one shape.
 
 ../../examples/custom_widgets/dynamic_mask.py
 ```
+
+## In a formset, and in a modal
+
+A masked field works in a row added to a formset in the browser, with no script
+of yours: the mask script acts on an input that arrives after the page. Adding
+the row is the page's own work, and this page does it with a few lines of its
+own.
+
+```{live-example} /examples/pattern-mask-rows/
+:title: Phone numbers, with rows you can add
+
+../../examples/custom_widgets/mask_rows.py
+../../templates/demo/examples/rows_formset.html
+```
+
+The same field in a modal opens with the page's button. It is drawn open, with
+its error inside, when the form comes back with one.
+
+```{live-example} /examples/pattern-mask-modal/
+:title: A phone number in a modal
+
+../../examples/custom_widgets/mask_rows.py
+../../templates/demo/examples/modal_form.html
+```

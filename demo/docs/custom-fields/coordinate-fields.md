@@ -19,3 +19,26 @@ first, which a GeoDjango `PointField` takes.
 | `decimal_places` | The most decimal places accepted. Six by default. |
 
 The input is masked with IMask, which the host project loads.
+
+## In a formset, and in a modal
+
+A latitude and a longitude work in a row added to a formset in the browser,
+with no script of yours. Adding the row is the page's own work, and this page
+does it with a few lines of its own.
+
+```{live-example} /examples/coordinate-rows/
+:title: Stations, with rows you can add
+
+../../examples/custom_fields/coordinate_rows.py
+../../templates/demo/examples/rows_formset.html
+```
+
+The same field in a modal opens with the page's button. It is drawn open, with
+its error inside, when the form comes back with one.
+
+```{live-example} /examples/coordinate-modal/
+:title: A point in a modal
+
+../../examples/custom_fields/coordinate_rows.py
+../../templates/demo/examples/modal_form.html
+```

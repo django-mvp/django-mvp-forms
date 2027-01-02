@@ -82,8 +82,6 @@ class FieldInput:
             named by an ``aria-label``.
         show_errors: Whether the form draws errors. Without them the input has
             no error modifier and no description naming the error element.
-        show_help: Whether the field's help text is drawn. Without it the input
-            has no description naming the help text.
         choices: The form's statement of size, colour, variant and label, if any.
         placed: The ``Choice`` of a layout around the field, if any. It wins
             over the form's statement for this field, and the field's entry in
@@ -106,6 +104,11 @@ class FieldInput:
             no label, named by an ``aria-label``, as an item of the join, and a
             floating label passes it over. A hidden field is not a member and is
             drawn as it is.
+        show_help: Whether the field's help text is drawn. Without it the input
+            has no description naming the help text.
+        row_errors: The id of the element holding the form-wide errors of the
+            table row the field is drawn in, if any. The input is described by
+            it too, since a screen reader announces no description on a row.
 
     Raises:
         InvalidChoice: A size, colour, variant or label stated for the form or
@@ -191,7 +194,7 @@ class FieldInput:
         "range": "range-error",
     }
 
-    def __init__(
+    def __init__(  # noqa: DOC503
         self,
         field: BoundField,
         show_labels: bool = True,
@@ -208,8 +211,10 @@ class FieldInput:
         unlabelled: bool = False,
         member: bool = False,
         show_help: bool = True,
+        row_errors: str = "",
     ) -> None:
         self.field = field
+        self.row_errors = row_errors if show_errors else ""
         self.show_help = show_help
         self.choices = choices or FormChoices()
         self.own = self.own_choice(self.choices, placed)
@@ -363,7 +368,7 @@ class FieldInput:
             return False
         return True
 
-    def resolve_modifiers(
+    def resolve_modifiers(  # noqa: DOC502
         self,
         choices: FormChoices,
         own: Choice,
@@ -1082,6 +1087,16 @@ class FieldInput:
             attrs["aria-describedby"] = self.description
         if self.hides_help and self.error_description:
             attrs["aria-describedby"] = self.error_description
+        if (
+            self.row_errors
+            and not self.is_group
+            and "aria-describedby" not in self.field.field.widget.attrs
+        ):
+            attrs["aria-describedby"] = " ".join(
+                part
+                for part in (self.description, self.error_description, self.row_errors)
+                if part
+            )
         return attrs
 
     @property
@@ -1168,6 +1183,28 @@ class FieldInput:
         )
 
     @property
+    def announces_required(self) -> bool:
+        """Whether a group says it is required in words only assistive technology reads.
+
+        The required marker is hidden from assistive technology, which hears
+        ``required`` on an input instead. Django writes none on the options of a
+        checkbox group, nor on any group when the form turns it off, so the
+        group's legend says it.
+
+        Returns:
+            True when the field is a required group whose options carry no
+            ``required``.
+        """
+        field = self.field
+        if not (self.is_group and field.field.required):
+            return False
+        # The widget drawn decides, since a rating draws a select as radios.
+        options_carry_required = field.form.use_required_attribute and (
+            self.widget.use_required_attribute(field.initial)
+        )
+        return not options_carry_required
+
+    @property
     def requires_aria_label(self) -> bool:
         """Whether the input needs a name of its own because no label is drawn."""
         widget = self.field.field.widget
@@ -1177,6 +1214,11 @@ class FieldInput:
             and "aria-label" not in widget.attrs
             and not self.is_group
         )
+
+    @property
+    def hides_invalid(self) -> bool:
+        """Whether Django would mark the input invalid for errors not drawn."""
+        return not self.show_errors and bool(self.field.errors)
 
     @property
     def hides_error_element(self) -> bool:
@@ -1200,15 +1242,14 @@ class FieldInput:
     def group_description(self) -> str:
         """The ids a group's fieldset is described by, or an empty string.
 
-        Names the help text, then the error element, for whichever is drawn.
+        Names the help text, then the error element, for whichever is drawn,
+        then the form-wide errors of the table row the group is drawn in.
 
         Returns:
             The space-separated ids, or an empty string.
         """
-        ids = [self.description] if self.description else []
-        if self.error_description:
-            ids.append(self.error_description)
-        return " ".join(ids)
+        ids = (self.description, self.error_description, self.row_errors)
+        return " ".join(part for part in ids if part)
 
     @property
     def is_select_rating(self) -> bool:
@@ -1218,8 +1259,9 @@ class FieldInput:
     def render(self) -> SafeString:
         """Return the widget drawn with the pack's attributes.
 
-        With errors off, a field with errors and no help text has nothing for
-        its description to name, which ``as_widget`` cannot express, so the
+        With errors off, a field with errors is not announced as invalid, since
+        nothing on the page says why, and when it has no help text its
+        description names nothing. ``as_widget`` can express neither, so the
         widget is rendered from the attributes Django would have built. A select
         drawn as a rating is rendered the same way, because Django would describe
         each star, and the fieldset carries the description.
@@ -1232,13 +1274,16 @@ class FieldInput:
             The widget's markup.
         """
         if (
-            (self.hides_error_element and not self.description)
+            self.hides_invalid
             or (self.hides_help and not self.error_description)
             or self.is_select_rating
         ):
             widget = self.widget
             attrs = self.field.build_widget_attrs(self.attrs, widget)
-            attrs.pop("aria-describedby", None)
+            if self.is_select_rating or "aria-describedby" not in self.attrs:
+                attrs.pop("aria-describedby", None)
+            if self.hides_invalid:
+                attrs.pop("aria-invalid", None)
             if self.field.auto_id and "id" not in widget.attrs:
                 attrs.setdefault("id", self.field.auto_id)
             drawn = widget.render(
@@ -1277,7 +1322,7 @@ class DrawnButton:
     default_color = "btn-primary"
     class_attribute = re.compile(r'( class=")([^"]*)(")')
 
-    def __init__(
+    def __init__(  # noqa: DOC502
         self,
         button: Any,
         choices: FormChoices | None = None,

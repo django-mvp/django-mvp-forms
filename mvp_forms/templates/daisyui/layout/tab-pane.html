@@ -1,5 +1,5 @@
 {% load daisyui %}
-{% daisyui_in_error div fields as in_error %}
+{% daisyui_in_error div as in_error %}
 {% with pane_class=div.css_class|daisyui_classes %}
 <input type="radio" name="daisyui-tab-group"{% if div.active %} checked{% endif %} form="" class="tab text-base-content" aria-label="{{ div.name }}"{% if in_error %} aria-describedby="{{ div.css_id }}-error"{% endif %}>
 <div{% if div.css_id %} id="{{ div.css_id }}"{% endif %} class="tab-content mt-4{% if pane_class %} {{ pane_class }}{% endif %}"{{ div.flat_attrs }}>

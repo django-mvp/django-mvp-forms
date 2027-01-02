@@ -1,6 +1,6 @@
 # ADR 0081 — Every tab and accordion group holding an error is marked with a status dot and a hidden description
 
-**Status:** accepted. Numbered 0059 when it landed, beside the joined-group record of that number, and renumbered 0081.
+**Status:** accepted. Numbered 0059 when it landed, beside the joined-group record of that number, and renumbered 0081. Amended by [ADR 0085](0085-a-field-whose-errors-are-hidden-is-not-announced-as-invalid.md): a tab or group holds an error when the form has one in a field it holds, not when its drawn fields contain `aria-invalid="true"`.
 
 ## Decision
 

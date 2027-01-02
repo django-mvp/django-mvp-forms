@@ -63,7 +63,7 @@ Delivered before this spec was written; described from the code in https://githu
 ### The script
 
 - `mvp_forms/image-input.js` comes with the form's media and needs nothing else on the page. It acts once however often the page includes it, and listens on the document, so an input added later is covered. It previews a chosen image, offers to revert it, keeps choosing a file and ticking the removal checkbox apart, writes the status line into a polite live region, shows a stored image that will not load as missing, and with `show_input=False` hides the file input and reveals the thumbnail as a button. It is tested in Chrome (ADR 0046).
-- The status region is shown at the moment it is written, so a screen reader may miss its first announcement (https://github.com/django-mvp/django-mvp-forms/issues/346).
+- The status region stays on the page from the start, empty when there is nothing to say, so a screen reader hears the first message written to it.
 
 ### Where to see it
 

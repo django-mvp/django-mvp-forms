@@ -18,7 +18,13 @@ from django.utils.translation import gettext_lazy
 from mvp_forms.deprecation import host_template, retiring_layout_object
 from mvp_forms.drawing import DrawnButton, FieldInput, without_upstream_classes
 from mvp_forms.formsets import FormsetTable, StackedForms, TablePanel
-from mvp_forms.layout import Join, ToolbarDropdown, ToolbarInline
+from mvp_forms.layout import (
+    Join,
+    ToolbarDropdown,
+    ToolbarInline,
+    drawn_form,
+    holds_invalid_field,
+)
 from mvp_forms.modifiers import (
     INHERIT,
     Choice,
@@ -47,7 +53,7 @@ TAB_GROUP_PLACEHOLDER = 'name="daisyui-tab-group"'
 
 
 @register.simple_tag(takes_context=True)
-def daisyui_button(context: Context, button: Any) -> DrawnButton:
+def daisyui_button(context: Context, button: Any) -> DrawnButton:  # noqa: DOC502
     """Return the pack's drawing of a button.
 
     Used as ``{% daisyui_button input as drawn %}``. A button in a layout is
@@ -77,7 +83,7 @@ def daisyui_button(context: Context, button: Any) -> DrawnButton:
 
 
 @register.simple_tag(takes_context=True)
-def daisyui_button_size(context: Context, ordinary: str = "") -> str:
+def daisyui_button_size(context: Context, ordinary: str = "") -> str:  # noqa: DOC502
     """Return the size class of a button the pack draws inside a layout object.
 
     Used for the control that dismisses an ``Alert``, which belongs to the
@@ -127,7 +133,7 @@ def daisyui_sized(context: Context, drawn: str) -> str:
 
 
 @register.simple_tag(takes_context=True)
-def daisyui_field(context: Context, field: BoundField, **decoration: Any) -> FieldInput:
+def daisyui_field(context: Context, field: BoundField, **decoration: Any) -> FieldInput:  # noqa: DOC502
     """Return the pack's drawing of a bound field's widget.
 
     Used as ``{% daisyui_field field as drawn %}``: the frame asks the result
@@ -169,6 +175,7 @@ def daisyui_field(context: Context, field: BoundField, **decoration: Any) -> Fie
     in_row = context.get(ToolbarInline.context_name) is True
     if in_row:
         decoration["unlabelled"] = True
+    drawn_form.set(field.form)
     return FieldInput(
         field,
         show_labels=context.get("form_show_labels") != False,  # noqa: E712
@@ -177,6 +184,7 @@ def daisyui_field(context: Context, field: BoundField, **decoration: Any) -> Fie
         placed=placed if isinstance(placed, Choice) else None,
         wrapper_class=context.get("wrapper_class") or "",
         show_help=not in_row,
+        row_errors=context.get("daisyui_row_errors") or "",
         **decoration,
     )
 
@@ -217,6 +225,9 @@ def daisyui_stacked_form(
             its forms are drawn.
         form: The form to draw.
         number: The form's position in the formset, counting from one.
+
+    Returns:
+        The drawn panel.
     """
     choices = FormChoices.lookup(context, formset)
     panel = choices.forms if choices else StackedForms()
@@ -234,6 +245,9 @@ def daisyui_table_panel(context: Context, formset: BaseFormSet) -> str:
     Args:
         context: The template context.
         formset: The formset to draw.
+
+    Returns:
+        The drawn panel, or an empty string when the formset has no forms.
     """
     choices = FormChoices.lookup(context, formset)
     panel = choices.table if choices else TablePanel()
@@ -249,7 +263,7 @@ def daisyui_table_panel(context: Context, formset: BaseFormSet) -> str:
 
 
 @register.simple_tag(takes_context=True)
-def daisyui_host_template(context: Context, path: str) -> str:
+def daisyui_host_template(context: Context, path: str) -> str:  # noqa: DOC502
     """Return the path to draw where the pack used to draw a template it has moved.
 
     Used as ``{% daisyui_host_template "daisyui/old.html" as name %}`` followed by
@@ -372,7 +386,7 @@ def daisyui_layout_object(context: Context, layout_object: Any) -> SafeString:
 
 
 @register.simple_tag(takes_context=True)
-def daisyui_toolbar_dropdown(
+def daisyui_toolbar_dropdown(  # noqa: DOC502
     context: Context,
     field: Any = None,
     fields: Any = None,
@@ -474,7 +488,7 @@ def component_fields(component: str, field: Any, fields: Any) -> list[BoundField
 
 
 @register.simple_tag(takes_context=True)
-def daisyui_toolbar_inline(
+def daisyui_toolbar_inline(  # noqa: DOC502
     context: Context,
     field: Any = None,
     fields: Any = None,
@@ -512,25 +526,31 @@ def daisyui_toolbar_inline(
 
 
 @register.simple_tag
-def daisyui_in_error(container: Any, fields: str) -> bool:
+def daisyui_in_error(container: Any) -> bool:
     """Return whether a container of fields holds one that is in error.
 
-    The pack's own tabs, accordion groups and modals know it from the fields
-    they hold. A container the pack does not draw, from django-crispy-forms,
-    does not, so the fields it drew are searched for the attribute that marks a
-    field in error.
+    The form is asked, never the markup drawn, so a container is marked for an
+    error whether or not the form shows its errors. The pack's own tabs,
+    accordion groups and modals ask the form they are drawn in. A container
+    from django-crispy-forms asks the form whose fields it has just drawn.
 
     Args:
         container: The ``div`` or ``modal`` a container's template is handed.
-        fields: What the container drew for its fields.
 
     Returns:
         True when a visible field in it is in error.
     """
     in_error = getattr(container, "in_error", None)
-    if in_error is None:
-        return 'aria-invalid="true"' in fields
-    return bool(in_error)
+    if in_error is not None:
+        return bool(in_error)
+    form = drawn_form.get()
+    if form is None:
+        return False
+    # A form drawn earlier in the request that is not this container's own holds
+    # none of its fields.
+    names = [pointer.name for pointer in container.get_field_names()]
+    owns = all(name in form.fields for name in names)
+    return owns and holds_invalid_field(container, form)
 
 
 @register.simple_tag

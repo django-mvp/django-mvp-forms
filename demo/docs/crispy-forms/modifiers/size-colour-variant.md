@@ -8,10 +8,11 @@ All three examples draw the same five fields from `base.py`.
 
 ## Size
 
-`xs`, `sm`, `md`, `lg` or `xl`. Buttons follow the form's size.
+`xs`, `sm`, `md`, `lg` or `xl`. Buttons follow the form's size. Here the notes
+and the preview button each take a size of their own, in a `Choice`.
 
 ```{live-example} /examples/size/
-:title: A small form with large notes
+:title: A small form with large notes and a large button
 
 ../../../examples/modifiers/size.py
 ../../../examples/modifiers/base.py
@@ -40,4 +41,27 @@ Inputs have one variant, `ghost`. Buttons have `outline`, `soft`, `dash`,
 
 ../../../examples/modifiers/variant.py
 ../../../examples/modifiers/base.py
+```
+
+## Every choice
+
+Each size, each colour and each variant, stated in a `Choice` around one input
+and around one button.
+
+```{live-example} /examples/every-size/
+:title: Each size on an input and a button
+
+../../../examples/modifiers/every_choice.py
+```
+
+```{live-example} /examples/every-colour/
+:title: Each colour on an input and a button
+
+../../../examples/modifiers/every_choice.py
+```
+
+```{live-example} /examples/every-variant/
+:title: The input's variant and each button variant
+
+../../../examples/modifiers/every_choice.py
 ```

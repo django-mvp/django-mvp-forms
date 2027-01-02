@@ -3,6 +3,7 @@
 import datetime
 import re
 from decimal import Decimal, InvalidOperation
+from typing import Any
 
 from django import forms
 from django.utils.dates import MONTHS
@@ -31,7 +32,7 @@ class FramedParts:
     is drawn in its frame under its name, by ``mvp_forms/widgets/framed_parts.html``.
     """
 
-    def frame_parts(self, context):
+    def frame_parts(self, context: dict[str, Any]) -> dict[str, Any]:
         """Move each part's classes onto its frame and name the frame.
 
         Args:
@@ -61,7 +62,7 @@ class PointInput(FramedParts, forms.MultiWidget):
         re.IGNORECASE,
     )
 
-    def __init__(self, attrs=None):
+    def __init__(self, attrs: dict[str, Any] | None = None) -> None:
         """Build the latitude and the longitude parts.
 
         Args:
@@ -77,7 +78,7 @@ class PointInput(FramedParts, forms.MultiWidget):
         """Move each part's classes onto the frame drawn around it."""
         return self.frame_parts(super().get_context(name, value, attrs))
 
-    def decompress(self, value):
+    def decompress(self, value: Any) -> list[Any]:
         """Split a point into its latitude and longitude.
 
         Args:
@@ -126,7 +127,7 @@ class PointInput(FramedParts, forms.MultiWidget):
             ) from None
 
     @staticmethod
-    def check_srid(srid):
+    def check_srid(srid: int | None) -> None:
         """Refuse a spatial reference whose numbers are not degrees of WGS84.
 
         Args:
@@ -155,7 +156,14 @@ class RangeInput(FramedParts, forms.MultiWidget):
     template_name = "mvp_forms/widgets/range.html"
     ends = (_("Min"), _("Max"))
 
-    def __init__(self, attrs=None, *, joined=None, compact=None, separator=None):
+    def __init__(
+        self,
+        attrs: dict[str, Any] | None = None,
+        *,
+        joined: bool | None = None,
+        compact: bool | None = None,
+        separator: str | Promise | None = None,
+    ) -> None:
         """Build the two ends.
 
         Args:
@@ -207,7 +215,7 @@ class RangeInput(FramedParts, forms.MultiWidget):
                 part["attrs"]["class"] = "w-full min-w-0"
         return context
 
-    def decompress(self, value):
+    def decompress(self, value: Any) -> list[Any]:
         """Split a range into its low and its high end.
 
         Args:
@@ -261,7 +269,7 @@ class PartialDateInput(forms.MultiWidget):
     class Media:
         js = scripts("partial-date.js")
 
-    def __init__(self, attrs=None):
+    def __init__(self, attrs: dict[str, Any] | None = None) -> None:
         """Build the parts.
 
         Args:
@@ -319,7 +327,7 @@ class PartialDateInput(forms.MultiWidget):
         year, *rest = [*str(value).split("-"), "", ""][:3]
         return [year, *(part.zfill(2) if part else "" for part in rest)]
 
-    def value_from_datadict(self, data, files, name):
+    def value_from_datadict(self, data: Any, files: Any, name: str) -> Any:
         """Join what the parts hold, dropping empty parts from the right.
 
         A part holding a hyphen would be read as two, so the parts are returned

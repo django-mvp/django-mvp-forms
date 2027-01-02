@@ -2,13 +2,27 @@
 
 Name `daisyui/table_inline_formset.html` as the helper's `template` and the
 same formset is drawn as a table: one row for each form, one column for each
-field, with the labels as the column headings. The table is drawn in a panel,
+field, the order and delete boxes included, with the labels as the column headings. The table is drawn in a panel,
 the way a `Fieldset` is drawn.
 
 Send the form empty. An error sits in the row and cell it belongs to.
 
 ```{live-example} /examples/formset-table/
 :title: The lines of an order as a table
+
+../../../examples/formsets/table.py
+```
+
+## All three kinds of error
+
+A formset has three kinds of error: a field's own, one that belongs to a form as
+a whole (from the form's `clean`) and one that belongs to the whole formset
+(from the formset's `clean`). This order is sent back with all three: the
+second line has no quantity, the third orders two sheets of paper, which are sold
+ten at a time, and pens are on two lines. The formset's error is drawn once above the table, and a line's own error in the first cell of its row, where every input of the row is described by it.
+
+```{live-example} /examples/formset-table-errors/
+:title: The order as a table, sent back with every kind of error
 
 ../../../examples/formsets/table.py
 ```

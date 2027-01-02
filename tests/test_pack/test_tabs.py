@@ -394,3 +394,21 @@ class TestTabHolderErrorMarker:
         soup = draw("{% crispy form %}", form=form)
 
         assert labels_of(marked(soup)) == ["Two"]
+
+
+class TestTabErrorMarkerAcrossRequests:
+    """A tab of django-crispy-forms asks the form drawn in its own request."""
+
+    def test_a_form_drawn_in_an_earlier_request_never_marks_a_tab(self, draw, db):
+        from crispy_forms.layout import Field
+        from django.core.signals import request_started
+
+        earlier = StructureForm(data_without("second"), layout=["second"])
+        draw("{% crispy form %}", form=earlier)
+        request_started.send(sender=None)
+        bare = Field("second", template="tests/bare_field.html")
+        later = StructureForm(data_without(), layout=[TabHolder(Tab("One", bare))])
+
+        soup = draw("{% crispy form %}", form=later)
+
+        assert marked(soup) == []

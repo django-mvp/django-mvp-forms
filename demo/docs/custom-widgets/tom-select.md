@@ -113,3 +113,38 @@ as the control's name, chosen or not.
 To put a Tom Select filter in a toolbar, use the
 [toolbar dropdown](../crispy-forms/layout-objects/toolbar-dropdown.md), which
 keeps a row of filters compact.
+
+## In a formset, and in a modal
+
+A control in a row added to a formset in the browser starts with no script of
+yours. Adding the row is the page's own work, and this page does it with a few
+lines of its own.
+
+```{live-example} /examples/tom-select-rows/
+:title: Topics, with rows you can add
+
+../../examples/custom_widgets/tom_select_rows.py
+../../templates/demo/examples/rows_formset.html
+```
+
+The same field in a modal opens with the page's button. It is drawn open, with
+its error inside, when the form comes back with one.
+
+```{live-example} /examples/tom-select-modal/
+:title: A topic in a modal
+
+../../examples/custom_widgets/tom_select_rows.py
+../../templates/demo/examples/modal_form.html
+```
+
+## Beside django-tomselect and a stock select
+
+This package's control, a control of django-tomselect and a stock select, one
+above the next. The pack draws all three at the same size, in the same frame.
+
+```{live-example} /examples/tom-select-beside/
+:title: This package's control, django-tomselect's and a stock select
+
+../../examples/custom_widgets/tom_select_rows.py
+../../templates/demo/examples/django_tomselect_form.html
+```

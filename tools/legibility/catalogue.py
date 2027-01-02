@@ -152,7 +152,7 @@ class Catalogue:
     def disabled(cls) -> Iterator[tuple[str, str, forms.BaseForm]]:
         """Describe the forms of disabled and read-only fields.
 
-        Returns:
+        Yields:
             The name, the template text and the form of each.
         """
         yield "disabled inputs", FILTER, DisabledInputsForm()
@@ -177,7 +177,7 @@ class Catalogue:
     def inputs(cls) -> Iterator[tuple[str, forms.BaseForm]]:
         """Describe the inputs drawn once per colour, variant and size.
 
-        Returns:
+        Yields:
             The name and the form of each.
         """
         kinds = (
@@ -195,10 +195,9 @@ class Catalogue:
 
     @classmethod
     def sweeps(cls) -> Iterator[tuple[str, forms.BaseForm]]:
-        """Describe the choice widgets, a rating and a range, each drawn once per
-        colour and size.
+        """Describe the choice widgets, a rating and a range, once per colour and size.
 
-        Returns:
+        Yields:
             The name and the form of each.
         """
         drawn = (
@@ -221,7 +220,7 @@ class Catalogue:
     def buttons(cls) -> Iterator[tuple[str, forms.BaseForm]]:
         """Describe the buttons drawn once per size, colour, variant and pair.
 
-        Returns:
+        Yields:
             The name and the form of each.
         """
         colours = tuple(Modifiers.colors["btn"])
@@ -250,7 +249,7 @@ class Catalogue:
     def alerts(cls) -> Iterator[tuple[str, forms.BaseForm]]:
         """Describe an alert in each colour, with its dismiss button.
 
-        Returns:
+        Yields:
             The name and the form of each.
         """
         for colour in Modifiers.colors["btn"]:
@@ -259,7 +258,7 @@ class Catalogue:
 
     @classmethod
     @functools.cache
-    def measurements(cls) -> list[Measurement]:
+    def measurements(cls) -> list[Measurement]:  # noqa: DOC502
         """Read every state. The pack's output is the same under every theme.
 
         Returns:

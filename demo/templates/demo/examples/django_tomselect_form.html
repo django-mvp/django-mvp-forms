@@ -8,5 +8,19 @@
   <script src="{% static 'django_tomselect/js/django-tomselect.min.js' %}"></script>
 {% endblock styles %}
 {% block example %}
+  {% if dialog %}
+    {# The pack draws nothing that opens the modal: the page does, by its id. #}
+    <button type="button" class="btn btn-primary mb-4" onclick="document.getElementById('{{ dialog }}').showModal()">{{ opens }}</button>
+  {% endif %}
   {% crispy form %}
+  {# A form that also holds a control of this package's own writes that control's media here, since the crispy tag writes none on this page. #}
+  {% if form.own_media %}{{ form.own_media }}{% endif %}
+  {% if cleaned %}
+    <div class="mt-4" id="cleaned">
+      <p class="font-semibold">The form cleaned to:</p>
+      <dl>
+        {% for label, value in cleaned %}<dt class="font-semibold">{{ label }}</dt><dd><code>{{ value|default_if_none:"None" }}</code></dd>{% endfor %}
+      </dl>
+    </div>
+  {% endif %}
 {% endblock example %}

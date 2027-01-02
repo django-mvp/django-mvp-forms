@@ -3,7 +3,16 @@
 from django.urls import path
 
 from demo.examples.custom_fields.coordinate_fields import SiteForm
+from demo.examples.custom_fields.coordinate_rows import (
+    PlaceModalForm,
+    StationLineFormSet,
+)
 from demo.examples.custom_fields.partial_date_field import SampleForm
+from demo.examples.custom_fields.partial_date_rows import (
+    VISITS,
+    DatesModalForm,
+    VisitLineFormSet,
+)
 from demo.examples.custom_widgets.characters_left import (
     NoteLineFormSet,
     NoteLineHelper,
@@ -40,6 +49,7 @@ from demo.examples.custom_widgets.image_input import (
 from demo.examples.custom_widgets.image_input import (
     ProfileForm as ImageProfileForm,
 )
+from demo.examples.custom_widgets.mask_rows import PhoneLineFormSet, PhoneModalForm
 from demo.examples.custom_widgets.number_mask import InvoiceForm
 from demo.examples.custom_widgets.partial_date_input import PartDatesForm
 from demo.examples.custom_widgets.partial_date_mask import MaskedDatesForm
@@ -57,6 +67,11 @@ from demo.examples.custom_widgets.tom_select_open_list import (
     FillOrganisationForm,
     OrganisationForm,
 )
+from demo.examples.custom_widgets.tom_select_rows import (
+    BesideForm,
+    TopicLineFormSet,
+    TopicModalForm,
+)
 from demo.examples.formsets.collapsible import (
     MEMBERS,
     MemberFormSet,
@@ -65,12 +80,19 @@ from demo.examples.formsets.collapsible import (
     TitledHelper,
     sent_back,
 )
-from demo.examples.formsets.stacked import OrderHelper, OrderLineFormSet
+from demo.examples.formsets.stacked import (
+    OrderHelper,
+    OrderLineFormSet,
+    sent_with_every_error,
+)
 from demo.examples.formsets.table import LINES, CollapsibleHelper
 from demo.examples.formsets.table import OrderHelper as TableOrderHelper
 from demo.examples.formsets.table import OrderLineFormSet as TableOrderLineFormSet
 from demo.examples.formsets.table import TitledHelper as TableTitledHelper
 from demo.examples.formsets.table import sent_back as table_sent_back
+from demo.examples.formsets.table import (
+    sent_with_every_error as table_sent_with_every_error,
+)
 from demo.examples.layout_objects.accordion import ChosenGroupForm, GroupWithAListForm
 from demo.examples.layout_objects.accordion import ProfileForm as AccordionForm
 from demo.examples.layout_objects.alert import NoticeForm
@@ -81,9 +103,11 @@ from demo.examples.layout_objects.form_text import EnquiryForm
 from demo.examples.layout_objects.form_text_sizes import FormTextSizesForm
 from demo.examples.layout_objects.joined_groups import PhoneForm
 from demo.examples.layout_objects.joined_search import JoinedSearchForm
+from demo.examples.layout_objects.joined_states import JoinedStatesForm
 from demo.examples.layout_objects.joined_text import HeatFlowForm
 from demo.examples.layout_objects.marked_errors import ApplicationForm
 from demo.examples.layout_objects.modal import AddressForm as ModalForm
+from demo.examples.layout_objects.multi_field import DeliveryForm
 from demo.examples.layout_objects.multi_widget_field import EventForm
 from demo.examples.layout_objects.rows_columns import DetailsForm
 from demo.examples.layout_objects.tabs import ProfileForm
@@ -95,18 +119,34 @@ from demo.examples.layout_objects.toolbar_dropdown import (
 from demo.examples.layout_objects.toolbar_inline import SiteInlineForm
 from demo.examples.modifiers.attached_text import PriceForm
 from demo.examples.modifiers.colour import ColouredForm
+from demo.examples.modifiers.every_choice import (
+    EveryColourForm,
+    EverySizeForm,
+    EveryVariantForm,
+)
 from demo.examples.modifiers.field_with_buttons import SearchForm
 from demo.examples.modifiers.floating_field import NameForm
 from demo.examples.modifiers.floating_labels import SignInForm
+from demo.examples.modifiers.floating_states import FloatingStatesForm
 from demo.examples.modifiers.inline_field import FilterForm
 from demo.examples.modifiers.size import SmallForm
 from demo.examples.modifiers.state import StateForm
 from demo.examples.modifiers.uneditable_field import ProfileForm as UneditableForm
 from demo.examples.modifiers.variant import GhostForm
+from demo.examples.rows import RowsHelper
+from demo.examples.special_fields.boolean_drawings import (
+    CheckboxStatesForm,
+    SwitchStatesForm,
+    ToggleStatesForm,
+)
 from demo.examples.special_fields.checkbox_toggle_switch import NotificationsForm
 from demo.examples.special_fields.inline_choices import SurveyForm
 from demo.examples.special_fields.rating_and_range import ReviewForm
-from demo.examples.standard_fields import StandardFieldsForm
+from demo.examples.special_fields.rating_range_choices import (
+    RangeChoicesForm,
+    RatingChoicesForm,
+)
+from demo.examples.standard_fields import DISAGREEING, StandardFieldsForm
 from demo.examples.third_party.countries import (
     AddressForm,
     CountriesFirstForm,
@@ -120,10 +160,18 @@ from demo.examples.third_party.pint import (
     SizedForm,
 )
 from demo.examples.third_party.timezone import MeetingForm
-from demo.examples.third_party.tomselect import ResearchForm
+from demo.examples.third_party.tomselect import (
+    BesideStockForm,
+    ResearchForm,
+    VisitFormSet,
+    VisitHelper,
+)
+from demo.examples.third_party.tomselect import ModalForm as TomSelectModalForm
+from demo.examples.third_party.tomselect import ModifiersForm as TomSelectModifiersForm
 from demo.examples.third_party.vocabularies import SENT as VOCABULARIES_SENT
 from demo.examples.third_party.vocabularies import DatasetForm
 from demo.examples.views import (
+    CleanedExampleView,
     ExampleView,
     FormsetExampleView,
     StoredFilesExampleView,
@@ -132,6 +180,8 @@ from demo.examples.views import (
 
 MASKED = "demo/examples/masked_form.html"
 TOM_SELECT = "demo/examples/tom_select_form.html"
+ROWS = "demo/examples/rows_formset.html"
+MODAL = "demo/examples/modal_form.html"
 DJANGO_TOMSELECT = "demo/examples/django_tomselect_form.html"
 
 urlpatterns = [
@@ -140,6 +190,14 @@ urlpatterns = [
         ExampleView.as_view(
             form_class=StandardFieldsForm,
             template_name="demo/examples/plain_form.html",
+        ),
+    ),
+    path(
+        "standard-fields-sent/",
+        ExampleView.as_view(
+            form_class=StandardFieldsForm,
+            template_name="demo/examples/plain_form.html",
+            sent_data=DISAGREEING,
         ),
     ),
     path(
@@ -158,6 +216,31 @@ urlpatterns = [
     path("size/", ExampleView.as_view(form_class=SmallForm)),
     path("colour/", ExampleView.as_view(form_class=ColouredForm)),
     path("variant/", ExampleView.as_view(form_class=GhostForm)),
+    path("every-size/", ExampleView.as_view(form_class=EverySizeForm)),
+    path("every-colour/", ExampleView.as_view(form_class=EveryColourForm)),
+    path("every-variant/", ExampleView.as_view(form_class=EveryVariantForm)),
+    path(
+        "checkbox-states/",
+        ExampleView.as_view(form_class=CheckboxStatesForm, sent_empty=True),
+    ),
+    path(
+        "toggle-states/",
+        ExampleView.as_view(form_class=ToggleStatesForm, sent_empty=True),
+    ),
+    path(
+        "switch-states/",
+        ExampleView.as_view(form_class=SwitchStatesForm, sent_empty=True),
+    ),
+    path("rating-choices/", ExampleView.as_view(form_class=RatingChoicesForm)),
+    path("range-choices/", ExampleView.as_view(form_class=RangeChoicesForm)),
+    path(
+        "floating-states/",
+        ExampleView.as_view(form_class=FloatingStatesForm, sent_empty=True),
+    ),
+    path(
+        "joined-states/",
+        ExampleView.as_view(form_class=JoinedStatesForm, sent_empty=True),
+    ),
     path("tabs/", ExampleView.as_view(form_class=ProfileForm)),
     path(
         "marked-errors/",
@@ -168,6 +251,7 @@ urlpatterns = [
     path("form-text/", ExampleView.as_view(form_class=EnquiryForm)),
     path("form-text-sizes/", ExampleView.as_view(form_class=FormTextSizesForm)),
     path("rows-columns/", ExampleView.as_view(form_class=DetailsForm)),
+    path("multi-field/", ExampleView.as_view(form_class=DeliveryForm)),
     path("button-holder/", ExampleView.as_view(form_class=HolderForm)),
     path("form-actions/", ExampleView.as_view(form_class=ActionsForm)),
     path("joined-groups/", ExampleView.as_view(form_class=PhoneForm)),
@@ -188,6 +272,14 @@ urlpatterns = [
         "formset-stacked/",
         FormsetExampleView.as_view(
             form_class=OrderLineFormSet, helper_class=OrderHelper
+        ),
+    ),
+    path(
+        "formset-stacked-errors/",
+        FormsetExampleView.as_view(
+            form_class=OrderLineFormSet,
+            helper_class=OrderHelper,
+            sent_data=sent_with_every_error(),
         ),
     ),
     path(
@@ -221,6 +313,14 @@ urlpatterns = [
         "formset-table/",
         FormsetExampleView.as_view(
             form_class=TableOrderLineFormSet, helper_class=TableOrderHelper
+        ),
+    ),
+    path(
+        "formset-table-errors/",
+        FormsetExampleView.as_view(
+            form_class=TableOrderLineFormSet,
+            helper_class=TableOrderHelper,
+            sent_data=table_sent_with_every_error(),
         ),
     ),
     path(
@@ -280,7 +380,7 @@ urlpatterns = [
         FormsetExampleView.as_view(
             form_class=NoteLineFormSet,
             helper_class=NoteLineHelper,
-            template_name="demo/examples/characters_left_formset.html",
+            template_name="demo/examples/rows_formset.html",
         ),
     ),
     path(
@@ -329,6 +429,87 @@ urlpatterns = [
     ),
     path("partial-date-input/", ExampleView.as_view(form_class=PartDatesForm)),
     path("partial-date-select/", ExampleView.as_view(form_class=SelectDatesForm)),
+    path(
+        "pattern-mask-rows/",
+        FormsetExampleView.as_view(
+            form_class=PhoneLineFormSet,
+            helper_class=RowsHelper,
+            template_name=ROWS,
+            extra_context={"needs_imask": True},
+        ),
+    ),
+    path(
+        "pattern-mask-modal/",
+        ExampleView.as_view(
+            form_class=PhoneModalForm,
+            template_name=MODAL,
+            extra_context={
+                "needs_imask": True,
+                "dialog": "phone-dialog",
+                "opens": "Edit the phone number",
+            },
+        ),
+    ),
+    path(
+        "partial-date-rows/",
+        FormsetExampleView.as_view(
+            form_class=VisitLineFormSet,
+            helper_class=RowsHelper,
+            template_name=ROWS,
+            initial=VISITS,
+        ),
+    ),
+    path(
+        "partial-date-modal/",
+        ExampleView.as_view(
+            form_class=DatesModalForm,
+            template_name=MODAL,
+            extra_context={
+                "needs_imask": True,
+                "dialog": "dates-dialog",
+                "opens": "Edit the dates",
+            },
+        ),
+    ),
+    path(
+        "coordinate-rows/",
+        FormsetExampleView.as_view(
+            form_class=StationLineFormSet,
+            helper_class=RowsHelper,
+            template_name=ROWS,
+            extra_context={"needs_imask": True},
+        ),
+    ),
+    path(
+        "coordinate-modal/",
+        ExampleView.as_view(
+            form_class=PlaceModalForm,
+            template_name=MODAL,
+            extra_context={
+                "needs_imask": True,
+                "dialog": "place-dialog",
+                "opens": "Edit the place",
+            },
+        ),
+    ),
+    path(
+        "tom-select-rows/",
+        FormsetExampleView.as_view(
+            form_class=TopicLineFormSet, helper_class=RowsHelper, template_name=ROWS
+        ),
+    ),
+    path(
+        "tom-select-modal/",
+        ExampleView.as_view(
+            form_class=TopicModalForm,
+            template_name=MODAL,
+            extra_context={"dialog": "topic-dialog", "opens": "Edit the topic"},
+        ),
+    ),
+    path(
+        "tom-select-beside/",
+        ExampleView.as_view(form_class=BesideForm, template_name=DJANGO_TOMSELECT),
+    ),
     path(
         "tom-select/",
         ExampleView.as_view(form_class=TopicsForm, template_name=TOM_SELECT),
@@ -428,7 +609,46 @@ urlpatterns = [
     ),
     path(
         "django-tomselect/",
-        ExampleView.as_view(form_class=ResearchForm, template_name=DJANGO_TOMSELECT),
+        CleanedExampleView.as_view(
+            form_class=ResearchForm, template_name=DJANGO_TOMSELECT
+        ),
+    ),
+    path(
+        "django-tomselect/beside/",
+        CleanedExampleView.as_view(
+            form_class=BesideStockForm, template_name=DJANGO_TOMSELECT
+        ),
+    ),
+    path(
+        "django-tomselect/modifiers/",
+        ExampleView.as_view(
+            form_class=TomSelectModifiersForm,
+            template_name=DJANGO_TOMSELECT,
+            sent_data={},
+        ),
+    ),
+    path(
+        "django-tomselect/modal/",
+        ExampleView.as_view(
+            form_class=TomSelectModalForm,
+            template_name=DJANGO_TOMSELECT,
+            extra_context={"opens": "Edit the country", "dialog": "country-dialog"},
+        ),
+    ),
+    path(
+        "django-tomselect/table/",
+        FormsetExampleView.as_view(
+            form_class=VisitFormSet,
+            helper_class=VisitHelper,
+            template_name="demo/examples/django_tomselect_formset.html",
+        ),
+    ),
+    path(
+        "django-tomselect/fetched/",
+        ExampleView.as_view(
+            form_class=BesideStockForm,
+            template_name="demo/examples/django_tomselect_fetched.html",
+        ),
     ),
     path(
         "controlled-vocabularies/",

@@ -1,4 +1,4 @@
-{% load daisyui %}{% daisyui_in_error div fields as in_error %}
+{% load daisyui %}{% daisyui_in_error div as in_error %}
 {% if in_error %}{% include "daisyui/layout/error_mark.html" with id=div.css_id %}{% endif %}
 <details{% if div.css_id %} id="{{ div.css_id }}"{% endif %} class="collapse collapse-arrow bg-base-200{% if div.css_class %} {{ div.css_class }}{% endif %}"{{ div.flat_attrs }}{% if div.active %} open{% endif %}>
   {% if in_error %}

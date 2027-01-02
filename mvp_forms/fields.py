@@ -4,6 +4,7 @@ import calendar
 import datetime
 import re
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
+from typing import Any, cast
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -44,12 +45,12 @@ class PartialDateField(forms.CharField):
     def __init__(
         self,
         *,
-        min_resolution="year",
-        max_resolution="day",
-        min_value=None,
-        max_value=None,
-        **kwargs,
-    ):
+        min_resolution: str = "year",
+        max_resolution: str = "day",
+        min_value: datetime.date | None = None,
+        max_value: datetime.date | None = None,
+        **kwargs: Any,
+    ) -> None:
         """State the resolutions and the dates the field accepts.
 
         Args:
@@ -197,7 +198,14 @@ class CoordinateField(forms.DecimalField):
     widget = CoordinateMaskInput
     plain_number = re.compile(r"[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)")
 
-    def __init__(self, *, min_value=None, max_value=None, decimal_places=6, **kwargs):
+    def __init__(
+        self,
+        *,
+        min_value: float | Decimal | None = None,
+        max_value: float | Decimal | None = None,
+        decimal_places: int = 6,
+        **kwargs: Any,
+    ) -> None:
         """State the range and the number of decimal places the field accepts.
 
         Args:
@@ -211,7 +219,7 @@ class CoordinateField(forms.DecimalField):
                 range, min_value is above max_value, or decimal_places is not a
                 whole number of at least zero.
         """
-        bounds = {
+        bounds: dict[str, Any] = {
             "min_value": -self.limit if min_value is None else min_value,
             "max_value": self.limit if max_value is None else max_value,
         }
@@ -246,7 +254,7 @@ class CoordinateField(forms.DecimalField):
         """Return the ``Decimal`` whose exponent is the field's decimal places."""
         return Decimal(1).scaleb(-self.decimal_places)
 
-    def prepare_value(self, value):
+    def prepare_value(self, value: Any) -> Any:
         """Round a number given in Python to the decimal places the field takes.
 
         A point that has been through a transform or float arithmetic holds ten
@@ -263,7 +271,7 @@ class CoordinateField(forms.DecimalField):
             return self.quantized(Decimal(str(value)), ROUND_HALF_EVEN)
         return value
 
-    def quantized(self, number, rounding=None):
+    def quantized(self, number: Decimal, rounding: str | None = None) -> Decimal:
         """Return a number cut to the decimal places the field takes.
 
         A number with no more places, one that is not finite and one too large
@@ -278,7 +286,11 @@ class CoordinateField(forms.DecimalField):
         Returns:
             The number with the field's decimal places, or the number.
         """
-        if not number.is_finite() or number.as_tuple().exponent >= -self.decimal_places:
+        # Only NaN and infinity have an exponent that is not an int, and the
+        # field always has decimal places, which __init__ checks.
+        exponent = number.as_tuple().exponent
+        places = cast("int", self.decimal_places)
+        if not isinstance(exponent, int) or exponent >= -places:
             return number
         try:
             return number.quantize(self.places(), rounding=rounding)
@@ -352,16 +364,16 @@ class PointField(forms.MultiValueField):
         "incomplete_longitude": _("Enter the longitude as well as the latitude."),
     }
 
-    def __init__(
+    def __init__(  # noqa: DOC502
         self,
         *,
-        min_latitude=None,
-        max_latitude=None,
-        min_longitude=None,
-        max_longitude=None,
-        decimal_places=6,
-        **kwargs,
-    ):
+        min_latitude: float | Decimal | None = None,
+        max_latitude: float | Decimal | None = None,
+        min_longitude: float | Decimal | None = None,
+        max_longitude: float | Decimal | None = None,
+        decimal_places: int = 6,
+        **kwargs: Any,
+    ) -> None:
         """State the range of each half and the number of decimal places.
 
         Args:
@@ -414,7 +426,7 @@ class PointField(forms.MultiValueField):
                 part.max_value = half.max_value
         return super().get_bound_field(form, field_name)
 
-    def prepare_value(self, value):
+    def prepare_value(self, value: Any) -> Any:
         """Split a point into its halves, each rounded to the decimal places.
 
         Args:
@@ -427,7 +439,9 @@ class PointField(forms.MultiValueField):
         if value is None:
             return None
         parts = (
-            value if isinstance(value, list | tuple) else self.widget.decompress(value)
+            value
+            if isinstance(value, list | tuple)
+            else cast("PointInput", self.widget).decompress(value)
         )
         return [
             half.prepare_value(part)

@@ -31,6 +31,22 @@ class ExampleView(FormView):
         return redirect(self.request.path)
 
 
+class CleanedExampleView(ExampleView):
+    """Draw one form, and on a valid post draw it again with what it cleaned to.
+
+    Nothing an example receives is kept.
+    """
+
+    def form_valid(self, form):
+        """Show the cleaned values under the form instead of coming back empty."""
+        cleaned = [
+            (form[name].label, value) for name, value in form.cleaned_data.items()
+        ]
+        return self.render_to_response(
+            self.get_context_data(form=form, cleaned=cleaned)
+        )
+
+
 class FormsetExampleView(ExampleView):
     """Draw one formset with the helper named beside it."""
 

@@ -1,0 +1,13 @@
+{% extends "demo/examples/django_tomselect_form.html" %}
+{% load crispy_forms_tags %}
+{% block example %}
+  {% if request.GET.fetch %}
+    <div id="fetched-form">{% crispy form %}</div>
+  {% else %}
+    {# htmx fetches this address again with fetch=1 and puts the form it draws into the slot below, as a project's own page fetches a form. #}
+    <form hx-get="{{ request.path }}" hx-vals='{"fetch": "1"}' hx-select="#fetched-form" hx-target="#slot">
+      <button type="submit" class="btn mb-4">Fetch the form</button>
+    </form>
+    <div id="slot"></div>
+  {% endif %}
+{% endblock example %}

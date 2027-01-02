@@ -1,5 +1,7 @@
 """The image input."""
 
+from typing import Any
+
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
@@ -35,18 +37,18 @@ class ImageInput(forms.ClearableFileInput):
     class Media:
         js = scripts("image-input.js")
 
-    def __init__(
+    def __init__(  # noqa: DOC502
         self,
-        attrs=None,
+        attrs: dict[str, Any] | None = None,
         *,
-        aspect_ratio=None,
-        show_input=True,
-        show_file_name=False,
-        horizontal=False,
-        align="middle",
-        height=6,
-        mask=None,
-    ):
+        aspect_ratio: float | None = None,
+        show_input: bool = True,
+        show_file_name: bool = False,
+        horizontal: bool = False,
+        align: str = "middle",
+        height: float = 6,
+        mask: str | None = None,
+    ) -> None:
         """Set how the image is shown.
 
         Args:

@@ -19,7 +19,7 @@ __all__ = [
 WITHDRAWN: dict[str, str | None] = {}
 
 
-def host_template(path: str, get_template: Callable[[str], object]) -> str:
+def host_template(path: str, get_template: Callable[[str], object]) -> str:  # noqa: DOC502
     """Return the path to draw where the pack used to draw ``path``.
 
     The pack no longer ships ``path``, so a template found there is the host
@@ -71,7 +71,7 @@ RETIRING: dict[str, str] = {
 }
 
 
-def retiring_layout_object(name: str) -> None:
+def retiring_layout_object(name: str) -> None:  # noqa: DOC502
     """Warn that the pack is drawing a layout object it will stop drawing.
 
     Args:
@@ -84,5 +84,7 @@ def retiring_layout_object(name: str) -> None:
         f"{name} is deprecated and the daisyui pack stops drawing it in the next "
         f"minor version. Use {RETIRING[name]} from mvp_forms.layout.",
         DeprecationWarning,
-        stacklevel=3,
+        # The tag that draws the field, so the warning belongs to this package
+        # and a project can filter it by the module ``mvp_forms``.
+        stacklevel=2,
     )

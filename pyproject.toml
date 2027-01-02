@@ -79,6 +79,8 @@ dev = [
     "pillow>=13.0.0",
     "django-timezone-field>=7.2.2",
     "django-controlled-vocabularies>=0.4.0",
+    "pydoclint>=0.6",
+    "axe-playwright-python>=0.1.10",
 ]
 
 [tool.uv.sources]
@@ -112,6 +114,14 @@ markers = [
 # trips Django's async-safety guard as a false positive during a live_server
 # test. Nothing here is asynchronous, so the guard is turned off.
 env = ["DJANGO_ALLOW_ASYNC_UNSAFE=1"]
+# A deprecation this package raises fails the test that triggered it, so a new
+# one is seen at once. The layout objects the pack is retiring warn on purpose,
+# and the tests that check the warning catch it with pytest.warns.
+filterwarnings = [
+    "error::DeprecationWarning:mvp_forms",
+    "error::PendingDeprecationWarning:mvp_forms",
+    "ignore:(PrependedText|AppendedText|PrependedAppendedText|FieldWithButtons) is deprecated and the daisyui pack:DeprecationWarning:mvp_forms",
+]
 
 [tool.coverage.report]
 skip_empty = true
@@ -142,12 +152,27 @@ extension = "html"
 [tool.ruff]
 extend = "ruff-base.toml"
 
+[tool.ruff.lint]
+# pydoclint's DOC codes appear in `# noqa` comments; without this, RUF100
+# strips them as unknown rules.
+external = ["DOC"]
+
 [tool.ruff.lint.extend-per-file-ignores]
 "tests/*" = ["S101", "S105", "S106", "B017", "A001", "RUF059"]
 "tools/*" = ["S101", "S105", "S106", "B017", "A001", "RUF059"]
 # The demo project is a demonstration target, never deployed: its settings
 # carry a literal SECRET_KEY on purpose.
 "demo/*" = ["S101", "S105", "S106"]
+
+[tool.pydoclint]
+style = "google"
+arg-type-hints-in-docstring = false
+check-return-types = false
+check-yield-types = false
+check-class-attributes = false
+allow-init-docstring = true
+native-mode-noqa-location = "definition"
+exclude = "/(tests|docs)/"
 
 [tool.mypy]
 files = ["mvp_forms"]
@@ -185,7 +210,10 @@ DEP002 = ["django-crispy-forms", "django-timezone-field"]
 # docs/contributing/standards/testing.md says why each is exempt.
 non-mirror-paths = [
   "tests/test_smoke.py",
+  "tests/test_plain_install.py",
+  "tests/plain/",
   "tests/test_demo.py",
+  "tests/test_demo_accessibility_e2e.py",
   "tests/test_pack/",
   "tests/test_imask_e2e.py",
   "tests/test_coordinates_e2e.py",

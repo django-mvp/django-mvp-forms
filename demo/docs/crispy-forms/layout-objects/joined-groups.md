@@ -46,3 +46,16 @@ A member must be an input or a select, a button must be a `StrictButton`,
 `Submit`, `Button` or `Reset`, and text must be `HTML`. Anything else in the
 group, such as a `Div`, raises `InvalidMember` when the form is drawn. A
 `Choice` around text that states a label or a drawing raises `InvalidChoice`.
+
+## States, sizes, colours and variants
+
+A code, a number and a button joined, with the number required and left empty,
+disabled, then in each size, each colour and the ghost variant, stated in a
+`Choice` around the `Join`. The form opens as though sent, so the first group
+shows its error.
+
+```{live-example} /examples/joined-states/
+:title: Joined groups in each state and choice
+
+../../../examples/layout_objects/joined_states.py
+```

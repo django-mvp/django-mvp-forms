@@ -8,6 +8,7 @@ imports them from here. The ``daisyui`` template pack draws each of them.
 """
 
 import copy
+from contextvars import ContextVar
 from dataclasses import dataclass
 from html import unescape
 from typing import Any, cast
@@ -113,6 +114,23 @@ def scoped_id(form: Any, context: Context, identifier: str) -> str:
         candidate = f"{base}-{number}"
     taken.add(candidate)
     return candidate
+
+
+# The form of the field the pack drew last, in this thread or task. A container
+# of django-crispy-forms draws its fields and then its template, with none of
+# the page's context, so the form its fields came from is read from here. It is
+# emptied when each request starts, so no form outlives the request it was drawn
+# in (MvpFormsConfig.ready).
+drawn_form: ContextVar[Any] = ContextVar("drawn_form", default=None)
+
+
+def forget_drawn_form(**kwargs: Any) -> None:
+    """Empty ``drawn_form``, as each request starts.
+
+    Args:
+        **kwargs: What the ``request_started`` signal sends. Not used.
+    """
+    drawn_form.set(None)
 
 
 def holds_invalid_field(layout_object: Any, form: Any, *, hidden: bool = False) -> bool:
@@ -333,6 +351,9 @@ class GroupButton:
 
         Args:
             item: The layout object.
+
+        Returns:
+            Whether a joined group can hold the object.
         """
         if isinstance(item, StrictButton):
             return True
@@ -463,7 +484,7 @@ class Join(LayoutObject):
             return unescape(strip_tags(plain)).strip()
         return plain
 
-    def members(self) -> list[Member]:
+    def members(self) -> list[Member]:  # noqa: DOC502
         """Return the fields the group holds, in the order it holds them.
 
         Returns:
@@ -477,7 +498,7 @@ class Join(LayoutObject):
         """
         return [entry for entry in self.contents() if isinstance(entry, Member)]
 
-    def contents(self) -> list[Member | GroupButton | GroupText]:
+    def contents(self) -> list[Member | GroupButton | GroupText]:  # noqa: DOC502
         """Return the fields, the buttons and the text the group holds, in order.
 
         Returns:
@@ -529,7 +550,7 @@ class Join(LayoutObject):
                 raise InvalidMember(type(item).__name__)
         return found
 
-    def draw(
+    def draw(  # noqa: DOC502
         self,
         entry: Member | GroupButton | GroupText,
         form: Any,
@@ -599,7 +620,7 @@ class Join(LayoutObject):
             )
         return drawn
 
-    def render(
+    def render(  # noqa: DOC502
         self,
         form: Any,
         context: Context,
@@ -981,7 +1002,7 @@ class ToolbarDropdown(ToolbarItem):
     script = "mvp_forms/toolbar-dropdown.js"
     first_mark = "mvp_forms_toolbar_dropdown_files"
 
-    def __init__(
+    def __init__(  # noqa: DOC503
         self,
         *fields: Any,
         label: str | None = None,
@@ -1007,7 +1028,7 @@ class ToolbarDropdown(ToolbarItem):
         self.align = align
         self.apply_on_change = apply_on_change
 
-    def button_size(self, context: Context, form: Any) -> str:
+    def button_size(self, context: Context, form: Any) -> str:  # noqa: DOC502
         """Return the class of the button's size.
 
         Args:
@@ -1051,7 +1072,7 @@ class ToolbarDropdown(ToolbarItem):
         marks[self.first_mark] = True
         return True
 
-    def render(
+    def render(  # noqa: DOC502
         self,
         form: Any,
         context: Context,
@@ -1135,7 +1156,7 @@ class ToolbarInline(ToolbarItem):
     template = "%s/layout/toolbar_inline.html"
     context_name = "daisyui_toolbar_inline"
 
-    def __init__(
+    def __init__(  # noqa: DOC502
         self,
         *fields: Any,
         size: str | None = None,

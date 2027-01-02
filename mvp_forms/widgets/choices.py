@@ -4,7 +4,8 @@ They draw the choices of a radio or checkbox group as large toggles.
 """
 
 import html
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
+from typing import Any
 
 from django import forms
 from django.utils.functional import Promise
@@ -69,7 +70,7 @@ class ChoiceLayout:
         return option
 
     @staticmethod
-    def plain_text(label):
+    def plain_text(label: object) -> str:
         """Return a label as the plain text a person reads.
 
         Args:
@@ -80,7 +81,7 @@ class ChoiceLayout:
             marked safe, and as it is otherwise.
         """
         if isinstance(label, SafeData):
-            return html.unescape(strip_tags(label))
+            return html.unescape(strip_tags(str(label)))
         return str(label)
 
     def get_context(self, name, value, attrs):
@@ -120,37 +121,46 @@ class FoldedChoices(ChoiceLayout):
     gains ``shown``, ``folded`` and ``fold_label``, the developer's words for
     the button or the package's own. Each option gains ``folded``. The widget's
     media names the script.
-
-    Args:
-        attrs: HTML attributes for each input.
-        choices: The choices to draw.
-        show: The values of the choices that stay on show, or ``None`` for
-            every choice. It is read as text, so a model's primary key matches,
-            and a value the field does not offer is passed over. Set it on a
-            form's own copy of the widget in its ``__init__`` to follow the
-            person using the form.
-        fold_label: The words for the button that shows the folded choices.
-            Empty for the package's own words.
-        **settings: Settings of the widget's own, passed on.
-
-    Raises:
-        ValueError: ``show`` is not a collection of values, or ``fold_label``
-            is not text. The message names the setting.
     """
 
     class Media:
         js = scripts("choice-fold.js")
 
-    def __init__(self, attrs=None, choices=(), *, show=None, fold_label="", **settings):
-        """Keep the settings that were stated."""
+    def __init__(  # noqa: DOC502
+        self,
+        attrs: dict[str, Any] | None = None,
+        choices: Iterable[Any] = (),
+        *,
+        show: Iterable[Any] | None = None,
+        fold_label: str | Promise = "",
+        **settings: Any,
+    ) -> None:
+        """Keep the settings that were stated.
+
+        Args:
+            attrs: HTML attributes for each input.
+            choices: The choices to draw.
+            show: The values of the choices that stay on show, or ``None`` for
+                every choice. It is read as text, so a model's primary key matches,
+                and a value the field does not offer is passed over. Set it on a
+                form's own copy of the widget in its ``__init__`` to follow the
+                person using the form.
+            fold_label: The words for the button that shows the folded choices.
+                Empty for the package's own words.
+            **settings: Settings of the widget's own, passed on.
+
+        Raises:
+            ValueError: ``show`` is not a collection of values, or ``fold_label``
+                is not text. The message names the setting.
+        """
         if show is not None:
             Check.values("show", show)
         Check.of_type("fold_label", fold_label, (str, Promise), "text")
-        super().__init__(attrs, choices, **settings)
+        super().__init__(attrs, choices, **settings)  # type: ignore[call-arg]
         self.show = None if show is None else {str(each) for each in show}
         self.fold_label = fold_label
 
-    def values_on_show(self):
+    def values_on_show(self):  # noqa: DOC502
         """Return the values that stay on show, read as text.
 
         Returns:
@@ -202,48 +212,49 @@ class CardChoices(FoldedChoices):
     is not marked safe is escaped when drawn. An icon is drawn as the markup
     given, so the developer marks it safe.
 
-    Args:
-        attrs: HTML attributes for each input.
-        choices: The choices to draw.
-        show: As for ``FoldedChoices``.
-        fold_label: As for ``FoldedChoices``.
-        descriptions: A mapping from a choice's value to the softer text drawn
-            under its label.
-        icons: A mapping from a choice's value to the markup of its icon.
-        meta: A mapping from a choice's value to the short line drawn above its
-            label.
-        columns: The number of cards across on a wide screen: 1, 2 or 3. One
-            card sits across on a narrow screen.
-        mark: The side of the card the radio or checkbox mark is drawn on:
-            ``"end"``, after the text, or ``"start"``, before the text,
-            with the icon moved after it.
-
     Attributes:
         edge_classes: The classes of a chosen card's edge and tint when the
             pack states no colour.
-
-    Raises:
-        ValueError: A mapping is not a mapping, ``columns`` is not 1, 2 or 3,
-            or ``mark`` is not ``"start"`` or ``"end"``. The message names the
-            setting.
     """
 
     choice_component = "choice-card"
     edge_classes = "has-checked:border-primary has-checked:bg-primary/10"
 
-    def __init__(
+    def __init__(  # noqa: DOC502
         self,
-        attrs=None,
-        choices=(),
+        attrs: dict[str, Any] | None = None,
+        choices: Iterable[Any] = (),
         *,
-        descriptions=None,
-        icons=None,
-        meta=None,
-        columns=2,
-        mark="end",
-        **settings,
-    ):
-        """Keep the settings that were stated."""
+        descriptions: Mapping[Any, Any] | None = None,
+        icons: Mapping[Any, Any] | None = None,
+        meta: Mapping[Any, Any] | None = None,
+        columns: int = 2,
+        mark: str = "end",
+        **settings: Any,
+    ) -> None:
+        """Keep the settings that were stated.
+
+        Args:
+            attrs: HTML attributes for each input.
+            choices: The choices to draw.
+            descriptions: A mapping from a choice's value to the softer text
+                drawn under its label.
+            icons: A mapping from a choice's value to the markup of its icon.
+            meta: A mapping from a choice's value to the short line drawn above
+                its label.
+            columns: The number of cards across on a wide screen: 1, 2 or 3. One
+                card sits across on a narrow screen.
+            mark: The side of the card the radio or checkbox mark is drawn on:
+                ``"end"``, after the text, or ``"start"``, before the text,
+                with the icon moved after it.
+            **settings: Settings of ``FoldedChoices``, passed on: ``show`` and
+                ``fold_label``.
+
+        Raises:
+            ValueError: A mapping is not a mapping, ``columns`` is not 1, 2 or 3,
+                or ``mark`` is not ``"start"`` or ``"end"``. The message names
+                the setting.
+        """
         for setting, mapping in (
             ("descriptions", descriptions),
             ("icons", icons),
@@ -269,7 +280,7 @@ class CardChoices(FoldedChoices):
         return copied
 
     @staticmethod
-    def extra_of(mapping, value):
+    def extra_of(mapping: Mapping[Any, Any] | None, value: object) -> Any:
         """Return what a mapping holds for a choice's value, read as text.
 
         Args:
@@ -316,21 +327,30 @@ class ScaleSelect(ChoiceLayout, forms.RadioSelect):
     choice whose value is the empty string is drawn after the row, to clear the
     field.
 
-    Args:
-        attrs: HTML attributes for each input.
-        choices: The choices to draw.
-        low: The words under the first segment.
-        high: The words under the last segment.
-
-    Raises:
-        ValueError: ``low`` or ``high`` is not text. The message names it.
     """
 
     template_name = "mvp_forms/widgets/scale.html"
     input_classes = "btn join-item flex-1 h-12"
 
-    def __init__(self, attrs=None, choices=(), *, low="", high=""):
-        """Keep the words for the ends."""
+    def __init__(  # noqa: DOC502
+        self,
+        attrs: dict[str, Any] | None = None,
+        choices: Iterable[Any] = (),
+        *,
+        low: str | Promise = "",
+        high: str | Promise = "",
+    ) -> None:
+        """Keep the words for the ends.
+
+        Args:
+            attrs: HTML attributes for each input.
+            choices: The choices to draw.
+            low: The words under the first segment.
+            high: The words under the last segment.
+
+        Raises:
+            ValueError: ``low`` or ``high`` is not text. The message names it.
+        """
         Check.of_type("low", low, (str, Promise), "text")
         Check.of_type("high", high, (str, Promise), "text")
         super().__init__(attrs, choices)

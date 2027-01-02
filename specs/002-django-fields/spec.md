@@ -64,7 +64,9 @@ Delivered before this spec was written; described from the code in https://githu
 6. **Given** a required checkbox group, **When** a person ticks one option and submits, **Then** the browser does not hold the form back for the others.
 7. **Given** choices divided into named groups, **When** the form is drawn, **Then** each option sits under its group's name in a nested `<fieldset>`. **Given** an attribute a widget sets on one option, **When** the form is drawn, **Then** it stays on that option.
 
-### US-5 — A person using assistive technology hears that a required group of options is required
+### US-5 — A person using assistive technology hears that a required group of options is required — **delivered**
+
+Delivered in https://github.com/django-mvp/django-mvp-forms/pull/384
 
 Issue: https://github.com/django-mvp/django-mvp-forms/issues/346
 
@@ -157,8 +159,8 @@ Delivered before this spec was written; described from the code in https://githu
 
 ### Groups and single checkboxes
 
-- When Django marks the widget as a group (`use_fieldset`), the frame is a `<fieldset>` with a `<legend>` and is described by the help text and errors (ADR 0011, FS-001). Django adds no `aria-describedby` to a group's options; its `aria-invalid` and `disabled` reach every option.
-- The browser's required check follows Django: `CheckboxSelectMultiple` writes no `required`, a `ClearableFileInput` holding a file writes none, and every radio of a required `RadioSelect` carries it. `FieldInput` writes `aria-required` on a single input only, so a required group with no `required` on its options is not announced as required (US-5, https://github.com/django-mvp/django-mvp-forms/issues/346).
+- When Django marks the widget as a group (`use_fieldset`), the frame is a `<fieldset>` with a `<legend>` and is described by the help text and errors (ADR 0011, FS-001). Django adds no `aria-describedby` to a group's options; its `aria-invalid` and `disabled` reach every option, and `aria-invalid` is removed with errors off (ADR 0085).
+- The browser's required check follows Django: `CheckboxSelectMultiple` writes no `required`, a `ClearableFileInput` holding a file writes none, and every radio of a required `RadioSelect` carries it. `FieldInput` writes `aria-required` on a single input only. A required group whose drawn options carry no `required`, a checkbox group or any group in a form with `use_required_attribute = False`, says "required" in a visually hidden element at the end of its legend, or ends its `aria-label` with ", required" when labels are off (`FieldInput.announces_required`, US-5). A group whose options carry `required` is announced by them and gets neither.
 - A single checkbox's label holds the checkbox, carries `for`, and takes the required marker.
 
 ### Hidden fields

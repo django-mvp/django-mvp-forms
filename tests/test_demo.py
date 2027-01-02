@@ -242,3 +242,200 @@ class TestLiveExamplesInABrowser:
                 "document.documentElement.getAttribute('data-theme') === 'dim'"
             )
         assert errors == []
+
+
+def soup_of(client, address, data=None):
+    """Return the parsed answer to a GET, or to a POST of ``data``."""
+    answer = client.get(address) if data is None else client.post(address, data)
+    return BeautifulSoup(answer.content, "html.parser")
+
+
+class TestStandardFieldsExample:
+    def test_the_sent_example_shows_a_form_wide_error_ahead_of_a_field_error(
+        self, client, db
+    ) -> None:
+        soup = soup_of(client, "/examples/standard-fields-sent/")
+
+        alerts = soup.find_all(attrs={"role": "alert"})
+        assert len(alerts) == 1
+        alert = alerts[0]
+        assert alert.find("p")
+        assert soup.find(id="id_text")["aria-invalid"] == "true"
+        first_field = soup.find(id="div_id_text")
+        assert alert.find_all_next(id="div_id_text") == [first_field]
+
+    def test_the_form_stays_a_plain_django_form(self) -> None:
+        from demo.examples.standard_fields import StandardFieldsForm
+
+        form = StandardFieldsForm()
+        assert not hasattr(form, "helper")
+
+
+class TestLayoutObjectsExamples:
+    def test_a_multi_field_groups_its_fields_each_with_its_own_error(
+        self, client, db
+    ) -> None:
+        soup = soup_of(client, "/examples/multi-field/", {})
+
+        group = soup.find(id="id_street").find_parent("fieldset")
+        assert group.find("legend")
+        for name in ("street", "town", "postcode"):
+            assert group.find(id=f"id_{name}_error") is not None
+
+    def test_the_form_carries_a_hidden_input(self, client, db) -> None:
+        soup = soup_of(client, "/examples/multi-field/")
+
+        hidden = soup.find("input", attrs={"name": "step"})
+        assert hidden["type"] == "hidden"
+        assert hidden["value"] == "delivery"
+
+
+class TestFormsetExamples:
+    @pytest.mark.parametrize("name", ["stacked", "table"])
+    def test_ordering_is_on_as_well_as_deletion(self, client, db, name) -> None:
+        soup = soup_of(client, f"/examples/formset-{name}/")
+
+        assert soup.find("input", attrs={"name": "form-0-ORDER"})
+        assert soup.find("input", attrs={"name": "form-0-DELETE"})
+
+    @pytest.mark.parametrize("name", ["stacked", "table"])
+    def test_the_sent_order_shows_every_kind_of_error(self, client, db, name) -> None:
+        soup = soup_of(client, f"/examples/formset-{name}-errors/")
+
+        # One alert for the formset, one for the line that fails as a whole.
+        formset_wide, line_wide = soup.find_all(attrs={"role": "alert"})
+        assert soup.find(attrs={"name": "form-1-quantity", "aria-invalid": "true"})
+        assert line_wide.find_parent(["td", "fieldset"]) is not None
+        assert formset_wide.find_parent(["td", "fieldset"]) is None
+
+
+ROWS_EXAMPLES = [
+    "/examples/pattern-mask-rows/",
+    "/examples/partial-date-rows/",
+    "/examples/coordinate-rows/",
+    "/examples/tom-select-rows/",
+]
+MODAL_EXAMPLES = [
+    "/examples/pattern-mask-modal/",
+    "/examples/partial-date-modal/",
+    "/examples/coordinate-modal/",
+    "/examples/tom-select-modal/",
+]
+
+
+class TestWidgetsInFormsetsAndModals:
+    @pytest.mark.parametrize("address", ROWS_EXAMPLES)
+    def test_a_row_can_be_added_from_the_empty_form(self, client, db, address) -> None:
+        soup = soup_of(client, address)
+
+        template = soup.find("template", id="empty-row")
+        assert "__prefix__" in template.decode_contents()
+        assert soup.find("button", id="add-row")
+
+    @pytest.mark.parametrize("address", MODAL_EXAMPLES)
+    def test_the_widget_sits_in_a_modal_that_opens_for_an_error(
+        self, client, db, address
+    ) -> None:
+        closed = soup_of(client, address).find("dialog")
+        opened = soup_of(client, address, {"name": "x"}).find("dialog")
+
+        assert not closed.has_attr("open")
+        assert opened.has_attr("open")
+        assert opened.find(attrs={"aria-invalid": "true"})
+
+    def test_the_partial_dates_start_with_their_values(self, client, db) -> None:
+        soup = soup_of(client, "/examples/partial-date-rows/")
+
+        first = soup.find_all(attrs={"name": re.compile(r"^form-0-visited")})
+        assert [tag.get("value") for tag in first if tag.get("value")] == ["2019"]
+
+    def test_a_control_of_this_package_sits_beside_django_tomselect_and_a_select(
+        self, client, db
+    ) -> None:
+        soup = soup_of(client, "/examples/tom-select-beside/")
+
+        assert soup.find("select", attrs={"name": "topic", "data-tom-select": True})
+        assert soup.find("select", attrs={"name": "country"})
+        assert soup.find("select", attrs={"name": "stock"})
+        assert soup.find("script", src=re.compile("mvp_forms/tomselect.js"))
+
+
+class TestDjangoTomselectExamples:
+    def test_a_sent_form_shows_what_it_cleaned_to(self, client, db) -> None:
+        soup = soup_of(
+            client,
+            "/examples/django-tomselect/beside/",
+            {"country": "Kenya", "continent": "africa", "city": "Nairobi"},
+        )
+
+        status = soup.find(id="cleaned")
+        assert "Nairobi" in status.get_text()
+        assert "africa" in status.get_text()
+
+    def test_every_size_colour_the_variant_and_the_states_are_drawn(
+        self, client, db
+    ) -> None:
+        from demo.examples.third_party.tomselect import COLOURS, SIZES
+
+        soup = soup_of(client, "/examples/django-tomselect/modifiers/")
+        classes = {
+            name for tag in soup.find_all("select") for name in tag.get("class", [])
+        }
+
+        assert {f"select-{size}" for size in SIZES} - {"select-md"} <= classes
+        assert {f"select-{colour}" for colour in COLOURS} <= classes
+        assert "select-ghost" in classes
+        assert soup.find("select", attrs={"name": "disabled"}).has_attr("disabled")
+        assert soup.find("select", attrs={"name": "in_error"})["aria-invalid"] == "true"
+
+    def test_a_control_sits_in_a_modal_and_in_a_table(self, client, db) -> None:
+        modal = soup_of(client, "/examples/django-tomselect/modal/")
+        table = soup_of(client, "/examples/django-tomselect/table/")
+
+        assert modal.find("dialog").find("select", attrs={"name": "country"})
+        assert table.find("td").find_parent("table")
+        assert table.find("select", attrs={"name": "form-0-country"}).find_parent("td")
+
+    def test_the_fetched_form_is_drawn_only_when_fetched(self, client, db) -> None:
+        page = soup_of(client, "/examples/django-tomselect/fetched/")
+        fetched = soup_of(client, "/examples/django-tomselect/fetched/?fetch=1")
+
+        assert page.find("form", attrs={"hx-get": True})
+        assert page.find("select") is None
+        assert fetched.find(id="fetched-form").find("select", attrs={"name": "country"})
+
+
+def classes_on(soup, *tags):
+    """Return every class on the elements of the given tag names."""
+    return {name for tag in soup.find_all(tags) for name in tag.get("class", [])}
+
+
+class TestEveryChoiceExamples:
+    def test_every_size_colour_and_variant_is_on_an_input_and_a_button(
+        self, client, db
+    ) -> None:
+        from mvp_forms.modifiers import Modifiers
+
+        drawn = set()
+        for address in ("every-size", "every-colour", "every-variant"):
+            drawn |= classes_on(
+                soup_of(client, f"/examples/{address}/"), "input", "button"
+            )
+
+        for kind in ("size", "color", "variant"):
+            for component in ("input", "btn"):
+                table = Modifiers.tables[kind][component]
+                assert set(table.values()) <= drawn, (kind, component)
+
+    def test_the_size_example_draws_one_field_and_one_button_apart(
+        self, client, db
+    ) -> None:
+        soup = soup_of(client, "/examples/size/")
+
+        assert "textarea-lg" in soup.find("textarea")["class"]
+        buttons = {
+            tag.get_text(strip=True): tag["class"]
+            for tag in soup.find_all(["button", "input"])
+            if "btn" in tag.get("class", [])
+        }
+        assert "btn-lg" in buttons["Preview"]
