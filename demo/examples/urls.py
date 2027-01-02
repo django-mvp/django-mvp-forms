@@ -65,12 +65,19 @@ from demo.examples.formsets.collapsible import (
     TitledHelper,
     sent_back,
 )
-from demo.examples.formsets.stacked import OrderHelper, OrderLineFormSet
+from demo.examples.formsets.stacked import (
+    OrderHelper,
+    OrderLineFormSet,
+    sent_with_every_error,
+)
 from demo.examples.formsets.table import LINES, CollapsibleHelper
 from demo.examples.formsets.table import OrderHelper as TableOrderHelper
 from demo.examples.formsets.table import OrderLineFormSet as TableOrderLineFormSet
 from demo.examples.formsets.table import TitledHelper as TableTitledHelper
 from demo.examples.formsets.table import sent_back as table_sent_back
+from demo.examples.formsets.table import (
+    sent_with_every_error as table_sent_with_every_error,
+)
 from demo.examples.layout_objects.accordion import ChosenGroupForm, GroupWithAListForm
 from demo.examples.layout_objects.accordion import ProfileForm as AccordionForm
 from demo.examples.layout_objects.alert import NoticeForm
@@ -201,6 +208,14 @@ urlpatterns = [
         ),
     ),
     path(
+        "formset-stacked-errors/",
+        FormsetExampleView.as_view(
+            form_class=OrderLineFormSet,
+            helper_class=OrderHelper,
+            sent_data=sent_with_every_error(),
+        ),
+    ),
+    path(
         "formset-collapsible/",
         FormsetExampleView.as_view(
             form_class=MemberFormSet, helper_class=NamedHelper, initial=MEMBERS
@@ -231,6 +246,14 @@ urlpatterns = [
         "formset-table/",
         FormsetExampleView.as_view(
             form_class=TableOrderLineFormSet, helper_class=TableOrderHelper
+        ),
+    ),
+    path(
+        "formset-table-errors/",
+        FormsetExampleView.as_view(
+            form_class=TableOrderLineFormSet,
+            helper_class=TableOrderHelper,
+            sent_data=table_sent_with_every_error(),
         ),
     ),
     path(

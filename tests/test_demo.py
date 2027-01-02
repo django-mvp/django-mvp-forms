@@ -285,3 +285,20 @@ class TestLayoutObjectsExamples:
         hidden = soup.find("input", attrs={"name": "step"})
         assert hidden["type"] == "hidden"
         assert hidden["value"] == "delivery"
+
+
+class TestFormsetExamples:
+    @pytest.mark.parametrize("name", ["stacked", "table"])
+    def test_ordering_is_on_as_well_as_deletion(self, client, db, name) -> None:
+        soup = soup_of(client, f"/examples/formset-{name}/")
+
+        assert soup.find("input", attrs={"name": "form-0-ORDER"})
+        assert soup.find("input", attrs={"name": "form-0-DELETE"})
+
+    @pytest.mark.parametrize("name", ["stacked", "table"])
+    def test_the_sent_order_shows_every_kind_of_error(self, client, db, name) -> None:
+        text = soup_of(client, f"/examples/formset-{name}-errors/").get_text(" ")
+
+        assert "This field is required." in text
+        assert "Paper is sold ten sheets or more at a time." in text
+        assert "Put each item on one line only." in text

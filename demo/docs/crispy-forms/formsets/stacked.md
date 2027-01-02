@@ -2,13 +2,28 @@
 
 With no template named on the helper, each form of the formset is drawn under
 the last, as a panel, the way a `Fieldset` is drawn. The management form and
-each form's delete checkbox are drawn for you.
+each form's delete checkbox and, with `can_order=True`, its order box are drawn
+for you.
 
 ```{live-example} /examples/formset-stacked/
 :title: The lines of an order
 
 ../../../examples/formsets/stacked.py
 ../../../templates/demo/examples/formset.html
+```
+
+## All three kinds of error
+
+A formset has three kinds of error: a field's own, one that belongs to a form as
+a whole (from the form's `clean`) and one that belongs to the whole formset
+(from the formset's `clean`). This order is sent back with all three: the
+second line has no quantity, the third orders two sheets of paper, which are sold
+ten at a time, and pens are on two lines. The formset's error is drawn once above the forms, and each form's own error inside its panel.
+
+```{live-example} /examples/formset-stacked-errors/
+:title: An order sent back with every kind of error
+
+../../../examples/formsets/stacked.py
 ```
 
 ## A legend for each form
