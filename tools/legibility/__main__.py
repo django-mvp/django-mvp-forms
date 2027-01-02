@@ -9,7 +9,7 @@ import django
 
 
 def main() -> None:
-    """Print the table the README should hold, then the dimmed pairings."""
+    """Print the table the themes guide should hold, then the dimmed pairings."""
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "tests.settings")
     django.setup()
 

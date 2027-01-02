@@ -1,4 +1,4 @@
-"""The check that keeps the README's template list and the pack's templates true."""
+"""The check that keeps the documented template list and the pack's templates true."""
 
 import pytest
 

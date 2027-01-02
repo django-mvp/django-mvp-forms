@@ -1,4 +1,4 @@
-"""The README's list of templates is true of the templates the pack distributes."""
+"""The list of templates in the documentation is true of the templates the pack distributes."""
 
 from mvp_forms.deprecation import WITHDRAWN
 from tests.conftest import PACK_TEMPLATES
