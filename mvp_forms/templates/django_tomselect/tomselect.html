@@ -13,3 +13,23 @@
     },
     {{ block.super }}
 {% endblock tomselect_render %}
+{% block tomselect_extra_js %}
+    {{ block.super }}
+    {% comment %}
+      Once django-tomselect has started the control, the select it replaced leaves
+      the accessibility tree: the combobox is the control a person works, and the
+      label now names it. This runs after django-tomselect's own start-up, which
+      is registered first in the same script.
+    {% endcomment %}
+    (function () {
+        const select = document.getElementById('{% if "id" in widget.attrs.keys and widget.attrs.id %}{{ widget.attrs.id|escapejs }}{% else %}{{ widget.name|escapejs }}{% endif %}');
+        function hide() {
+            if (select && select.tomselect) select.setAttribute('aria-hidden', 'true');
+        }
+        {% if not widget.use_htmx %}
+            document.addEventListener('DOMContentLoaded', hide);
+        {% else %}
+            hide();
+        {% endif %}
+    })();
+{% endblock tomselect_extra_js %}

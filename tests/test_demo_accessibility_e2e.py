@@ -21,20 +21,6 @@ LABELLED = ["label", "select-name", "aria-input-field-name", "aria-toggle-field-
 NAMED = [*LABELLED, "input-button-name", "button-name", "aria-command-name"]
 DESCRIBED = ["aria-valid-attr-value", "aria-valid-attr"]
 UNIQUE = ["duplicate-id-aria"]
-# Each draws a Tom Select control, which leaves the select it replaces with no
-# name: https://github.com/django-mvp/django-mvp-forms/issues/383
-UNNAMED_TOM_SELECT = {
-    "/examples/accordion-list/",
-    "/examples/countries/",
-    "/examples/countries/first/",
-    "/examples/timezone/",
-    "/examples/tom-select/",
-    "/examples/tom-select-beside/",
-    "/examples/tom-select-counted/",
-    "/examples/tom-select-open-list/",
-    "/examples/tom-select-open-list-fill/",
-    "/examples/tom-select-rows/",
-}
 # Every element holding an error is named by the aria-describedby of an element
 # the error belongs to: a field's error by its input, a row's by its inputs.
 UNOWNED_ERRORS = """
@@ -82,16 +68,8 @@ class TestStandardFields:
             assert checked(address, [*LABELLED, *DESCRIBED, *UNIQUE]) == {}
 
 
-def marked(address):
-    """Return the example's address, marked as failing when issue 383 applies to it."""
-    if address not in UNNAMED_TOM_SELECT:
-        return address
-    reason = "https://github.com/django-mvp/django-mvp-forms/issues/383"
-    return pytest.param(address, marks=pytest.mark.xfail(reason=reason, strict=True))
-
-
 class TestEveryExample:
-    @pytest.mark.parametrize("address", [marked(address) for address in EXAMPLES])
+    @pytest.mark.parametrize("address", EXAMPLES)
     def test_every_input_and_button_is_named(self, checked, address) -> None:
         assert checked(address, NAMED) == {}
 

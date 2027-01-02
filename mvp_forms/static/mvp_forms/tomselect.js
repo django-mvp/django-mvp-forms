@@ -98,6 +98,10 @@
     const invalid = select.getAttribute("aria-invalid");
     if (invalid) input.setAttribute("aria-invalid", invalid);
     if (control.isRequired) input.setAttribute("aria-required", "true");
+    // The select stays in the page for the form, but the combobox is the
+    // control a person works, and the label now names it. The select leaves the
+    // accessibility tree, so a screen reader never lands on an unnamed copy.
+    select.setAttribute("aria-hidden", "true");
     WORDS.forEach(function (name) {
       if (name in select.dataset) control.control.dataset[name] = select.dataset[name];
     });
@@ -137,6 +141,7 @@
   // destroyed.
   function release(select) {
     if (select.tomselect) select.tomselect.destroy();
+    select.removeAttribute("aria-hidden");
   }
 
   // The vendored build is a UMD module: with an AMD loader on the page, such as
