@@ -5,7 +5,7 @@ from django.forms.widgets import Script
 __all__ = []
 
 
-def scripts(name):
+def scripts(name: str) -> list[Script]:
     """Return the media of a widget script: the shared start-up, then the script.
 
     Both are deferred, so a form drawn in the middle of a page does not stop it

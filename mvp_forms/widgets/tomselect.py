@@ -7,6 +7,8 @@ with the widgets' media, from a copy the package ships.
 
 import copy
 import json
+from collections.abc import Iterable
+from typing import Any
 
 from django import forms
 from django.forms.widgets import Script
@@ -50,15 +52,15 @@ class TomSelect(forms.Select):
             *scripts("tomselect.js"),
         ]
 
-    def __init__(
+    def __init__(  # noqa: DOC502
         self,
-        attrs=None,
-        choices=(),
+        attrs: dict[str, Any] | None = None,
+        choices: Iterable[Any] = (),
         *,
-        placeholder=None,
-        clear_button=None,
-        open_list=None,
-    ):
+        placeholder: str | Promise | None = None,
+        clear_button: bool | None = None,
+        open_list: bool | str | None = None,
+    ) -> None:
         """Keep the settings that were stated.
 
         Args:
@@ -115,18 +117,18 @@ class TomSelectMultiple(TomSelect, forms.SelectMultiple):
 
     def __init__(
         self,
-        attrs=None,
-        choices=(),
+        attrs: dict[str, Any] | None = None,
+        choices: Iterable[Any] = (),
         *,
-        placeholder=None,
-        clear_button=None,
-        remove_button=None,
-        max_items=None,
-        counted=None,
-        none_text=None,
-        count_text=None,
-        open_list=None,
-    ):
+        placeholder: str | Promise | None = None,
+        clear_button: bool | None = None,
+        remove_button: bool | None = None,
+        max_items: int | None = None,
+        counted: bool | None = None,
+        none_text: str | Promise | None = None,
+        count_text: str | Promise | None = None,
+        open_list: bool | str | None = None,
+    ) -> None:
         """Keep the settings that were stated.
 
         Args:

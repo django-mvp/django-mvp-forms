@@ -82,8 +82,6 @@ class FieldInput:
             named by an ``aria-label``.
         show_errors: Whether the form draws errors. Without them the input has
             no error modifier and no description naming the error element.
-        show_help: Whether the field's help text is drawn. Without it the input
-            has no description naming the help text.
         choices: The form's statement of size, colour, variant and label, if any.
         placed: The ``Choice`` of a layout around the field, if any. It wins
             over the form's statement for this field, and the field's entry in
@@ -106,6 +104,8 @@ class FieldInput:
             no label, named by an ``aria-label``, as an item of the join, and a
             floating label passes it over. A hidden field is not a member and is
             drawn as it is.
+        show_help: Whether the field's help text is drawn. Without it the input
+            has no description naming the help text.
         row_errors: The id of the element holding the form-wide errors of the
             table row the field is drawn in, if any. The input is described by
             it too, since a screen reader announces no description on a row.
@@ -194,7 +194,7 @@ class FieldInput:
         "range": "range-error",
     }
 
-    def __init__(
+    def __init__(  # noqa: DOC503
         self,
         field: BoundField,
         show_labels: bool = True,
@@ -368,7 +368,7 @@ class FieldInput:
             return False
         return True
 
-    def resolve_modifiers(
+    def resolve_modifiers(  # noqa: DOC502
         self,
         choices: FormChoices,
         own: Choice,
@@ -1322,7 +1322,7 @@ class DrawnButton:
     default_color = "btn-primary"
     class_attribute = re.compile(r'( class=")([^"]*)(")')
 
-    def __init__(
+    def __init__(  # noqa: DOC502
         self,
         button: Any,
         choices: FormChoices | None = None,

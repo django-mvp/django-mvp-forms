@@ -79,6 +79,7 @@ dev = [
     "pillow>=13.0.0",
     "django-timezone-field>=7.2.2",
     "django-controlled-vocabularies>=0.4.0",
+    "pydoclint>=0.6",
 ]
 
 [tool.uv.sources]
@@ -150,12 +151,27 @@ extension = "html"
 [tool.ruff]
 extend = "ruff-base.toml"
 
+[tool.ruff.lint]
+# pydoclint's DOC codes appear in `# noqa` comments; without this, RUF100
+# strips them as unknown rules.
+external = ["DOC"]
+
 [tool.ruff.lint.extend-per-file-ignores]
 "tests/*" = ["S101", "S105", "S106", "B017", "A001", "RUF059"]
 "tools/*" = ["S101", "S105", "S106", "B017", "A001", "RUF059"]
 # The demo project is a demonstration target, never deployed: its settings
 # carry a literal SECRET_KEY on purpose.
 "demo/*" = ["S101", "S105", "S106"]
+
+[tool.pydoclint]
+style = "google"
+arg-type-hints-in-docstring = false
+check-return-types = false
+check-yield-types = false
+check-class-attributes = false
+allow-init-docstring = true
+native-mode-noqa-location = "definition"
+exclude = "/(tests|docs)/"
 
 [tool.mypy]
 files = ["mvp_forms"]

@@ -19,7 +19,7 @@ __all__ = [
 WITHDRAWN: dict[str, str | None] = {}
 
 
-def host_template(path: str, get_template: Callable[[str], object]) -> str:
+def host_template(path: str, get_template: Callable[[str], object]) -> str:  # noqa: DOC502
     """Return the path to draw where the pack used to draw ``path``.
 
     The pack no longer ships ``path``, so a template found there is the host
@@ -71,7 +71,7 @@ RETIRING: dict[str, str] = {
 }
 
 
-def retiring_layout_object(name: str) -> None:
+def retiring_layout_object(name: str) -> None:  # noqa: DOC502
     """Warn that the pack is drawing a layout object it will stop drawing.
 
     Args:

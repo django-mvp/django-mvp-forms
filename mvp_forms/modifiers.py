@@ -424,7 +424,7 @@ class Modifiers:
         return modifiers[value]
 
 
-def write_size(drawn: str, size: str | None) -> str:
+def write_size(drawn: str, size: str | None) -> str:  # noqa: DOC502
     """Write a size on every button in the markup that is waiting for one.
 
     Args:
@@ -504,7 +504,7 @@ class Choice(LayoutObject):
             values: The names and values the layer holds.
 
         Yields:
-            Nothing: the layout object is drawn inside the ``with`` block.
+            None: the layout object is drawn inside the ``with`` block.
         """
         layer = context.push(values)
         try:
@@ -533,7 +533,7 @@ class Choice(LayoutObject):
             label=outer.label if self.label is INHERIT else self.label,
         )
 
-    def render(
+    def render(  # noqa: DOC502
         self,
         form: Any,
         context: Context,
@@ -640,7 +640,9 @@ class FormChoices:
             raise InvalidChoice("label", self.label, tuple(Modifiers.labels))
 
     @classmethod
-    def lookup(cls, context: Context, form: Any = None) -> "FormChoices | None":
+    def lookup(  # noqa: DOC503
+        cls, context: Context, form: Any = None
+    ) -> "FormChoices | None":
         """Find the statement for one draw, and check it.
 
         The context's value is used when it is a ``FormChoices``. A value there

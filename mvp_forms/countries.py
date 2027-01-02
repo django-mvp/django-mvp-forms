@@ -17,6 +17,8 @@ This is the one module of the package that imports django-countries.
 
 import copy
 import json
+from collections.abc import Iterable
+from typing import Any, cast
 
 from django import forms
 from django.db.models.fields import BLANK_CHOICE_DASH
@@ -46,7 +48,7 @@ FLAGGED = (
 )
 
 
-def grouped_at_break(choices):
+def grouped_at_break(choices: Iterable[tuple[str, Any]]) -> list[tuple[str, Any]]:
     """Return country choices with the countries after the break in one group.
 
     django-countries lists the countries its ``first`` option names ahead of
@@ -105,7 +107,7 @@ class FlaggedOptions:
         drawn.choices = choices
         return super(FlaggedOptions, drawn).optgroups(name, value, attrs)
 
-    def use_required_attribute(self, initial):
+    def use_required_attribute(self, initial: object) -> bool:
         """Draw a required field required, whatever its first choice is.
 
         The empty option drawn first is not one of the field's choices, so
@@ -117,7 +119,7 @@ class FlaggedOptions:
         Returns:
             Whether the select carries the ``required`` attribute.
         """
-        return forms.Widget.use_required_attribute(self, initial)
+        return forms.Widget.use_required_attribute(cast("forms.Widget", self), initial)
 
     def create_option(
         self, name, value, label, selected, index, subindex=None, attrs=None
@@ -187,7 +189,9 @@ else:
                     results.append(self.result(code, name))
             return results
 
-        def result(self, code, name, group=None):
+        def result(
+            self, code: str, name: str, group: str | None = None
+        ) -> dict[str, Any]:
             """Return one country as a result, in the group when it has one.
 
             Args:
@@ -207,7 +211,7 @@ else:
                 result["optgroup"] = group
             return result
 
-    def country_config(url, **kwargs):
+    def country_config(url: str, **kwargs: Any) -> TomSelectConfig:
         """Configure a django-tomselect field to fetch countries from ``url``.
 
         Args:

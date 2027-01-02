@@ -8,6 +8,7 @@ import json
 import re
 from collections.abc import Mapping
 from decimal import Decimal
+from typing import Any
 
 from django import forms
 from django.utils.translation import gettext_lazy as _
@@ -33,7 +34,7 @@ class MaskBlock:
 
     kind = ""
 
-    def __init__(self, options):
+    def __init__(self, options: Mapping[str, Any]) -> None:
         """Keep the options that were stated and drop the rest.
 
         Args:
@@ -54,8 +55,14 @@ class RangeBlock(MaskBlock):
     kind = "range"
 
     def __init__(
-        self, minimum, maximum, *, max_length=None, autofix=None, placeholder_char=None
-    ):
+        self,
+        minimum: int,
+        maximum: int,
+        *,
+        max_length: int | None = None,
+        autofix: bool | str | None = None,
+        placeholder_char: str | None = None,
+    ) -> None:
         """State the bounds and how the block behaves.
 
         Args:
@@ -99,7 +106,9 @@ class EnumBlock(MaskBlock):
 
     kind = "enum"
 
-    def __init__(self, values, *, placeholder_char=None):
+    def __init__(
+        self, values: list[str], *, placeholder_char: str | None = None
+    ) -> None:
         """State the values the block takes.
 
         Args:
@@ -125,7 +134,13 @@ class PatternBlock(MaskBlock):
 
     kind = "pattern"
 
-    def __init__(self, mask, *, repeat=None, placeholder_char=None):
+    def __init__(
+        self,
+        mask: str,
+        *,
+        repeat: int | None = None,
+        placeholder_char: str | None = None,
+    ) -> None:
         """State the pattern and how often it is repeated.
 
         Args:
@@ -158,7 +173,7 @@ class MaskInput(forms.TextInput):
     class Media:
         js = scripts("imask.js")
 
-    def __init__(self, attrs=None, **options):
+    def __init__(self, attrs: dict[str, Any] | None = None, **options: Any) -> None:
         """Keep the options that were stated and drop the rest.
 
         Args:
@@ -187,19 +202,19 @@ class PatternMaskInput(MaskInput):
     kind = "pattern"
     built_in_definitions = ("0", "a", "*")
 
-    def __init__(
+    def __init__(  # noqa: DOC502
         self,
-        mask,
-        attrs=None,
+        mask: str,
+        attrs: dict[str, Any] | None = None,
         *,
-        definitions=None,
-        blocks=None,
-        lazy=None,
-        placeholder_char=None,
-        overwrite=None,
-        eager=None,
-        display_char=None,
-    ):
+        definitions: Mapping[str, str] | None = None,
+        blocks: Mapping[str, MaskBlock] | None = None,
+        lazy: bool | None = None,
+        placeholder_char: str | Mapping[str, str] | None = None,
+        overwrite: bool | str | None = None,
+        eager: bool | str | None = None,
+        display_char: bool | None = None,
+    ) -> None:
         """State the pattern and its options.
 
         Args:
@@ -248,7 +263,11 @@ class PatternMaskInput(MaskInput):
             displayChar=display_char,
         )
 
-    def write_definitions(self, definitions, placeholder_char):
+    def write_definitions(
+        self,
+        definitions: Mapping[str, str] | None,
+        placeholder_char: Any,
+    ) -> dict[str, Any] | None:
         """Return the definitions as the script reads them.
 
         Args:
@@ -266,7 +285,7 @@ class PatternMaskInput(MaskInput):
                 placeholder character is stated for a character no definition
                 has.
         """
-        written = {}
+        written: dict[str, Any] = {}
         for char, source in (definitions or {}).items():
             Check.character("definitions", char)
             Check.of_type("definitions", source, str, "an expression as text")
@@ -278,14 +297,16 @@ class PatternMaskInput(MaskInput):
                         f"placeholder_char names {char!r}, which is not a definition."
                     )
                 Check.character("placeholder_char", shown)
-                source = written.get(char)
+                known = written.get(char)
                 written[char] = {
-                    **({"mask": source} if source is not None else {}),
+                    **({"mask": known} if known is not None else {}),
                     "placeholderChar": shown,
                 }
         return written or None
 
-    def write_blocks(self, blocks):
+    def write_blocks(  # noqa: DOC502
+        self, blocks: Mapping[str, MaskBlock] | None
+    ) -> dict[str, Any] | None:
         """Return the blocks as the script reads them.
 
         Args:
@@ -318,7 +339,13 @@ class RegexMaskInput(MaskInput):
     kind = "regex"
     javascript_flags = "dgimsuvy"
 
-    def __init__(self, mask, attrs=None, *, flags=None):
+    def __init__(
+        self,
+        mask: str,
+        attrs: dict[str, Any] | None = None,
+        *,
+        flags: str | None = None,
+    ) -> None:
         """State the expression and its flags.
 
         Python never compiles the expression. IMask runs it in the browser, in
@@ -353,18 +380,18 @@ class NumberMaskInput(MaskInput):
 
     def __init__(
         self,
-        attrs=None,
+        attrs: dict[str, Any] | None = None,
         *,
-        scale=None,
-        thousands_separator=None,
-        radix=None,
-        map_to_radix=None,
-        pad_fractional_zeros=None,
-        normalize_zeros=None,
-        min_value=None,
-        max_value=None,
-        autofix=None,
-    ):
+        scale: int | None = None,
+        thousands_separator: str | None = None,
+        radix: str | None = None,
+        map_to_radix: list[str] | None = None,
+        pad_fractional_zeros: bool | None = None,
+        normalize_zeros: bool | None = None,
+        min_value: float | Decimal | None = None,
+        max_value: float | Decimal | None = None,
+        autofix: bool | str | None = None,
+    ) -> None:
         """State how the number is shown and bounded.
 
         Where the thousands separator and the decimal mark are not stated they
@@ -416,9 +443,9 @@ class NumberMaskInput(MaskInput):
             Check.of_type("map_to_radix", map_to_radix, list | tuple, "a list")
             for each in map_to_radix:
                 Check.character("map_to_radix", each)
-        for option, value in (("min_value", min_value), ("max_value", max_value)):
-            if value is not None:
-                Check.number(option, value)
+        for option, bound in (("min_value", min_value), ("max_value", max_value)):
+            if bound is not None:
+                Check.number(option, bound)
         if min_value is not None and max_value is not None and min_value > max_value:
             raise ValueError(
                 "min_value must not be above max_value, "
@@ -448,7 +475,7 @@ class NumberMaskInput(MaskInput):
         )
 
     @staticmethod
-    def write_bound(bound):
+    def write_bound(bound: float | Decimal | None) -> float | None:
         """Return a bound as a number JSON can write.
 
         Args:
@@ -459,7 +486,7 @@ class NumberMaskInput(MaskInput):
         """
         return float(bound) if isinstance(bound, Decimal) else bound
 
-    def value_from_datadict(self, data, files, name):
+    def value_from_datadict(self, data: Any, files: Any, name: str) -> Any:
         """Return the number with no thousands separator and a full stop.
 
         The separator is dropped only from digits it groups by threes. Text that
@@ -483,7 +510,7 @@ class NumberMaskInput(MaskInput):
             return value
         return value.replace(self.thousands_separator, "").replace(self.radix, ".")
 
-    def format_value(self, value):
+    def format_value(self, value: Any) -> str | None:
         """Write the number with the decimal mark and no thousands separator.
 
         The number is not localised, since the widget's own options say how it
@@ -516,7 +543,7 @@ class CoordinateMaskInput(NumberMaskInput):
     min_value = None
     max_value = None
 
-    def __init__(self, attrs=None):
+    def __init__(self, attrs: dict[str, Any] | None = None) -> None:
         """Draw no ``inputmode``, unless ``attrs`` states one.
 
         The decimal keypad of a phone has no minus key, and offers a comma where
@@ -548,7 +575,9 @@ class DynamicMaskInput(MaskInput):
 
     kind = "dynamic"
 
-    def __init__(self, masks, attrs=None):
+    def __init__(
+        self, masks: list[MaskInput], attrs: dict[str, Any] | None = None
+    ) -> None:
         """State the masks, in order.
 
         IMask applies the mask that takes the most of what has been typed, and
@@ -608,7 +637,7 @@ class PartialDateMaskInput(MaskInput):
     min_value = None
     max_value = None
 
-    def __init__(self, attrs=None):
+    def __init__(self, attrs: dict[str, Any] | None = None) -> None:
         """Ask a touch device for a numeric keypad.
 
         Args:

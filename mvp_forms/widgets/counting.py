@@ -1,6 +1,7 @@
 """The widgets that count the characters left in a text field."""
 
 import json
+from typing import Any
 
 from django import forms
 from django.utils.text import normalize_newlines
@@ -33,7 +34,9 @@ class CharactersLeft:
     #: Counts above this are written with the words of 100 + count % 100.
     WORDS_UP_TO = 199
 
-    def __init__(self, attrs=None, *, show_from=None):
+    def __init__(
+        self, attrs: dict[str, Any] | None = None, *, show_from: int | None = None
+    ) -> None:
         """State from how many characters left the line appears.
 
         Args:
@@ -54,10 +57,12 @@ class CharactersLeft:
                 "maxlength is the limit of the field and is not stated on the "
                 "widget. Give the field a max_length."
             )
-        super().__init__(attrs)
+        super().__init__(attrs)  # type: ignore[call-arg]
         self.show_from = show_from
 
-    def get_context(self, name, value, attrs):
+    def get_context(
+        self, name: str, value: Any, attrs: dict[str, Any] | None
+    ) -> dict[str, Any]:
         """Write the words, and the number the line appears from, on the control.
 
         Raises:
@@ -72,7 +77,9 @@ class CharactersLeft:
         Returns:
             The widget's context, with the words and the number the line appears from.
         """
-        context = super().get_context(name, value, attrs)
+        context: dict[str, Any] = super().get_context(  # type: ignore[misc]
+            name, value, attrs
+        )
         written = context["widget"]["attrs"]
         if written.get("maxlength") in (None, ""):
             raise ValueError(
@@ -90,7 +97,7 @@ class CharactersLeft:
         written["data-characters-left-words"] = json.dumps(words)
         return context
 
-    def value_from_datadict(self, data, files, name):
+    def value_from_datadict(self, data: Any, files: Any, name: str) -> str | None:
         r"""Return the submitted text with every line break as ``\n``.
 
         The browser counts a line break as one character, so the field has to
@@ -104,7 +111,7 @@ class CharactersLeft:
         Returns:
             The submitted text with every line break as ``\n``, or None.
         """
-        value = super().value_from_datadict(data, files, name)
+        value = super().value_from_datadict(data, files, name)  # type: ignore[misc]
         return None if value is None else normalize_newlines(value)
 
 

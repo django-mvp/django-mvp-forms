@@ -55,6 +55,14 @@ repos:
         require_serial: true
         types: [python]
         files: ^mvp_forms/
+      - id: pydoclint
+        name: pydoclint
+        entry: uv run pydoclint
+        language: system
+        # Serial so one run sees the whole file list, as with mypy above.
+        require_serial: true
+        types: [python]
+        files: ^(mvp_forms|tools|demo)/
       - id: deptry
         name: deptry
         entry: uv run deptry .
@@ -66,5 +74,5 @@ repos:
 # run in each repo's own CI (the shared build workflow's Code Quality job).
 ci:
   autoupdate_schedule: monthly
-  skip: [ruff, ruff-format, mypy, deptry]
+  skip: [ruff, ruff-format, mypy, pydoclint, deptry]
   submodules: false

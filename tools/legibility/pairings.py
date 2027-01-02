@@ -64,7 +64,7 @@ class Ink:
         """
         return Ink(base=self, surface=surface)
 
-    def resolve(self, theme: Theme) -> Colour:
+    def resolve(self, theme: Theme) -> Colour:  # noqa: DOC502
         """Find the colour this ink means under a theme.
 
         Args:

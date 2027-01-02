@@ -411,7 +411,7 @@ class Reader:
         self.form_state = form_state
         self.supplied = supplied
 
-    def read(self, soup: BeautifulSoup) -> list[Measurement]:
+    def read(self, soup: BeautifulSoup) -> list[Measurement]:  # noqa: DOC502
         """Read every pairing in a drawn form.
 
         Args:
@@ -427,7 +427,7 @@ class Reader:
         self.walk(soup, Inherited(), found)
         return found
 
-    def walk(self, tag: Tag, state: Inherited, found: list[Measurement]) -> None:
+    def walk(self, tag: Tag, state: Inherited, found: list[Measurement]) -> None:  # noqa: DOC502
         """Read an element and everything inside it.
 
         Args:

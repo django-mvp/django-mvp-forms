@@ -2,6 +2,8 @@
 
 from collections.abc import Iterable
 from decimal import Decimal
+from types import UnionType
+from typing import Any
 
 __all__ = []
 
@@ -10,7 +12,7 @@ class Check:
     """The tests an option must pass for the form class to be defined."""
 
     @staticmethod
-    def text(option, value):
+    def text(option: str, value: object) -> None:
         """Refuse a value that is not text, or is empty.
 
         Args:
@@ -24,7 +26,7 @@ class Check:
             raise ValueError(f"{option} must be text and not empty, not {value!r}.")
 
     @staticmethod
-    def character(option, value):
+    def character(option: str, value: object) -> None:
         """Refuse a value that is not one character of text.
 
         Args:
@@ -38,7 +40,12 @@ class Check:
             raise ValueError(f"{option} must be one character, not {value!r}.")
 
     @staticmethod
-    def of_type(option, value, kinds, wanted):
+    def of_type(
+        option: str,
+        value: object,
+        kinds: type | UnionType | tuple[type | UnionType, ...],
+        wanted: str,
+    ) -> None:
         """Refuse a value that is not an instance of one of the kinds.
 
         The error is a ``ValueError`` and not a ``TypeError``, so that every
@@ -59,7 +66,7 @@ class Check:
             )
 
     @staticmethod
-    def one_of(option, value, allowed):
+    def one_of(option: str, value: object, allowed: Iterable[object]) -> None:
         """Refuse a value that is not one of the values allowed.
 
         Booleans and other values are compared by type as well as by value, so
@@ -77,7 +84,7 @@ class Check:
             raise ValueError(f"{option} must be one of {allowed!r}, not {value!r}.")
 
     @staticmethod
-    def whole_number(option, value):
+    def whole_number(option: str, value: object) -> None:
         """Refuse a value that is not an ``int``, or is a boolean.
 
         Args:
@@ -93,7 +100,7 @@ class Check:
             )
 
     @staticmethod
-    def separator(option, value):
+    def separator(option: str, value: object) -> None:
         """Refuse a value that is not one character of text, or no character.
 
         Args:
@@ -107,7 +114,7 @@ class Check:
             raise ValueError(f"{option} must be one character or empty, not {value!r}.")
 
     @staticmethod
-    def values(option, value):
+    def values(option: str, value: object) -> None:
         """Refuse a value that is not a collection of values.
 
         Text is refused although it can be iterated, since its characters are
@@ -126,7 +133,7 @@ class Check:
             )
 
     @staticmethod
-    def positive_number(option, value):
+    def positive_number(option: str, value: Any) -> None:
         """Refuse a value that is not an ``int`` or ``float`` above zero.
 
         Args:
@@ -142,7 +149,7 @@ class Check:
             raise ValueError(f"{option} must be a number above zero, not {value!r}.")
 
     @staticmethod
-    def number(option, value):
+    def number(option: str, value: object) -> None:
         """Refuse a value that is not a finite ``int``, ``float`` or ``Decimal``.
 
         Args:

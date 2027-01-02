@@ -728,6 +728,7 @@ dev = [
     { name = "mvp-shared", extra = ["dev", "test"] },
     { name = "myst-parser" },
     { name = "pillow" },
+    { name = "pydoclint" },
     { name = "sphinx" },
 ]
 
@@ -753,6 +754,7 @@ dev = [
     { name = "mvp-shared", extras = ["dev", "test"], git = "https://github.com/django-mvp/shared.git?tag=v0.8.0" },
     { name = "myst-parser", specifier = ">=4.0" },
     { name = "pillow", specifier = ">=13.0.0" },
+    { name = "pydoclint", specifier = ">=0.6" },
     { name = "sphinx", specifier = ">=8.1" },
 ]
 

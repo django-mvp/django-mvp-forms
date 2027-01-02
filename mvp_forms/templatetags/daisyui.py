@@ -53,7 +53,7 @@ TAB_GROUP_PLACEHOLDER = 'name="daisyui-tab-group"'
 
 
 @register.simple_tag(takes_context=True)
-def daisyui_button(context: Context, button: Any) -> DrawnButton:
+def daisyui_button(context: Context, button: Any) -> DrawnButton:  # noqa: DOC502
     """Return the pack's drawing of a button.
 
     Used as ``{% daisyui_button input as drawn %}``. A button in a layout is
@@ -83,7 +83,7 @@ def daisyui_button(context: Context, button: Any) -> DrawnButton:
 
 
 @register.simple_tag(takes_context=True)
-def daisyui_button_size(context: Context, ordinary: str = "") -> str:
+def daisyui_button_size(context: Context, ordinary: str = "") -> str:  # noqa: DOC502
     """Return the size class of a button the pack draws inside a layout object.
 
     Used for the control that dismisses an ``Alert``, which belongs to the
@@ -133,7 +133,7 @@ def daisyui_sized(context: Context, drawn: str) -> str:
 
 
 @register.simple_tag(takes_context=True)
-def daisyui_field(context: Context, field: BoundField, **decoration: Any) -> FieldInput:
+def daisyui_field(context: Context, field: BoundField, **decoration: Any) -> FieldInput:  # noqa: DOC502
     """Return the pack's drawing of a bound field's widget.
 
     Used as ``{% daisyui_field field as drawn %}``: the frame asks the result
@@ -225,6 +225,9 @@ def daisyui_stacked_form(
             its forms are drawn.
         form: The form to draw.
         number: The form's position in the formset, counting from one.
+
+    Returns:
+        The drawn panel.
     """
     choices = FormChoices.lookup(context, formset)
     panel = choices.forms if choices else StackedForms()
@@ -242,6 +245,9 @@ def daisyui_table_panel(context: Context, formset: BaseFormSet) -> str:
     Args:
         context: The template context.
         formset: The formset to draw.
+
+    Returns:
+        The drawn panel, or an empty string when the formset has no forms.
     """
     choices = FormChoices.lookup(context, formset)
     panel = choices.table if choices else TablePanel()
@@ -257,7 +263,7 @@ def daisyui_table_panel(context: Context, formset: BaseFormSet) -> str:
 
 
 @register.simple_tag(takes_context=True)
-def daisyui_host_template(context: Context, path: str) -> str:
+def daisyui_host_template(context: Context, path: str) -> str:  # noqa: DOC502
     """Return the path to draw where the pack used to draw a template it has moved.
 
     Used as ``{% daisyui_host_template "daisyui/old.html" as name %}`` followed by
@@ -380,7 +386,7 @@ def daisyui_layout_object(context: Context, layout_object: Any) -> SafeString:
 
 
 @register.simple_tag(takes_context=True)
-def daisyui_toolbar_dropdown(
+def daisyui_toolbar_dropdown(  # noqa: DOC502
     context: Context,
     field: Any = None,
     fields: Any = None,
@@ -482,7 +488,7 @@ def component_fields(component: str, field: Any, fields: Any) -> list[BoundField
 
 
 @register.simple_tag(takes_context=True)
-def daisyui_toolbar_inline(
+def daisyui_toolbar_inline(  # noqa: DOC502
     context: Context,
     field: Any = None,
     fields: Any = None,
