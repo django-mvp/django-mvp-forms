@@ -1,6 +1,7 @@
 """The frame drawn around each field: label, marker, help text and errors."""
 
 import pytest
+from crispy_forms.helper import FormHelper
 from django import forms
 from django.core.exceptions import ValidationError
 from django.core.validators import MinLengthValidator
@@ -224,3 +225,107 @@ class TestFrameShape:
         assert frame.name == "div"
         assert frame.find("label")["for"] == "id_name"
         assert frame.find("legend") is None
+
+
+COLOURS = [("red", "Red"), ("blue", "Blue")]
+
+
+class GroupsForm(forms.Form):
+    boxes = forms.MultipleChoiceField(
+        label="Boxes", choices=COLOURS, widget=forms.CheckboxSelectMultiple
+    )
+    radios = forms.ChoiceField(
+        label="Radios", choices=COLOURS, widget=forms.RadioSelect
+    )
+    optional = forms.MultipleChoiceField(
+        label="Optional",
+        choices=COLOURS,
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+    )
+
+
+class GroupsWithoutRequiredAttributeForm(GroupsForm):
+    use_required_attribute = False
+
+
+def announced_required(soup, name):
+    """Return how many times the group's name and legend say it is required."""
+    fieldset = soup.find(id=f"div_id_{name}")
+    legend = fieldset.find("legend")
+    hidden = legend.find_all(class_="sr-only") if legend else []
+    in_words = sum(span.get_text(strip=True) == "required" for span in hidden)
+    in_name = fieldset.get("aria-label", "").endswith(", required")
+    options = fieldset.find_all("input")
+    by_option = all(option.has_attr("required") for option in options)
+    return in_words + in_name + by_option
+
+
+class TestRequiredGroup:
+    """A required group is announced as required once, whatever its options carry."""
+
+    def test_a_required_checkbox_group_is_announced_as_required(self, draw):
+        soup = draw("{{ form|crispy }}", form=GroupsForm())
+
+        assert announced_required(soup, "boxes") == 1
+
+    def test_a_required_radio_group_whose_options_are_required_is_announced_once(
+        self, draw
+    ):
+        soup = draw("{{ form|crispy }}", form=GroupsForm())
+
+        assert announced_required(soup, "radios") == 1
+
+    @pytest.mark.parametrize("name", ["boxes", "radios"])
+    def test_any_required_group_is_announced_when_the_form_turns_the_attribute_off(
+        self, draw, name
+    ):
+        soup = draw("{{ form|crispy }}", form=GroupsWithoutRequiredAttributeForm())
+
+        assert announced_required(soup, name) == 1
+
+    def test_an_optional_group_is_not_announced_as_required(self, draw):
+        soup = draw("{{ form|crispy }}", form=GroupsForm())
+
+        assert announced_required(soup, "optional") == 0
+
+    def test_with_labels_off_the_groups_name_says_it_is_required(self, draw):
+        form = GroupsForm()
+        form.helper = FormHelper()
+        form.helper.form_tag = False
+        form.helper.form_show_labels = False
+
+        soup = draw("{% crispy form %}", form=form)
+
+        assert soup.find(id="div_id_boxes")["aria-label"] == "Boxes, required"
+        assert soup.find(id="div_id_radios")["aria-label"] == "Radios"
+
+
+class TestErrorsOff:
+    """With errors off, nothing announces an error the page does not show."""
+
+    @staticmethod
+    def without_errors(form):
+        form.helper = FormHelper()
+        form.helper.form_tag = False
+        form.helper.form_show_errors = False
+        return form
+
+    @pytest.mark.parametrize("name", ["failing", "both"])
+    def test_a_failing_input_is_not_announced_as_invalid(self, draw, name):
+        soup = draw("{% crispy form %}", form=self.without_errors(DescriptionForm({})))
+
+        assert not soup.find(id=f"id_{name}").has_attr("aria-invalid")
+
+    def test_the_input_is_still_described_by_its_help_text(self, draw):
+        soup = draw("{% crispy form %}", form=self.without_errors(DescriptionForm({})))
+
+        assert soup.find(id="id_both")["aria-describedby"] == "id_both_helptext"
+        assert not soup.find(id="id_failing").has_attr("aria-describedby")
+
+    def test_no_option_of_a_failing_group_is_announced_as_invalid(self, draw):
+        soup = draw("{% crispy form %}", form=self.without_errors(GroupsForm({})))
+
+        options = soup.find(id="div_id_boxes").find_all("input")
+        assert options
+        assert not any(option.has_attr("aria-invalid") for option in options)

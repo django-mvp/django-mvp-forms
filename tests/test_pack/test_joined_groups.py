@@ -824,3 +824,33 @@ class TestJoinedGroupWidths:
         assert "w-auto" in text["class"]
         assert "w-full" not in text["class"]
         assert "flex-1" not in text["class"]
+
+
+class TestJoinedGroupMessagesNameTheirMember:
+    """Members share one legend, so each message under the join names its member."""
+
+    def test_each_error_under_the_join_starts_with_its_members_label(self, draw):
+        form = JoinedForm({"country_code": "", "number": ""})
+
+        soup = draw(TAG, form=form)
+
+        for name, label in (("country_code", "Country code"), ("number", "Number")):
+            messages = soup.find(id=f"id_{name}_error").find_all("p")
+            assert [p.get_text(" ", strip=True) for p in messages] == [
+                f"{label}: This field is required."
+            ]
+
+    def test_help_text_under_the_join_starts_with_its_members_label(self, draw):
+        soup = draw(TAG, form=JoinedForm())
+
+        help_text = soup.find(id="id_number_helptext")
+        assert help_text.get_text(" ", strip=True) == "Number: Digits only"
+
+    def test_a_join_of_one_field_draws_its_messages_as_they_are(self, draw):
+        form = JoinedForm({"number": ""}, layout=[Join("number", label="Phone")])
+
+        soup = draw(TAG, form=form)
+
+        assert soup.find(id="id_number_helptext").get_text(strip=True) == "Digits only"
+        errors = soup.find(id="id_number_error").find_all("p")
+        assert [p.get_text(strip=True) for p in errors] == ["This field is required."]

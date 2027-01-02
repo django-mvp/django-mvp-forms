@@ -281,3 +281,17 @@ msgid "%(n)s character remaining"
 msgid_plural "%(n)s characters remaining"
 msgstr[0] ""
 msgstr[1] ""
+
+#: templates/daisyui/frame.html:5
+#, python-format
+msgid "%(label)s, required"
+msgstr ""
+
+#: templates/daisyui/frame.html:8
+msgid "required"
+msgstr ""
+
+#: templates/daisyui/messages.html:6 templates/daisyui/messages.html:10
+#, python-format
+msgid "%(label)s:"
+msgstr ""

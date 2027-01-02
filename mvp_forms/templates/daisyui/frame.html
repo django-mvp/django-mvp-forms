@@ -1,11 +1,11 @@
-{% if field.is_hidden %}
+{% load i18n %}{% if field.is_hidden %}
   {{ field }}
 {% else %}
   {% if drawn.is_group %}
-    <fieldset{% if field.auto_id %} id="div_{{ field.auto_id }}"{% endif %} class="fieldset{% if drawn.wrapper_class %} {{ drawn.wrapper_class }}{% endif %}"{% if drawn.group_description %} aria-describedby="{{ drawn.group_description }}"{% endif %}{% if field.label and not drawn.show_labels %} aria-label="{{ drawn.label_text }}"{% endif %}>
+    <fieldset{% if field.auto_id %} id="div_{{ field.auto_id }}"{% endif %} class="fieldset{% if drawn.wrapper_class %} {{ drawn.wrapper_class }}{% endif %}"{% if drawn.group_description %} aria-describedby="{{ drawn.group_description }}"{% endif %}{% if field.label and not drawn.show_labels %} aria-label="{% if drawn.announces_required %}{% blocktranslate with label=drawn.label_text %}{{ label }}, required{% endblocktranslate %}{% else %}{{ drawn.label_text }}{% endif %}"{% endif %}>
       {% if field.label and drawn.show_labels %}
         <legend class="fieldset-legend{% if label_class %} {{ label_class }}{% endif %}">
-          {{ field.label }}{% include "daisyui/required_marker.html" %}
+          {{ field.label }}{% include "daisyui/required_marker.html" %}{% if drawn.announces_required %}<span class="sr-only">{% translate "required" %}</span>{% endif %}
         </legend>
       {% endif %}
       {% include "daisyui/field_body.html" %}

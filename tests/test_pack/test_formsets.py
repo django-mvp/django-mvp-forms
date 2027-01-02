@@ -304,7 +304,12 @@ class TestTableFormset:
             for field in form.visible_fields():
                 fieldset = row.find(id="div_" + field.auto_id)
                 assert fieldset.name == "fieldset"
-                assert fieldset["aria-label"] == field.label
+                # A formset's forms write no ``required``, so a required group
+                # says so in its name.
+                expected = (
+                    f"{field.label}, required" if field.field.required else field.label
+                )
+                assert fieldset["aria-label"] == expected
                 assert fieldset.find(attrs={"name": field.html_name}) is not None
                 assert not any(
                     option.has_attr("aria-label") for option in inputs_in(fieldset)
@@ -486,7 +491,7 @@ class TestFormsetErrors:
         assert occurrences(soup, WHOLE) == 1
         assert not any(WHOLE in unit.get_text() for unit in units[:2])
 
-    def test_a_row_s_form_wide_error_is_named_by_the_row(self, draw):
+    def test_a_row_s_form_wide_error_describes_every_input_in_the_row(self, draw):
         lines = [{"name": "a"}, {"name": "b"}, {"name": "whole"}]
 
         soup, formset, units = draw_ruled(draw, "table", lines)
@@ -496,10 +501,29 @@ class TestFormsetErrors:
         assert error["role"] == "alert"
         assert WHOLE in error.get_text()
         assert error.find_parent("td") is units[2].find("td")
-        assert described_by(units[2]) == [prefix + "_errors"]
-        assert not units[0].has_attr("aria-describedby")
-        assert not units[1].has_attr("aria-describedby")
+        inputs = units[2].find_all(
+            ["input", "select", "textarea"], type=lambda t: t != "hidden"
+        )
+        assert inputs
+        for tag in inputs:
+            assert prefix + "_errors" in described_by(tag)
+        for unit in units[:2]:
+            for tag in unit.find_all(attrs={"aria-describedby": True}):
+                assert not any(id_.endswith("_errors") for id_ in described_by(tag))
         assert len(soup.find("tbody").find_all("tr")) == 3
+
+    def test_a_row_s_input_keeps_its_own_help_text_and_error_with_the_row_s(self, draw):
+        lines = [{"name": "a"}, {"name": "b"}, {"name": "whole", "quantity": ""}]
+
+        soup, formset, units = draw_ruled(draw, "table", lines)
+
+        form = formset.forms[2]
+        for field in form.visible_fields():
+            tag = units[2].find(attrs={"name": field.html_name})
+            expected = [field.auto_id + "_helptext"] if field.help_text else []
+            expected += [field.auto_id + "_error"] if field.errors else []
+            expected.append(form.prefix + "_errors")
+            assert described_by(tag) == expected
 
     @pytest.mark.parametrize("layout", LAYOUTS)
     def test_a_hidden_field_s_error_is_with_its_form(self, draw, layout):

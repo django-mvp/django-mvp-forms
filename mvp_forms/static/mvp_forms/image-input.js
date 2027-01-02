@@ -60,10 +60,11 @@
     name(p, false);
   }
 
-  // The status line says what is waiting on the form being saved. Reverting is
-  // offered while a chosen file waits; the remove checkbox is its own undo.
+  // The status line says what is waiting on the form being saved. It is a live
+  // region that stays on the page, empty when there is nothing to say, so a
+  // screen reader hears the first message written to it. Reverting is offered
+  // while a chosen file waits; the remove checkbox is its own undo.
   function say(p, message, revert) {
-    p.status.hidden = !message;
     p.status.textContent = message || "";
     p.revert.hidden = !revert;
     p.actions.hidden = !p.remove && !revert;

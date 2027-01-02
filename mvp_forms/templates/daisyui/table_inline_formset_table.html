@@ -12,7 +12,7 @@
       <tbody>
         {% for row in table.rows %}
           {% with errors=row.form.get_context.errors %}
-          <tr{% if errors and form_show_errors != False %} aria-describedby="{{ row.form.prefix }}_errors"{% endif %}>
+          <tr>
             {% for field in row.cells %}
               <td>
                 {% if forloop.first %}
@@ -23,7 +23,7 @@
                     </div>
                   {% endif %}
                 {% endif %}
-                {% if field %}{% include field_template with form_show_labels=False %}{% endif %}
+                {% if field and errors %}{% include field_template with form_show_labels=False daisyui_row_errors=row.form.prefix|add:"_errors" %}{% elif field %}{% include field_template with form_show_labels=False %}{% endif %}
               </td>
             {% endfor %}
           </tr>

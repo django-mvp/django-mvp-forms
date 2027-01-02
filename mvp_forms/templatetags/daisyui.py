@@ -18,7 +18,13 @@ from django.utils.translation import gettext_lazy
 from mvp_forms.deprecation import host_template, retiring_layout_object
 from mvp_forms.drawing import DrawnButton, FieldInput, without_upstream_classes
 from mvp_forms.formsets import FormsetTable, StackedForms, TablePanel
-from mvp_forms.layout import Join, ToolbarDropdown, ToolbarInline
+from mvp_forms.layout import (
+    Join,
+    ToolbarDropdown,
+    ToolbarInline,
+    drawn_form,
+    holds_invalid_field,
+)
 from mvp_forms.modifiers import (
     INHERIT,
     Choice,
@@ -169,6 +175,7 @@ def daisyui_field(context: Context, field: BoundField, **decoration: Any) -> Fie
     in_row = context.get(ToolbarInline.context_name) is True
     if in_row:
         decoration["unlabelled"] = True
+    drawn_form.set(field.form)
     return FieldInput(
         field,
         show_labels=context.get("form_show_labels") != False,  # noqa: E712
@@ -177,6 +184,7 @@ def daisyui_field(context: Context, field: BoundField, **decoration: Any) -> Fie
         placed=placed if isinstance(placed, Choice) else None,
         wrapper_class=context.get("wrapper_class") or "",
         show_help=not in_row,
+        row_errors=context.get("daisyui_row_errors") or "",
         **decoration,
     )
 
@@ -512,25 +520,25 @@ def daisyui_toolbar_inline(
 
 
 @register.simple_tag
-def daisyui_in_error(container: Any, fields: str) -> bool:
+def daisyui_in_error(container: Any) -> bool:
     """Return whether a container of fields holds one that is in error.
 
-    The pack's own tabs, accordion groups and modals know it from the fields
-    they hold. A container the pack does not draw, from django-crispy-forms,
-    does not, so the fields it drew are searched for the attribute that marks a
-    field in error.
+    The form is asked, never the markup drawn, so a container is marked for an
+    error whether or not the form shows its errors. The pack's own tabs,
+    accordion groups and modals ask the form they are drawn in. A container
+    from django-crispy-forms asks the form whose fields it has just drawn.
 
     Args:
         container: The ``div`` or ``modal`` a container's template is handed.
-        fields: What the container drew for its fields.
 
     Returns:
         True when a visible field in it is in error.
     """
     in_error = getattr(container, "in_error", None)
-    if in_error is None:
-        return 'aria-invalid="true"' in fields
-    return bool(in_error)
+    if in_error is not None:
+        return bool(in_error)
+    form = drawn_form.get()
+    return form is not None and holds_invalid_field(container, form)
 
 
 @register.simple_tag

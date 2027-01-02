@@ -1,6 +1,6 @@
 # ADR 0005 — The ids around a field are Django's, and the pack corrects its attributes in three cases
 
-**Status:** accepted
+**Status:** accepted; amended by [ADR 0085](0085-a-field-whose-errors-are-hidden-is-not-announced-as-invalid.md): the pack corrects what Django writes in a fourth case, removing `aria-invalid` when a helper turns errors off
 
 ## Decision
 

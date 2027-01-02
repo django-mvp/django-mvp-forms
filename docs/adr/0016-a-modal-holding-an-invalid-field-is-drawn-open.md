@@ -1,6 +1,6 @@
 # ADR 0016 — A modal holding an invalid field is drawn open
 
-**Status:** accepted
+**Status:** accepted; amended by [ADR 0085](0085-a-field-whose-errors-are-hidden-is-not-announced-as-invalid.md): the modal is drawn open when the form has an error in a field inside it, not when its drawn fields contain `aria-invalid="true"`, which the pack removes when errors are off
 
 ## Decision
 
