@@ -84,5 +84,7 @@ def retiring_layout_object(name: str) -> None:
         f"{name} is deprecated and the daisyui pack stops drawing it in the next "
         f"minor version. Use {RETIRING[name]} from mvp_forms.layout.",
         DeprecationWarning,
-        stacklevel=3,
+        # The tag that draws the field, so the warning belongs to this package
+        # and a project can filter it by the module ``mvp_forms``.
+        stacklevel=2,
     )

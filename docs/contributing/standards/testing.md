@@ -177,6 +177,16 @@ code to make a test pass.
 - **The demo project, the legibility checks of daisyUI's themes, the lists of daisyUI classes and
   the package's smoke test** have no Python module of the package to mirror, and
   `pyproject.toml` declares them exempt.
+- **The install without django-mvp** is tested in `tests/test_plain_install.py`. Every other test
+  runs under the demo project's settings, which install django-mvp, so this one starts a separate
+  Python process under `tests/plain/settings.py` (Django's `contenttypes` and `auth`,
+  django-crispy-forms and this package) and draws a form through every layout object and widget.
+  It fails when a template of the pack is drawn by none of them, so a new template or layout object
+  is added to `tests/plain/draw.py` with it.
+- **A deprecation this package raises fails the test that triggers it.** `pyproject.toml` turns
+  `DeprecationWarning` and `PendingDeprecationWarning` from `mvp_forms` into errors. The layout
+  objects the pack is retiring are ignored there, and the tests that check their warning catch it
+  with `pytest.warns`.
 
 ### Words and layout are never tested
 

@@ -15,7 +15,7 @@ class StandardFieldsForm(forms.Form):
 
     text = forms.CharField(help_text="A line of free text.")
     email = forms.EmailField()
-    url = forms.URLField(label="URL", required=False)
+    url = forms.URLField(label="URL", required=False, assume_scheme="https")
     integer = forms.IntegerField(required=False)
     decimal = forms.DecimalField(decimal_places=2, required=False)
     password = forms.CharField(widget=forms.PasswordInput)

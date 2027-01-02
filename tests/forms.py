@@ -82,7 +82,7 @@ from mvp_forms.widgets import (
 class TextInputsForm(forms.Form):
     text = forms.CharField()
     email = forms.EmailField()
-    url = forms.URLField()
+    url = forms.URLField(assume_scheme="https")
     number = forms.IntegerField()
     password = forms.CharField(widget=forms.PasswordInput)
     date = forms.DateField()
