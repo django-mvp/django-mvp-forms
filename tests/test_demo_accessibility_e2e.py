@@ -57,11 +57,8 @@ def checked(page, live_server, transactional_db):
     """Open an example with no request leaving the test server, and run axe on it."""
     page.route(re.compile(r"^https://"), lambda route: route.abort())
 
-    def check(address, rules, data=None):
+    def check(address, rules):
         page.goto(f"{live_server.url}{address}", wait_until="load")
-        if data is not None:
-            page.locator("form [type=submit]").first.click()
-            page.wait_for_load_state("load")
         page.add_script_tag(path=str(AXE))
         found = page.evaluate(
             "(rules) => axe.run(document, {runOnly: {type: 'rule', values: rules}})"

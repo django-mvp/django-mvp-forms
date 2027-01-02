@@ -11,6 +11,7 @@ from django_tomselect.app_settings import (
 )
 from django_tomselect.forms import TomSelectChoiceField, TomSelectMultipleChoiceField
 
+from demo.examples.modifiers.base import COLOURS, SIZES
 from mvp_forms.layout import Choice, Modal
 from mvp_forms.modifiers import FormChoices
 
@@ -109,11 +110,6 @@ class BesideStockForm(forms.Form):
         self.helper.attrs = {"novalidate": True}
         self.helper.include_media = False
         self.helper.add_input(Submit("submit", "Save"))
-
-
-SIZES = ["xs", "sm", "md", "lg", "xl"]
-COLOURS = ["neutral", "primary", "secondary", "accent", "info", "success"]
-COLOURS += ["warning", "error"]
 
 
 class ModifiersForm(forms.Form):

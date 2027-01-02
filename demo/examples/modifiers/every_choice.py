@@ -4,12 +4,10 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Row
 from django import forms
 
+from demo.examples.modifiers.base import COLOURS, SIZES
 from mvp_forms.layout import StrictButton
 from mvp_forms.modifiers import Choice
 
-SIZES = ["xs", "sm", "md", "lg", "xl"]
-COLOURS = ["neutral", "primary", "secondary", "accent", "info", "success"]
-COLOURS += ["warning", "error"]
 BUTTON_VARIANTS = ["outline", "soft", "dash", "ghost", "link"]
 
 

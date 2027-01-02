@@ -4,11 +4,9 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Submit
 from django import forms
 
+from demo.examples.modifiers.base import COLOURS, SIZES
 from mvp_forms.modifiers import Choice, FormChoices
 
-SIZES = ["xs", "sm", "md", "lg", "xl"]
-COLOURS = ["neutral", "primary", "secondary", "accent", "info", "success"]
-COLOURS += ["warning", "error"]
 STARS = [(count, f"{count} stars") for count in range(1, 6)]
 
 

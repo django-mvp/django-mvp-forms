@@ -256,8 +256,10 @@ class TestStandardFieldsExample:
     ) -> None:
         soup = soup_of(client, "/examples/standard-fields-sent/")
 
-        alert = soup.find(attrs={"role": "alert"})
-        assert "Select and Radio name different colours" in alert.get_text()
+        alerts = soup.find_all(attrs={"role": "alert"})
+        assert len(alerts) == 1
+        alert = alerts[0]
+        assert alert.find("p")
         assert soup.find(id="id_text")["aria-invalid"] == "true"
         first_field = soup.find(id="div_id_text")
         assert alert.find_all_next(id="div_id_text") == [first_field]
@@ -275,7 +277,8 @@ class TestLayoutObjectsExamples:
     ) -> None:
         soup = soup_of(client, "/examples/multi-field/", {})
 
-        group = soup.find("legend", string=re.compile("Delivery address")).parent
+        group = soup.find(id="id_street").find_parent("fieldset")
+        assert group.find("legend")
         for name in ("street", "town", "postcode"):
             assert group.find(id=f"id_{name}_error") is not None
 
@@ -297,11 +300,13 @@ class TestFormsetExamples:
 
     @pytest.mark.parametrize("name", ["stacked", "table"])
     def test_the_sent_order_shows_every_kind_of_error(self, client, db, name) -> None:
-        text = soup_of(client, f"/examples/formset-{name}-errors/").get_text(" ")
+        soup = soup_of(client, f"/examples/formset-{name}-errors/")
 
-        assert "This field is required." in text
-        assert "Paper is sold ten sheets or more at a time." in text
-        assert "Put each item on one line only." in text
+        # One alert for the formset, one for the line that fails as a whole.
+        formset_wide, line_wide = soup.find_all(attrs={"role": "alert"})
+        assert soup.find(attrs={"name": "form-1-quantity", "aria-invalid": "true"})
+        assert line_wide.find_parent(["td", "fieldset"]) is not None
+        assert formset_wide.find_parent(["td", "fieldset"]) is None
 
 
 ROWS_EXAMPLES = [

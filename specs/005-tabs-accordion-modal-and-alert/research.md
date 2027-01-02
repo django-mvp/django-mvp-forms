@@ -167,11 +167,11 @@ From 005.
 ### R7. A modal can only find an error in what it was given to draw
 
 `Modal.render` passes its template the modal and its drawn fields, and no form
-(`bootstrap.py:1127-1131`). The one sign of an error the template can read is in the drawn fields.
-Django marks every visible input of a field with errors `aria-invalid="true"`
-(`django/forms/boundfield.py:296-297`), whether or not the form draws error messages. The modal
-template looks for that attribute in `fields` with the template language's own `in` and draws
-the dialog open when it is there.
+(`bootstrap.py:1127-1131`). The pack's own `Modal` subclass records whether its form has an error
+in a field it holds before drawing. For django-crispy-forms' `Modal`, `{% daisyui_in_error %}` asks
+the form whose fields `{% daisyui_field %}` drew last, which are the modal's own, since its fields
+are drawn immediately before its template (ADR 0085). The drawn markup is no evidence, because the
+pack removes `aria-invalid` when errors are off.
 
 - A value a person typed cannot forge the attribute, for the reason given in R4.
 - A hidden field's error is not found, since Django does not mark a hidden input invalid. Nothing

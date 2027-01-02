@@ -544,7 +544,13 @@ def daisyui_in_error(container: Any) -> bool:
     if in_error is not None:
         return bool(in_error)
     form = drawn_form.get()
-    return form is not None and holds_invalid_field(container, form)
+    if form is None:
+        return False
+    # A form drawn earlier in the request that is not this container's own holds
+    # none of its fields.
+    names = [pointer.name for pointer in container.get_field_names()]
+    owns = all(name in form.fields for name in names)
+    return owns and holds_invalid_field(container, form)
 
 
 @register.simple_tag

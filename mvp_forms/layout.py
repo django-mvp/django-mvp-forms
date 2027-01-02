@@ -118,8 +118,19 @@ def scoped_id(form: Any, context: Context, identifier: str) -> str:
 
 # The form of the field the pack drew last, in this thread or task. A container
 # of django-crispy-forms draws its fields and then its template, with none of
-# the page's context, so the form its fields came from is read from here.
+# the page's context, so the form its fields came from is read from here. It is
+# emptied when each request starts, so no form outlives the request it was drawn
+# in (MvpFormsConfig.ready).
 drawn_form: ContextVar[Any] = ContextVar("drawn_form", default=None)
+
+
+def forget_drawn_form(**kwargs: Any) -> None:
+    """Empty ``drawn_form``, as each request starts.
+
+    Args:
+        **kwargs: What the ``request_started`` signal sends. Not used.
+    """
+    drawn_form.set(None)
 
 
 def holds_invalid_field(layout_object: Any, form: Any, *, hidden: bool = False) -> bool:

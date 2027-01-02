@@ -3,6 +3,18 @@
 from django import forms
 
 PLANS = [("free", "Free"), ("team", "Team")]
+# Every size and colour daisyUI gives an input, for the examples that show each.
+SIZES = ["xs", "sm", "md", "lg", "xl"]
+COLOURS = [
+    "neutral",
+    "primary",
+    "secondary",
+    "accent",
+    "info",
+    "success",
+    "warning",
+    "error",
+]
 
 
 class AccountForm(forms.Form):
